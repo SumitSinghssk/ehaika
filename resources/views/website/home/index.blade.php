@@ -17,12 +17,21 @@
     :description="$description"
     :schema="[
         [
-            '@type' => 'SoftwareApplication',
+            '@type' => 'Service',
             'name' => 'Ethaika',
-            'applicationCategory' => 'BusinessApplication',
+            'serviceType' => 'AI evaluation and testing platform',
             'description' => $description,
             'url' => url('/'),
-            'publisher' => ['@id' => url('/') . '#organization'],
+            'provider' => ['@id' => url('/') . '#organization'],
+        ],
+        [
+            '@type' => 'VideoObject',
+            'name' => 'Ethaika launch film',
+            'description' => $c['film']['description'],
+            'thumbnailUrl' => asset($c['film']['poster']),
+            'contentUrl' => asset($c['film']['src']),
+            'uploadDate' => '2026-06-20',
+            'duration' => $c['film']['duration'],
         ],
         [
             '@type' => 'FAQPage',
@@ -220,6 +229,24 @@
                 </table>
             </div>
         </div>
+    </section>
+
+    <section id="film" class="sec wrap" aria-labelledby="film-title">
+        <div class="mx-auto max-w-[860px] text-center">
+            <h2 id="film-title" class="t-head"><span class="line"><span>{{ $c['film']['title'] }}</span></span></h2>
+        </div>
+        <figure class="shot will-rise mx-auto mt-12 max-w-[1080px]">
+            <video
+                class="block aspect-video w-full rounded-[var(--radius)] bg-ink object-cover"
+                src="{{ asset($c['film']['src']) }}"
+                poster="{{ asset($c['film']['poster']) }}"
+                controls
+                playsinline
+                preload="none"
+                controlslist="nodownload"
+                aria-label="Ethaika launch film"
+            ></video>
+        </figure>
     </section>
 
     @include('website.partials.faq')
