@@ -26,9 +26,16 @@
         'siteUrl' => url('/'),
         'uploadUrl' => route('admin.images.store'),
         'placeholder' => asset('images/placeholder.svg'),
+        // New blog posts open with the default layout already filled in.
+        'prefill' => $kind === 'blog' && trim($html) === '',
     ];
     $iconButton = 'grid cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
 @endphp
+
+@once
+    {{-- The site font, so the builder preview looks like the published page. --}}
+    @include('layouts.partials.website.fonts')
+@endonce
 
 <div x-data="contentEditor(@js($config))" {{ $attributes }}>
     <textarea name="{{ $name }}" x-model="html" class="hidden" aria-hidden="true" tabindex="-1">{{ $html }}</textarea>
@@ -74,6 +81,7 @@
     <div x-show="!isEmpty" x-cloak>
         <div class="flex flex-wrap items-center gap-2">
             <x-admin.button type="button" icon="pencil" x-on:click="openEditor()">Edit content</x-admin.button>
+            <x-admin.button type="button" variant="secondary" icon="layers" x-on:click="openEditor(); leftTab = 'templates'; panel = 'left'">Change layout</x-admin.button>
             <span class="text-xs text-slate-500 dark:text-slate-400" x-text="outline.length + (outline.length === 1 ? ' block' : ' blocks')"></span>
             <span x-show="changed" class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
                 Changed — save the {{ $noun }} to keep it
@@ -106,6 +114,7 @@
     </div>
 
     <p x-show="missing" x-cloak class="mt-2 text-sm text-red-600 dark:text-red-400">Add some content before saving this {{ $noun }}.</p>
+    <p x-show="untouched" x-cloak class="mt-2 text-sm text-red-600 dark:text-red-400">The layout still has its example text. Open the builder and write your own words and images before saving this {{ $noun }}.</p>
     @if ($message)
         <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
     @endif

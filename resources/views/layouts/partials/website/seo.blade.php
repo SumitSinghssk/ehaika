@@ -1,14 +1,10 @@
 @php
     use App\Helpers\Settings;
-    use App\Models\Seo;
-    use Illuminate\Support\Facades\Cache;
-
-    $path = trim(request()->path(), '/') ?: '/';
-    $seoCollection = rescue(fn () => Cache::remember('seo_all', now()->addHours(24), fn () => Seo::all()->keyBy('slug')), collect(), report: false);
+    use App\Support\PageSeo;
 
     $seoKey = $seoKey ?? null;
-    $seo = $seoCollection[$path] ?? ($seoCollection['/'.$path] ?? ($seoKey ? $seoCollection[$seoKey] ?? null : null));
-    $fallback = $seoCollection['default-seo'] ?? null;
+    $seo = PageSeo::current($seoKey);
+    $fallback = PageSeo::fallback();
 
     $siteName = Settings::appName();
     $fill = fn (?string $text) => $text === null ? null : trim(str_replace('{site_name}', $siteName, $text));

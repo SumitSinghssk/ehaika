@@ -337,15 +337,6 @@ html.lenis body {
     }
 }
 
-.site-light .ps-content {
-    --ps-ink: var(--color-ink);
-    --ps-muted: var(--color-soft);
-    --ps-soft: var(--color-tone);
-    --ps-line: var(--color-tone);
-    --ps-accent: var(--color-ink);
-    --ps-on-accent: #fff;
-}
-
 .stage-range {
     -webkit-appearance: none;
     appearance: none;
