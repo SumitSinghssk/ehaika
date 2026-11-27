@@ -100,6 +100,15 @@ return [
         ],
     ],
 
+    // The launch film from ethaika.com's home page, served from this site.
+    'film' => [
+        'title' => 'Evaluate with confidence. Govern with evidence. Scale AI responsibly.',
+        'src' => 'videos/ethaika-launch-film.mp4',
+        'poster' => 'images/site/launch-film-poster.webp',
+        'duration' => 'PT2M40S',
+        'description' => 'The Ethaika launch film: why every platform judges AI differently, and how Ethaika evaluates quality, cost, safety and governance across them.',
+    ],
+
     'faq' => [
         'title' => 'You asked, we answered.',
         'text' => 'Clear answers for teams building and testing AI in production.',

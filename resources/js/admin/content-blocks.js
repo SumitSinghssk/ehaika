@@ -76,7 +76,7 @@ export function createBlock(type, ctx, n = 0) {
                 type,
                 image: dummy(ctx),
                 focus: '',
-                eyebrow: 'Highlight',
+                eyebrow: '',
                 heading: 'A bold headline',
                 text: 'Describe the main idea in a sentence or two. Keep it short: the picture does most of the talking.',
                 listStyle: 'none',
@@ -165,7 +165,7 @@ export const TEMPLATES = {
             name: 'Standard page',
             description: 'Headline, overview, three highlights, an image section, details and a demo call to action.',
             build: (ctx) => [
-                with_(ctx, 'intro', { eyebrow: 'Ethaika', lead: 'Sum up the page in one or two sentences: what it covers and why it matters to teams shipping AI.' }),
+                with_(ctx, 'intro', { eyebrow: '', lead: 'Sum up the page in one or two sentences: what it covers and why it matters to teams shipping AI.' }),
                 with_(ctx, 'text', { heading: 'Overview', body: 'Introduce the topic in a paragraph or two.\n\nStart a new paragraph with an empty line.' }),
                 with_(ctx, 'features', {
                     heading: 'At a glance',
@@ -175,7 +175,7 @@ export const TEMPLATES = {
                         ['Third highlight', 'One short line that explains it.'],
                     ]),
                 }),
-                with_(ctx, 'banner', { eyebrow: 'In detail', heading: 'A clear headline for the main idea', text: 'Explain the main idea in two or three sentences. Use a product screenshot or a photo on the left.' }, 0),
+                with_(ctx, 'banner', { eyebrow: '', heading: 'A clear headline for the main idea', text: 'Explain the main idea in two or three sentences. Use a product screenshot or a photo on the left.' }, 0),
                 with_(ctx, 'text', { heading: 'Details', body: 'Add the full details here.\n\nKeep paragraphs short: two to four sentences read best.' }),
                 demo(ctx, 'Ready to Optimize Your Enterprise AI Decisions?', 'See how Ethaika helps you choose the best models, architectures, and workflows before committing spend.'),
             ],
@@ -185,7 +185,7 @@ export const TEMPLATES = {
             name: 'Product / feature page',
             description: 'Feature headline, screenshot, key benefits, how it works in steps, proof points and a demo call to action.',
             build: (ctx) => [
-                with_(ctx, 'intro', { eyebrow: 'Platform', lead: 'Say what this feature does and who it is for, in one or two sentences.' }),
+                with_(ctx, 'intro', { eyebrow: '', lead: 'Say what this feature does and who it is for, in one or two sentences.' }),
                 with_(ctx, 'wide', { heading: '', text: '' }),
                 with_(ctx, 'features', {
                     heading: 'Why teams use it',
@@ -196,7 +196,7 @@ export const TEMPLATES = {
                     ]),
                 }),
                 with_(ctx, 'banner', {
-                    eyebrow: 'How it works',
+                    eyebrow: '',
                     heading: 'From setup to decision in three steps',
                     text: '',
                     listStyle: 'steps',
@@ -207,7 +207,7 @@ export const TEMPLATES = {
                     ],
                 }, 0),
                 with_(ctx, 'banner', {
-                    eyebrow: 'What you get',
+                    eyebrow: '',
                     heading: 'Evidence, not guesswork',
                     text: 'Describe the result teams get from this feature.',
                     listStyle: 'points',
@@ -226,8 +226,8 @@ export const TEMPLATES = {
             name: 'About / company',
             description: 'Mission, your story, what you stand for, the team, a quote and a call to action.',
             build: (ctx) => [
-                with_(ctx, 'intro', { eyebrow: 'About Ethaika', lead: 'Who you are and why you exist, in one or two sentences.' }),
-                with_(ctx, 'banner', { eyebrow: 'Our story', heading: 'Why we built Ethaika', text: 'Tell the story: the problem you saw, when you started and what has changed since.' }, 0),
+                with_(ctx, 'intro', { eyebrow: '', lead: 'Who you are and why you exist, in one or two sentences.' }),
+                with_(ctx, 'banner', { eyebrow: '', heading: 'Why we built Ethaika', text: 'Tell the story: the problem you saw, when you started and what has changed since.' }, 0),
                 with_(ctx, 'features', {
                     heading: 'What we stand for',
                     items: items3(ctx, [
@@ -237,7 +237,7 @@ export const TEMPLATES = {
                     ]),
                 }),
                 with_(ctx, 'banner', {
-                    eyebrow: 'The team',
+                    eyebrow: '',
                     heading: 'Built by practitioners',
                     text: 'Introduce the people behind Ethaika and what they have shipped before.',
                     listStyle: 'points',
@@ -256,7 +256,7 @@ export const TEMPLATES = {
             name: 'Landing / campaign',
             description: 'Bold headline, four benefits, a big image, steps, photo tiles, a quote and a call to action.',
             build: (ctx) => [
-                with_(ctx, 'intro', { eyebrow: 'New', lead: 'The one-line promise of this campaign. Who it is for and what they get.' }),
+                with_(ctx, 'intro', { eyebrow: '', lead: 'The one-line promise of this campaign. Who it is for and what they get.' }),
                 with_(ctx, 'features', {
                     heading: 'What you get',
                     items: items3(ctx, [
@@ -268,7 +268,7 @@ export const TEMPLATES = {
                 }),
                 with_(ctx, 'wide', { heading: 'A headline over a big image', text: 'One line that adds to the picture.' }),
                 with_(ctx, 'banner', {
-                    eyebrow: 'Get started',
+                    eyebrow: '',
                     heading: 'Up and running in days',
                     text: '',
                     listStyle: 'steps',
@@ -331,7 +331,7 @@ export const TEMPLATES = {
                 with_(ctx, 'text', { heading: '', body: 'Say what readers will be able to do by the end of this guide, and how long it takes.' }),
                 with_(ctx, 'note', { label: 'You will need', text: 'List the tools, accounts or data needed before starting.' }),
                 with_(ctx, 'banner', {
-                    eyebrow: 'Step by step',
+                    eyebrow: '',
                     heading: 'How to do it',
                     text: '',
                     listStyle: 'steps',
@@ -371,10 +371,10 @@ export const TEMPLATES = {
             name: 'Case study',
             description: 'The challenge, the approach in steps, the results, a customer quote and the lesson.',
             build: (ctx) => [
-                with_(ctx, 'text', { eyebrow: 'Case study', heading: '', body: 'Introduce the team or company and what they were trying to achieve with AI.' }),
+                with_(ctx, 'text', { eyebrow: '', heading: '', body: 'Introduce the team or company and what they were trying to achieve with AI.' }),
                 with_(ctx, 'text', { heading: 'The challenge', body: 'What was going wrong, and what was it costing them?' }),
                 with_(ctx, 'banner', {
-                    eyebrow: 'The approach',
+                    eyebrow: '',
                     heading: 'How they used Ethaika',
                     text: '',
                     listStyle: 'steps',
@@ -402,7 +402,7 @@ export const TEMPLATES = {
             name: 'News / announcement',
             description: 'The news up front, an image, the details and what it means for readers.',
             build: (ctx) => [
-                with_(ctx, 'text', { eyebrow: 'Announcement', heading: '', body: 'Lead with the news in one or two sentences: what is happening and when.' }),
+                with_(ctx, 'text', { eyebrow: '', heading: '', body: 'Lead with the news in one or two sentences: what is happening and when.' }),
                 with_(ctx, 'wide', { heading: '', text: '' }),
                 with_(ctx, 'text', { heading: 'The details', body: 'Explain the full story: who, what, where and why.' }),
                 with_(ctx, 'text', { heading: 'What it means for you', body: 'Tell readers how this affects them and what to do next.' }),

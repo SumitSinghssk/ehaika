@@ -6,6 +6,7 @@
 <x-website
     :title="$title"
     :description="$category?->description ?: $b['meta']"
+    :seo-key="$category?->slug"
     :breadcrumbs="array_values(array_filter([['name' => 'Blog', 'url' => route('blog.index')], $category ? ['name' => $category->name, 'url' => route('blog.category', $category->slug)] : null]))"
 >
     @include('website.partials.page-hero', [

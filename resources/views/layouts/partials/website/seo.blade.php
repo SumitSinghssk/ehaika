@@ -53,6 +53,9 @@
     foreach ($pageSchema ?? [] as $node) {
         $graph[] = $node;
     }
+
+    // Encoded here, inside @php: written in the template, Blade would read "@context" as its own directive.
+    $structuredData = json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
 @endphp
 
 @push('heads')
@@ -94,7 +97,7 @@
     <link rel="alternate" type="application/rss+xml" title="{{ $siteName }} blog" href="{{ route('blog.feed') }}" />
 
     <script type="application/ld+json">
-        {!! json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+        {!! $structuredData !!}
     </script>
 
     @if ($seo?->custom_css)

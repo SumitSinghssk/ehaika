@@ -5,20 +5,23 @@
 @php
     $faqs = \App\Support\PageSeo::faqs($seoKey ?? null);
     $tone ??= true;
+
+    // Encoded here, inside @php: written in the template, Blade would read "@context" as its own directive.
+    $faqSchema = $faqs ? json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => collect($faqs)->map(fn ($faq) => [
+            '@type' => 'Question',
+            'name' => $faq['question'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer']],
+        ])->all(),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) : null;
 @endphp
 
 @if ($faqs)
     @push('heads')
         <script type="application/ld+json">
-            {!! json_encode([
-                '@context' => 'https://schema.org',
-                '@type' => 'FAQPage',
-                'mainEntity' => collect($faqs)->map(fn ($faq) => [
-                    '@type' => 'Question',
-                    'name' => $faq['question'],
-                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer']],
-                ])->all(),
-            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+            {!! $faqSchema !!}
         </script>
     @endpush
 

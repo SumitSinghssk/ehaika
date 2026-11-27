@@ -74,6 +74,11 @@ class Blog extends Model
     {
         static::saved(fn (Blog $blog) => \App\Support\ResponsiveImage::refreshFor($blog));
 
+        // A default SEO record (title, description, OG image) that follows the blog until an editor customises it.
+        static::saving(fn (Blog $blog) => \App\Services\Seo\DefaultSeo::remember($blog));
+        static::saved(fn (Blog $blog) => \App\Services\Seo\DefaultSeo::sync($blog));
+        static::forceDeleted(fn (Blog $blog) => \App\Services\Seo\DefaultSeo::forget($blog));
+
         static::deleting(function (Blog $blog) {
             if (! $blog->isForceDeleting()) {
                 $blog->deleted_data = [

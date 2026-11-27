@@ -47,6 +47,11 @@ class Page extends Model
     {
         static::saved(fn (Page $page) => \App\Support\ResponsiveImage::refreshFor($page));
 
+        // A default SEO record (title, description, OG image) that follows the page until an editor customises it.
+        static::saving(fn (Page $page) => \App\Services\Seo\DefaultSeo::remember($page));
+        static::saved(fn (Page $page) => \App\Services\Seo\DefaultSeo::sync($page));
+        static::forceDeleted(fn (Page $page) => \App\Services\Seo\DefaultSeo::forget($page));
+
         static::deleting(function (Page $page) {
             if (! $page->isForceDeleting()) {
                 $page->deleted_data = [

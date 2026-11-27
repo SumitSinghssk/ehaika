@@ -1,6 +1,25 @@
 @php
     $category = $blog->categories->first();
     $image = $blog->imageUrl();
+    $published = $blog->published_at ?? $blog->created_at;
+
+    // BlogPosting structured data (Google Article rich results): headline, image, dates, author and publisher.
+    $postSchema = array_filter([
+        '@type' => 'BlogPosting',
+        '@id' => $blog->url() . '#article',
+        'headline' => \Illuminate\Support\Str::limit($blog->title, 110, ''),
+        'description' => $blog->summary(200),
+        'image' => $image ? [$image] : null,
+        'datePublished' => optional($published)->toIso8601String(),
+        'dateModified' => optional($blog->updated_at ?? $published)->toIso8601String(),
+        'author' => ['@type' => 'Organization', 'name' => 'Ethaika', 'url' => route('about')],
+        'publisher' => ['@id' => url('/') . '#organization'],
+        'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $blog->url()],
+        'articleSection' => $category?->name,
+        'keywords' => $blog->categories->pluck('name')->implode(', ') ?: null,
+        'wordCount' => str_word_count(strip_tags((string) $blog->content)),
+        'inLanguage' => 'en',
+    ], fn ($value) => $value !== null && $value !== '');
 @endphp
 
 <x-website
@@ -8,20 +27,11 @@
     :description="$blog->summary(160)"
     :image="$blog->featured_image"
     type="article"
-    :published="optional($blog->published_at)->toIso8601String()"
+    :seo-key="$blog->slug"
+    :published="optional($published)->toIso8601String()"
     :modified="optional($blog->updated_at)->toIso8601String()"
     :breadcrumbs="[['name' => 'Blog', 'url' => route('blog.index')], ['name' => $blog->title, 'url' => $blog->url()]]"
-    :schema="[[
-        '@type' => 'BlogPosting',
-        'headline' => $blog->title,
-        'description' => $blog->summary(200),
-        'image' => $image,
-        'datePublished' => optional($blog->published_at)->toIso8601String(),
-        'dateModified' => optional($blog->updated_at)->toIso8601String(),
-        'author' => ['@type' => 'Organization', 'name' => 'Ethaika'],
-        'publisher' => ['@id' => url('/') . '#organization'],
-        'mainEntityOfPage' => $blog->url(),
-    ]]"
+    :schema="[$postSchema]"
 >
     <article>
         <header class="relative overflow-hidden pt-[calc(72px+clamp(40px,7vh,80px))]">
@@ -64,7 +74,7 @@
                 <div class="lg:sticky lg:top-28">
                     <div class="bg-accent-tint rounded-[var(--radius)] p-7">
                         <p class="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em]">Book your demo today.</p>
-                        <p class="text-soft mt-3">Simulate real user conversations with AI systems to test behavior, responses, and edge cases before production.</p>
+                        <p class="text-soft mt-3">We Can Finally Trust Our AI Chatbots Before They Go Live. Ethaika Cut Our QA Cycle From Days to Minutes and Gave Us Confidence in Every Deployment.</p>
                         <a href="{{ route('contact') }}" class="btn mt-6 w-full">Book Your Demo</a>
                     </div>
                     @if ($blog->categories->isNotEmpty())
@@ -90,7 +100,7 @@
         </div>
     </article>
 
-    @include('website.partials.seo-faq', ['tone' => $related->isEmpty()])
+    @include('website.partials.seo-faq', ['tone' => $related->isEmpty(), 'seoKey' => $blog->slug])
 
     @if ($related->isNotEmpty())
         <section class="bg-tone" aria-labelledby="related-title">

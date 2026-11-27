@@ -932,7 +932,7 @@
     font-size: 16px;
 }
 
-/* Small blue label with a dot, like the section labels on the site. */
+/* Optional small label above a heading: plain blue text, no dot. */
 .ps-content .ps-eyebrow {
     display: inline-flex;
     align-items: center;
@@ -944,14 +944,6 @@
     text-transform: none;
     color: var(--ps-accent);
     opacity: 1;
-}
-
-.ps-content .ps-eyebrow::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 99px;
-    background: currentColor;
 }
 
 .ps-content .ps-light .ps-eyebrow,

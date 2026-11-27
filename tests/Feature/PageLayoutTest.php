@@ -47,9 +47,9 @@ function layoutPage(array $attributes = []): Page
 
 function seoFaqs(string $slug): void
 {
-    Seo::create([
+    // Saving a page or post already created its default SEO record, so add the FAQs to it.
+    Seo::updateOrCreate(['slug' => $slug], [
         'page' => 'Test',
-        'slug' => $slug,
         'faqs' => [
             ['question' => 'Does it need code changes?', 'answer' => 'No, it connects through config.'],
             ['question' => '', 'answer' => 'Skipped: no question.'],
@@ -121,7 +121,7 @@ test('SEO FAQs are shown on blog posts', function () {
         'status' => CommonStatusEnum::ACTIVE->value,
         'published_at' => now()->subMinute(),
     ]);
-    seoFaqs('blog/layout-post');
+    seoFaqs('layout-post');
 
     $html = $this->get('/blog/layout-post')->assertOk()->getContent();
 
