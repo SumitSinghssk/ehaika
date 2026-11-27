@@ -1,4 +1,7 @@
-@props(['title', 'back' => null])
+@props([
+    'title',
+    'back' => null,
+])
 
 @php
     use App\Helpers\Settings;
@@ -19,6 +22,7 @@
         @if ($favicon)
             <link rel="icon" href="{{ $favicon }}" />
         @endif
+
         @include('layouts.partials.website.fonts')
         @vite(['resources/css/website.css'])
     </head>
@@ -26,10 +30,13 @@
     <body class="site-light bg-paper text-ink min-h-screen antialiased">
         {{ $before ?? '' }}
         <div class="relative flex min-h-screen flex-col overflow-hidden">
-            <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[80vh] bg-[radial-gradient(60%_60%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]" aria-hidden="true"></div>
+            <div
+                class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[80vh] bg-[radial-gradient(60%_60%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]"
+                aria-hidden="true"
+            ></div>
             <header class="wrap flex h-[72px] items-center">
                 <a href="{{ url('/') }}" aria-label="{{ $appName }} home">
-                    <img src="{{ $logo }}" alt="{{ $appName }}" class="h-9 w-auto {{ $logoSetting ? '' : 'brightness-0' }}" />
+                    <img src="{{ $logo }}" alt="{{ $appName }}" class="{{ $logoSetting ? '' : 'brightness-0' }} h-9 w-auto" />
                 </a>
             </header>
             <main id="main" class="wrap flex flex-1 items-center justify-center py-16 text-center">

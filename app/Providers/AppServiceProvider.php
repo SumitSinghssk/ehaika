@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\Health\SystemHealth;
 use App\Support\MailSettings;
+use App\Support\ResponsiveImage;
 use App\Support\SecuritySettings;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(\App\Support\ResponsiveImage::class);
+        $this->app->singleton(ResponsiveImage::class);
     }
 
     public function boot(): void

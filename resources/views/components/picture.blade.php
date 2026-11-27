@@ -20,6 +20,7 @@
     @foreach ($info['sets'] ?? [] as $format => $srcset)
         <source type="image/{{ $format }}" srcset="{{ $srcset }}" sizes="{{ $sizes }}" />
     @endforeach
+
     <img
         src="{{ $url }}"
         alt="{{ $alt }}"

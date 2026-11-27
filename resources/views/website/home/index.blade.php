@@ -40,12 +40,22 @@
     ]"
 >
     <section id="top" class="relative overflow-hidden pt-[calc(72px+clamp(48px,8vh,96px))]" aria-labelledby="hero-title">
-        <div class="hero-wash pointer-events-none absolute inset-x-0 top-0 -z-10 h-[90%] bg-[radial-gradient(60%_55%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]" aria-hidden="true"></div>
+        <div
+            class="hero-wash pointer-events-none absolute inset-x-0 top-0 -z-10 h-[90%] bg-[radial-gradient(60%_55%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]"
+            aria-hidden="true"
+        ></div>
 
         <div class="wrap text-center">
             <h1 id="hero-title" class="mx-auto max-w-[20ch] text-[length:var(--step-display)] leading-[0.98] font-semibold tracking-[-0.045em]">
                 <span class="line"><span>{{ $l1 }}</span></span>
-                @if ($l2)<span class="line"><span>your <span class="text-accent">{{ $l2 }}</span></span></span>@endif
+                @if ($l2)
+                    <span class="line">
+                        <span>
+                            your
+                            <span class="text-accent">{{ $l2 }}</span>
+                        </span>
+                    </span>
+                @endif
             </h1>
             <p class="hero-in will-rise text-soft t-lead mx-auto mt-6 max-w-[56ch]">{{ $c['hero']['text'] }}</p>
             <div class="hero-in will-rise mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -65,7 +75,14 @@
             <ul class="mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
                 @foreach ($c['integrations']['logos'] as $logo)
                     <li class="trust will-rise flex items-center gap-3 opacity-80 transition-opacity duration-300 hover:opacity-100">
-                        <img src="{{ asset($logo['src']) }}" alt="" {!! \App\Support\ResponsiveImage::dimensions($logo['src']) !!} loading="lazy" decoding="async" @class(['h-7 object-contain', 'w-7 object-left object-cover' => $logo['crop'], 'w-auto' => ! $logo['crop'], 'invert' => $logo['invert']]) />
+                        <img
+                            src="{{ asset($logo['src']) }}"
+                            alt=""
+                            {!! \App\Support\ResponsiveImage::dimensions($logo['src']) !!}
+                            loading="lazy"
+                            decoding="async"
+                            @class(['h-7 object-contain', 'w-7 object-cover object-left' => $logo['crop'], 'w-auto' => ! $logo['crop'], 'invert' => $logo['invert']])
+                        />
                         <span class="text-[1.0625rem] font-semibold tracking-[-0.01em]">{{ $logo['name'] }}</span>
                     </li>
                 @endforeach
@@ -75,13 +92,16 @@
 
     <section id="why" class="sec wrap" aria-labelledby="why-title">
         <div class="mx-auto max-w-[860px] text-center">
-            <h2 id="why-title" class="t-head"><span class="line"><span>{{ $c['why']['title'] }}</span></span></h2>
+            <h2 id="why-title" class="t-head">
+                <span class="line"><span>{{ $c['why']['title'] }}</span></span>
+            </h2>
         </div>
         <dl class="card why-card will-rise mt-12 grid overflow-hidden md:grid-cols-3">
             @foreach ($c['why']['stats'] as $s)
                 <div @class(['stat p-8 md:p-10', 'border-line border-t md:border-t-0 md:border-l' => ! $loop->first])>
                     <dd class="text-[clamp(3rem,5vw,4.25rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
-                        <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span><span class="text-accent">{{ $s['suffix'] }}</span>
+                        <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>
+                        <span class="text-accent">{{ $s['suffix'] }}</span>
                     </dd>
                     <dt class="mt-5">
                         <span class="block text-[1.1875rem] font-semibold tracking-[-0.01em]">{{ $s['label'] }}</span>
@@ -99,7 +119,9 @@
         <div class="sec wrap">
             <div class="grid gap-10 md:grid-cols-12 md:items-end">
                 <div class="md:col-span-7">
-                    <h2 id="rt-title" class="t-head max-w-[18ch]"><span class="line"><span>{{ $c['realtime']['title'] }}</span></span></h2>
+                    <h2 id="rt-title" class="t-head max-w-[18ch]">
+                        <span class="line"><span>{{ $c['realtime']['title'] }}</span></span>
+                    </h2>
                 </div>
                 <div class="md:col-span-5">
                     <p class="rt-in will-rise text-soft">{{ $c['realtime']['text'] }}</p>
@@ -109,7 +131,10 @@
             <dl class="mt-12 grid gap-4 sm:grid-cols-3">
                 @foreach ($c['realtime']['stats'] as $s)
                     <div class="stat card will-rise flex items-baseline gap-4 p-6">
-                        <dd class="text-[clamp(2.5rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums"><span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span><span class="text-accent">{{ $s['suffix'] }}</span></dd>
+                        <dd class="text-[clamp(2.5rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
+                            <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>
+                            <span class="text-accent">{{ $s['suffix'] }}</span>
+                        </dd>
                         <dt class="text-soft leading-snug">{{ $s['label'] }}</dt>
                     </div>
                 @endforeach
@@ -125,7 +150,7 @@
                             aria-controls="vp-{{ $i }}"
                             aria-selected="{{ $i === 0 ? 'true' : 'false' }}"
                             data-i="{{ $i }}"
-                            class="v-tab text-soft relative overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-2.5 text-[0.9375rem] font-semibold transition-colors hover:text-ink aria-selected:border-ink aria-selected:text-ink"
+                            class="v-tab text-soft hover:text-ink aria-selected:border-ink aria-selected:text-ink relative overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-2.5 text-[0.9375rem] font-semibold transition-colors"
                         >
                             {{ $s['name'] }}
                             <span class="v-bar bg-accent absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0" aria-hidden="true"></span>
@@ -156,20 +181,35 @@
 
     <section id="integrations" class="sec wrap grid gap-12 md:grid-cols-12 md:items-center" aria-labelledby="int-title">
         <div class="md:col-span-6">
-            <h2 id="int-title" class="t-head"><span class="line"><span>{{ $c['integrations']['title'] }}</span></span></h2>
+            <h2 id="int-title" class="t-head">
+                <span class="line"><span>{{ $c['integrations']['title'] }}</span></span>
+            </h2>
             @foreach ($c['integrations']['text'] as $p)
                 <p class="int-in will-rise text-soft mt-5">{{ $p }}</p>
             @endforeach
+
             <a href="#contact" class="int-in will-rise btn mt-8">{{ $c['integrations']['action'] }} {!! $arrow !!}</a>
         </div>
-        <ul class="card int-grid grid grid-cols-2 overflow-hidden md:col-span-6 md:col-start-7 sm:grid-cols-3">
+        <ul class="card int-grid grid grid-cols-2 overflow-hidden sm:grid-cols-3 md:col-span-6 md:col-start-7">
             @foreach ($c['integrations']['logos'] as $i => $logo)
-                <li class="logo will-rise group border-line flex aspect-square flex-col items-center justify-center gap-4 border-r border-b p-5 text-center">
-                    <img src="{{ asset($logo['src']) }}" alt="" {!! \App\Support\ResponsiveImage::dimensions($logo['src']) !!} loading="lazy" decoding="async" @class(['h-12 object-contain transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-1 group-hover:scale-105', 'w-12 object-left object-cover' => $logo['crop'], 'w-auto' => ! $logo['crop'], 'invert' => $logo['invert']]) />
+                <li
+                    class="logo will-rise group border-line flex aspect-square flex-col items-center justify-center gap-4 border-r border-b p-5 text-center"
+                >
+                    <img
+                        src="{{ asset($logo['src']) }}"
+                        alt=""
+                        {!! \App\Support\ResponsiveImage::dimensions($logo['src']) !!}
+                        loading="lazy"
+                        decoding="async"
+                        @class(['h-12 object-contain transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-1 group-hover:scale-105', 'w-12 object-cover object-left' => $logo['crop'], 'w-auto' => ! $logo['crop'], 'invert' => $logo['invert']])
+                    />
                     <span class="font-semibold">{{ $logo['name'] }}</span>
                 </li>
             @endforeach
-            <li class="logo will-rise bg-accent-tint text-accent-ink border-line flex aspect-square flex-col items-center justify-center gap-2 border-r border-b p-5 text-center">
+
+            <li
+                class="logo will-rise bg-accent-tint text-accent-ink border-line flex aspect-square flex-col items-center justify-center gap-2 border-r border-b p-5 text-center"
+            >
                 <span class="text-[2rem] leading-none font-semibold">+</span>
                 <span class="text-[0.875rem] font-semibold">Standard telemetry &amp; integration protocols</span>
             </li>
@@ -179,28 +219,42 @@
     <section id="features" class="bg-tone" aria-labelledby="feat-title">
         <div class="sec wrap">
             <div class="mx-auto max-w-[760px] text-center">
-                <h2 id="feat-title" class="t-head"><span class="line"><span>{{ $c['features']['title'] }}</span></span></h2>
+                <h2 id="feat-title" class="t-head">
+                    <span class="line"><span>{{ $c['features']['title'] }}</span></span>
+                </h2>
             </div>
 
             <div class="mt-12 grid gap-4 lg:grid-cols-3">
                 <article class="feat card will-rise grid overflow-hidden lg:col-span-2 lg:grid-cols-2">
                     <div class="p-8">
                         <h3 class="feat-h">{{ $f[0]['name'] }}</h3>
-                        @foreach ($f[0]['body'] as $p)<p class="text-soft mt-3">{{ $p }}</p>@endforeach
+                        @foreach ($f[0]['body'] as $p)
+                            <p class="text-soft mt-3">{{ $p }}</p>
+                        @endforeach
                     </div>
                     <div class="relative min-h-[260px] overflow-hidden">
-                        <x-picture :src="$c['photos']['team']['src']" :alt="$c['photos']['team']['alt']" sizes="(min-width: 1024px) 40vw, 92vw" class="feat-img absolute inset-0 size-full scale-110 object-cover" />
+                        <x-picture
+                            :src="$c['photos']['team']['src']"
+                            :alt="$c['photos']['team']['alt']"
+                            sizes="(min-width: 1024px) 40vw, 92vw"
+                            class="feat-img absolute inset-0 size-full scale-110 object-cover"
+                        />
                     </div>
                 </article>
                 @foreach ([1, 2, 3, 4] as $k)
                     <article class="feat card will-rise p-8">
                         <h3 class="feat-h">{{ $f[$k]['name'] }}</h3>
-                        @foreach ($f[$k]['body'] as $p)<p class="text-soft mt-3">{{ $p }}</p>@endforeach
+                        @foreach ($f[$k]['body'] as $p)
+                            <p class="text-soft mt-3">{{ $p }}</p>
+                        @endforeach
                     </article>
                 @endforeach
+
                 <article class="feat card will-rise grid gap-3 p-8 lg:col-span-3 lg:grid-cols-[1fr_2fr] lg:items-center">
                     <h3 class="feat-h">{{ $f[5]['name'] }}</h3>
-                    @foreach ($f[5]['body'] as $p)<p class="text-soft">{{ $p }}</p>@endforeach
+                    @foreach ($f[5]['body'] as $p)
+                        <p class="text-soft">{{ $p }}</p>
+                    @endforeach
                 </article>
             </div>
 
@@ -210,7 +264,12 @@
                     <thead>
                         <tr>
                             @foreach ($c['features']['compare']['columns'] as $col)
-                                <th scope="col" @class(['px-6 py-5 font-semibold', 'bg-accent text-white' => $loop->last, 'sticky left-0 z-10 bg-white' => $loop->first, 'text-soft' => ! $loop->first && ! $loop->last])>{{ $col }}</th>
+                                <th
+                                    scope="col"
+                                    @class(['px-6 py-5 font-semibold', 'bg-accent text-white' => $loop->last, 'sticky left-0 z-10 bg-white' => $loop->first, 'text-soft' => ! $loop->first && ! $loop->last])
+                                >
+                                    {{ $col }}
+                                </th>
                             @endforeach
                         </tr>
                     </thead>
@@ -219,8 +278,18 @@
                             <tr class="cmp-row border-line border-t">
                                 <th scope="row" class="sticky left-0 z-10 bg-white px-6 py-4 font-semibold">{{ $row[0] }}</th>
                                 @foreach (array_slice($row, 1) as $cell)
-                                    <td @class(['px-6 py-4 align-top', 'bg-accent-tint text-accent-ink font-semibold' => $loop->last, 'text-soft' => ! $loop->last])>
-                                        <span class="flex items-start gap-2"><span @class(['mt-[3px]', 'text-accent' => $cell[0] === 'yes', 'text-fade' => $cell[0] !== 'yes'])>{!! $mark[$cell[0]][0] !!}</span><span><span class="sr-only">{{ $mark[$cell[0]][1] }}: </span>{{ $cell[1] }}</span></span>
+                                    <td
+                                        @class(['px-6 py-4 align-top', 'bg-accent-tint text-accent-ink font-semibold' => $loop->last, 'text-soft' => ! $loop->last])
+                                    >
+                                        <span class="flex items-start gap-2">
+                                            <span @class(['mt-[3px]', 'text-accent' => $cell[0] === 'yes', 'text-fade' => $cell[0] !== 'yes'])>
+                                                {!! $mark[$cell[0]][0] !!}
+                                            </span>
+                                            <span>
+                                                <span class="sr-only">{{ $mark[$cell[0]][1] }}:</span>
+                                                {{ $cell[1] }}
+                                            </span>
+                                        </span>
                                     </td>
                                 @endforeach
                             </tr>
@@ -233,11 +302,13 @@
 
     <section id="film" class="sec wrap" aria-labelledby="film-title">
         <div class="mx-auto max-w-[860px] text-center">
-            <h2 id="film-title" class="t-head"><span class="line"><span>{{ $c['film']['title'] }}</span></span></h2>
+            <h2 id="film-title" class="t-head">
+                <span class="line"><span>{{ $c['film']['title'] }}</span></span>
+            </h2>
         </div>
         <figure class="shot will-rise mx-auto mt-12 max-w-[1080px]">
             <video
-                class="block aspect-video w-full rounded-[var(--radius)] bg-ink object-cover"
+                class="bg-ink block aspect-video w-full rounded-[var(--radius)] object-cover"
                 src="{{ asset($c['film']['src']) }}"
                 poster="{{ asset($c['film']['poster']) }}"
                 controls
@@ -254,10 +325,17 @@
     <section id="contact" class="wrap pb-[clamp(72px,8vw,120px)]" aria-labelledby="contact-title">
         <div class="bg-accent-tint grid gap-10 overflow-hidden rounded-[28px] p-6 md:grid-cols-12 md:p-12">
             <div class="md:col-span-5 md:py-4">
-                <h2 id="contact-title" class="t-head"><span class="line"><span>{{ $c['contact']['title'] }}</span></span></h2>
+                <h2 id="contact-title" class="t-head">
+                    <span class="line"><span>{{ $c['contact']['title'] }}</span></span>
+                </h2>
                 <p class="contact-in will-rise text-soft mt-5 max-w-[36ch]">{{ $c['contact']['text'] }}</p>
                 <figure class="contact-in will-rise mt-8 hidden overflow-hidden rounded-[var(--radius)] md:block">
-                    <x-picture :src="$c['photos']['engineers']['src']" :alt="$c['photos']['engineers']['alt']" sizes="(min-width: 768px) 36vw, 92vw" class="aspect-[4/3] w-full object-cover" />
+                    <x-picture
+                        :src="$c['photos']['engineers']['src']"
+                        :alt="$c['photos']['engineers']['alt']"
+                        sizes="(min-width: 768px) 36vw, 92vw"
+                        class="aspect-[4/3] w-full object-cover"
+                    />
                 </figure>
             </div>
 

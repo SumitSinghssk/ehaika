@@ -12,10 +12,17 @@
 @endphp
 
 <section class="relative overflow-hidden pt-[calc(72px+clamp(40px,7vh,80px))] pb-[clamp(72px,9vw,128px)]" aria-labelledby="hero-title">
-    <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(60%_60%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]" aria-hidden="true"></div>
+    <div
+        class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(60%_60%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]"
+        aria-hidden="true"
+    ></div>
     <div class="wrap text-center">
         <p class="err-mark hero-in will-rise" aria-hidden="true">
-            <span class="fm text-[clamp(6.5rem,24vw,17rem)] leading-[0.85] font-bold tracking-[-0.06em]">@foreach (mb_str_split((string) $code) as $ch)<span class="fm-l">{{ $ch }}</span>@endforeach</span>
+            <span class="fm text-[clamp(6.5rem,24vw,17rem)] leading-[0.85] font-bold tracking-[-0.06em]">
+                @foreach (mb_str_split((string) $code) as $ch)
+                    <span class="fm-l">{{ $ch }}</span>
+                @endforeach
+            </span>
         </p>
         <h1 id="hero-title" class="mx-auto mt-6 max-w-[22ch] text-[clamp(2.25rem,4.4vw,4rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
             <span class="line"><span>{{ $title }}</span></span>

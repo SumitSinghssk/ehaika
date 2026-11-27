@@ -95,12 +95,17 @@
             </x-admin.card>
             <x-admin.card title="SEO" icon="globe">
                 <p class="text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    Filled in automatically when you save: the title becomes the meta title, the excerpt (or the opening text) the meta description and the featured image the share image.
+                    Filled in automatically when you save: the title becomes the meta title, the excerpt (or the opening text) the meta description
+                    and the featured image the share image.
                 </p>
-                <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">They keep updating with the post until you change them in SEO; after that your wording is kept.</p>
+                <p class="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                    They keep updating with the post until you change them in SEO; after that your wording is kept.
+                </p>
                 @if (isset($blog) && $blog->seo)
                     @can('admin.seo.edit')
-                        <x-admin.button variant="secondary" size="sm" class="mt-3" :href="route('admin.seo.edit', $blog->seo->id)" icon="pencil">Edit SEO</x-admin.button>
+                        <x-admin.button variant="secondary" size="sm" class="mt-3" :href="route('admin.seo.edit', $blog->seo->id)" icon="pencil">
+                            Edit SEO
+                        </x-admin.button>
                     @endcan
                 @endif
             </x-admin.card>

@@ -27,12 +27,15 @@
         ],
     ]"
 >
-    @include('website.partials.page-hero', [
-        'title' => $c['title'],
-        'text' => [$c['text']],
-        'primary' => ['Book Your Demo', route('contact')],
-        'secondary' => ['See the Platform', route('platform')],
-    ])
+    @include(
+        'website.partials.page-hero',
+        [
+            'title' => $c['title'],
+            'text' => [$c['text']],
+            'primary' => ['Book Your Demo', route('contact')],
+            'secondary' => ['See the Platform', route('platform')],
+        ]
+    )
 
     <section class="wrap pb-[clamp(72px,8vw,120px)]" aria-label="{{ $c['title'] }}">
         @if ($featured)
@@ -64,9 +67,12 @@
         @endif
     </section>
 
-    @include('website.partials.cta', [
-        'title' => config('ethaika.platform.cta.title'),
-        'text' => config('ethaika.platform.cta.text'),
-        'facts' => config('ethaika.platform.cta.facts'),
-    ])
+    @include(
+        'website.partials.cta',
+        [
+            'title' => config('ethaika.platform.cta.title'),
+            'text' => config('ethaika.platform.cta.text'),
+            'facts' => config('ethaika.platform.cta.facts'),
+        ]
+    )
 </x-website>

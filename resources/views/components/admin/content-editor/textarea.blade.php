@@ -1,4 +1,10 @@
-@props(['label', 'model', 'rows' => 3, 'placeholder' => null, 'hint' => null])
+@props([
+    'label',
+    'model',
+    'rows' => 3,
+    'placeholder' => null,
+    'hint' => null,
+])
 
 <label class="block">
     <span class="block text-[12.5px] font-medium text-slate-700 dark:text-slate-200">{{ $label }}</span>
