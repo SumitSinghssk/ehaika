@@ -23,25 +23,11 @@
             {{ $fp['note'] }}
         </p>
         <h2 id="int-title" class="sr-only">{{ $c['integrations']['label'] }}</h2>
-        <ul class="card mt-12 grid grid-cols-2 overflow-hidden sm:grid-cols-3 lg:grid-cols-5">
-            @foreach ($c['integrations']['logos'] as $logo)
-                <li class="tile will-rise group border-line flex flex-col items-center justify-center gap-3 border-r border-b p-8 text-center">
-                    <img
-                        src="{{ asset($logo['src']) }}"
-                        alt=""
-                        {!! \App\Support\ResponsiveImage::dimensions($logo['src']) !!}
-                        loading="lazy"
-                        decoding="async"
-                        @class(['h-10 object-contain transition-transform duration-500 group-hover:-translate-y-1', 'w-10 object-cover object-left' => $logo['crop'], 'w-auto' => ! $logo['crop'], 'invert' => $logo['invert']])
-                    />
-                    <span class="font-semibold">{{ $logo['name'] }}</span>
-                </li>
-            @endforeach
-        </ul>
+        @include('website.partials.integration-groups', ['class' => 'mt-12', 'logoSize' => 'h-10', 'sideBySide' => true])
         <dl class="mt-4 grid gap-4 sm:grid-cols-3">
             @foreach ($c['realtime']['stats'] as $s)
                 <div class="stat card will-rise flex items-baseline gap-4 p-6">
-                    <dd class="text-[clamp(2.5rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
+                    <dd class="flex items-baseline text-[clamp(2.5rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
                         <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>
                         <span class="text-accent">{{ $s['suffix'] }}</span>
                     </dd>

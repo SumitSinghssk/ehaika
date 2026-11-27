@@ -69,25 +69,6 @@
                 <x-picture :src="$c['hero']['image']" :alt="$c['hero']['image_alt']" sizes="(min-width: 1240px) 1180px, 92vw" priority />
             </figure>
         </div>
-
-        <div class="wrap mt-14 pb-4">
-            <p class="text-soft text-center text-[0.875rem] font-medium">{{ $c['integrations']['label'] }}</p>
-            <ul class="mt-6 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-                @foreach ($c['integrations']['logos'] as $logo)
-                    <li class="trust will-rise flex items-center gap-3 opacity-80 transition-opacity duration-300 hover:opacity-100">
-                        <img
-                            src="{{ asset($logo['src']) }}"
-                            alt=""
-                            {!! \App\Support\ResponsiveImage::dimensions($logo['src']) !!}
-                            loading="lazy"
-                            decoding="async"
-                            @class(['h-7 object-contain', 'w-7 object-cover object-left' => $logo['crop'], 'w-auto' => ! $logo['crop'], 'invert' => $logo['invert']])
-                        />
-                        <span class="text-[1.0625rem] font-semibold tracking-[-0.01em]">{{ $logo['name'] }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
     </section>
 
     <section id="why" class="sec wrap" aria-labelledby="why-title">
@@ -99,7 +80,7 @@
         <dl class="card why-card will-rise mt-12 grid overflow-hidden md:grid-cols-3">
             @foreach ($c['why']['stats'] as $s)
                 <div @class(['stat p-8 md:p-10', 'border-line border-t md:border-t-0 md:border-l' => ! $loop->first])>
-                    <dd class="text-[clamp(3rem,5vw,4.25rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
+                    <dd class="flex items-baseline text-[clamp(3rem,5vw,4.25rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
                         <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>
                         <span class="text-accent">{{ $s['suffix'] }}</span>
                     </dd>
@@ -128,19 +109,7 @@
                 </div>
             </div>
 
-            <dl class="mt-12 grid gap-4 sm:grid-cols-3">
-                @foreach ($c['realtime']['stats'] as $s)
-                    <div class="stat card will-rise flex items-baseline gap-4 p-6">
-                        <dd class="text-[clamp(2.5rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
-                            <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>
-                            <span class="text-accent">{{ $s['suffix'] }}</span>
-                        </dd>
-                        <dt class="text-soft leading-snug">{{ $s['label'] }}</dt>
-                    </div>
-                @endforeach
-            </dl>
-
-            <div class="viewer mt-10" data-viewer>
+            <div class="viewer mt-12" data-viewer>
                 <div class="flex flex-wrap gap-2" role="tablist" aria-label="Ethaika screens">
                     @foreach ($c['realtime']['screens'] as $i => $s)
                         <button
@@ -190,30 +159,7 @@
 
             <a href="#contact" class="int-in will-rise btn mt-8">{{ $c['integrations']['action'] }} {!! $arrow !!}</a>
         </div>
-        <ul class="card int-grid grid grid-cols-2 overflow-hidden sm:grid-cols-3 md:col-span-6 md:col-start-7">
-            @foreach ($c['integrations']['logos'] as $i => $logo)
-                <li
-                    class="logo will-rise group border-line flex aspect-square flex-col items-center justify-center gap-4 border-r border-b p-5 text-center"
-                >
-                    <img
-                        src="{{ asset($logo['src']) }}"
-                        alt=""
-                        {!! \App\Support\ResponsiveImage::dimensions($logo['src']) !!}
-                        loading="lazy"
-                        decoding="async"
-                        @class(['h-12 object-contain transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-1 group-hover:scale-105', 'w-12 object-cover object-left' => $logo['crop'], 'w-auto' => ! $logo['crop'], 'invert' => $logo['invert']])
-                    />
-                    <span class="font-semibold">{{ $logo['name'] }}</span>
-                </li>
-            @endforeach
-
-            <li
-                class="logo will-rise bg-accent-tint text-accent-ink border-line flex aspect-square flex-col items-center justify-center gap-2 border-r border-b p-5 text-center"
-            >
-                <span class="text-[2rem] leading-none font-semibold">+</span>
-                <span class="text-[0.875rem] font-semibold">Standard telemetry &amp; integration protocols</span>
-            </li>
-        </ul>
+        @include('website.partials.integration-groups', ['class' => 'md:col-span-6 md:col-start-7'])
     </section>
 
     <section id="features" class="bg-tone" aria-labelledby="feat-title">

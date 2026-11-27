@@ -6,7 +6,7 @@ return [
 
     'hero' => [
         'title' => 'Trust, Test, and Evaluate your AI Systems',
-        'text' => 'Ethaika runs realistic load simulations against any AI agents endpoint, then automatically evaluates/scores every response for correctness, hallucination, groundedness, and security using LLM-as-a-Judge.',
+        'text' => 'Ethaika runs realistic load simulations against any AI agent’s endpoint, then automatically evaluates and scores every response for correctness, hallucination, groundedness, and security using LLM-as-a-Judge.',
         'primary' => 'Book Your Demo',
         'secondary' => 'Start Your First Experiment',
         'image' => 'images/site/simulation-engine.webp',
@@ -20,7 +20,7 @@ return [
         'stats' => [
             ['value' => 4, 'suffix' => '+', 'label' => 'Evaluation Providers', 'text' => 'OpenAI · Anthropic · AWS Bedrock · Azure AI Foundry. Score every response automatically'],
             ['value' => 6, 'suffix' => '', 'label' => 'Judge Types', 'text' => 'Correctness · Hallucination · Groundedness · Faithfulness · Security · Toxicity'],
-            ['value' => 100, 'suffix' => 's', 'label' => 'of Virtual Users', 'text' => 'Simulate realistic concurrent load against your chatbot. No infrastructure changes needed'],
+            ['value' => 100, 'suffix' => '+', 'label' => 'Virtual Users', 'text' => 'Simulate realistic concurrent load against your chatbot. No infrastructure changes needed'],
         ],
     ],
 
@@ -32,12 +32,23 @@ return [
             'Ethaika closes the loop from LLM failure to resolved ticket, without leaving the platform.',
         ],
         'action' => 'Start Your First Experiment',
-        'logos' => [
-            ['name' => 'Jira', 'src' => 'images/site/logos/jira.png', 'invert' => false, 'crop' => true],
-            ['name' => 'GitHub', 'src' => 'images/site/logos/github.png', 'invert' => true, 'crop' => false],
-            ['name' => 'Azure DevOps', 'src' => 'images/site/logos/azure-devops.png', 'invert' => false, 'crop' => false],
-            ['name' => 'Anthropic', 'src' => 'images/site/logos/anthropic.svg', 'invert' => false, 'crop' => false],
-            ['name' => 'AWS Bedrock', 'src' => 'images/site/logos/aws-bedrock.png', 'invert' => false, 'crop' => false],
+        'groups' => [
+            [
+                'label' => 'Your team’s tools',
+                'logos' => [
+                    ['name' => 'Jira', 'src' => 'images/site/logos/jira.png', 'invert' => false, 'crop' => true],
+                    ['name' => 'GitHub', 'src' => 'images/site/logos/github.png', 'invert' => true, 'crop' => false],
+                    ['name' => 'Azure DevOps', 'src' => 'images/site/logos/azure-devops.png', 'invert' => false, 'crop' => false],
+                ],
+            ],
+            [
+                'label' => 'AI model providers',
+                'logos' => [
+                    ['name' => 'Anthropic', 'src' => 'images/site/logos/anthropic.svg', 'invert' => false, 'crop' => false],
+                    ['name' => 'AWS Bedrock', 'src' => 'images/site/logos/aws-bedrock.png', 'invert' => false, 'crop' => false],
+                ],
+                'more' => 'OpenAI & Azure AI Foundry',
+            ],
         ],
     ],
 

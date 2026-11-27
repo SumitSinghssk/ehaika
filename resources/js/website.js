@@ -347,7 +347,6 @@ function setupMotion() {
             { rotateX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: shot, start: 'top 95%', end: 'top 25%', scrub: true } },
         );
     }
-    rise('.trust', '.trust', { stagger: 0.06, duration: 0.8 });
 
     rise('.why-card', '.why-card');
     rise('.why-in', '.why-in');
@@ -365,7 +364,6 @@ function setupMotion() {
     });
 
     rise('.rt-in', '#platform', { stagger: 0.1 });
-    rise('#platform .stat', '#platform dl', { stagger: 0.1 });
     gsap.from('.viewer .shot', {
         y: 50,
         opacity: 0,
