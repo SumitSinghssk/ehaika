@@ -33,8 +33,7 @@ class Admin extends Component
                 'icon' => 'dashboard',
                 'collapsible' => false,
                 'items' => [
-                // Shared: landing on the dashboard keeps whichever workspace the user picked last.
-                [...$item('Dashboard', 'admin.dashboard', 'dashboard', 'admin.dashboard', 'dashboard.view'), 'shared' => true],
+                    [...$item('Dashboard', 'admin.dashboard', 'dashboard', 'admin.dashboard', 'dashboard.view'), 'shared' => true],
                     [
                         ...$item('Enquiries', 'admin.enquiries.index', 'inbox', 'admin.enquiries.*', 'admin.enquiries.view'),
                         'badge' => auth()->user()?->can('admin.enquiries.view') ? Enquiry::where('status', EnquiryStatus::NEW->value)->count() : 0,
@@ -115,9 +114,6 @@ class Admin extends Component
         ];
     }
 
-    /**
-     * The two sidebar workspaces, each with the first page the user may open in it.
-     */
     protected function workspaces(): array
     {
         $user = auth()->user();
@@ -138,17 +134,11 @@ class Admin extends Component
             ->all();
     }
 
-    /**
-     * The workspace the user last picked (saved on their account, cookie as fallback).
-     */
     protected function savedWorkspace(): ?string
     {
         return auth()->user()?->admin_workspace ?? request()->cookie('admin_workspace');
     }
 
-    /**
-     * The saved workspace, unless the current page only lives in the other one (e.g. opened from search).
-     */
     protected function currentWorkspace(array $workspaces): string
     {
         $owner = collect($this->links)->first(
@@ -189,7 +179,6 @@ class Admin extends Component
             'quickCreate' => $this->quickCreate(),
             'workspaces' => $workspaces,
             'workspace' => $this->currentWorkspace($workspaces),
-            // What the account has stored (not the cookie), so the page knows when it still needs saving.
             'savedWorkspace' => auth()->user()?->admin_workspace,
         ]);
     }

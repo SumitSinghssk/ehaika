@@ -47,7 +47,6 @@ function layoutPage(array $attributes = []): Page
 
 function seoFaqs(string $slug): void
 {
-    // Saving a page or post already created its default SEO record, so add the FAQs to it.
     Seo::updateOrCreate(['slug' => $slug], [
         'page' => 'Test',
         'faqs' => [
@@ -100,7 +99,6 @@ test('SEO FAQs are shown on a page with FAQPage data, before the layout closing 
         ->and($html)->toContain('"@type":"FAQPage"')
         ->and($html)->not->toContain('Skipped: no question.')
         ->and(strpos($html, 'Does it need code changes?'))->toBeLessThan(strpos($html, 'Book a layout demo'))
-        // The layout has its own call to action, so the site's default one is not added as well.
         ->and($html)->not->toContain(config('ethaika.platform.cta.title'));
 });
 

@@ -7,11 +7,6 @@ use App\Models\Page;
 use App\Services\Seo\DefaultSeo;
 use Illuminate\Database\Seeder;
 
-/**
- * Gives every existing blog post and page its default SEO (meta title, description, OG image).
- * New and updated posts and pages get theirs automatically; this covers ones saved before that.
- * Safe to run again: it only fills fields that are empty, never ones an editor has set.
- */
 class DefaultSeoSeeder extends Seeder
 {
     public function run(): void

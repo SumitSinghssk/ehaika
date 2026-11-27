@@ -1,5 +1,10 @@
-{{-- Inline text with paragraphs, bold, italic and links. --}}
-@props(['label', 'model', 'rows' => 3, 'placeholder' => null, 'hint' => null])
+@props([
+    'label',
+    'model',
+    'rows' => 3,
+    'placeholder' => null,
+    'hint' => null,
+])
 
 @php
     $tool = 'grid h-7 w-7 cursor-pointer place-items-center rounded-md transition';
@@ -7,7 +12,10 @@
     $off = 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white';
 @endphp
 
-<div x-data="inlineRich(() => {{ $model }}, (value) => ({{ $model }} = value))">
+<div x-data="inlineRich(
+            () => {{ $model }},
+            (value) => ({{ $model }} = value),
+        )">
     <p class="block text-[12.5px] font-medium text-slate-700 dark:text-slate-200">{{ $label }}</p>
     <div class="{{ \App\Support\FormField::controlClasses() }} mt-1.5 overflow-hidden">
         <div class="flex items-center gap-0.5 border-b border-slate-200 p-1 dark:border-slate-700" x-on:mousedown.prevent>
@@ -43,7 +51,11 @@
             ></button>
         </div>
 
-        <div x-show="linkUrl !== null" x-cloak class="space-y-1.5 border-b border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800/60">
+        <div
+            x-show="linkUrl !== null"
+            x-cloak
+            class="space-y-1.5 border-b border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800/60"
+        >
             <input
                 type="text"
                 x-ref="linkInput"
@@ -55,8 +67,12 @@
                 class="{{ \App\Support\FormField::controlClasses() }} h-8 px-2 text-[12.5px]"
             />
             <div class="flex gap-3 text-[12px] font-semibold">
-                <button type="button" x-on:click="applyLink()" class="cursor-pointer text-blue-600 hover:underline dark:text-blue-400">Apply</button>
-                <button type="button" x-show="active.link" x-on:click="removeLink()" class="cursor-pointer text-red-600 hover:underline">Remove link</button>
+                <button type="button" x-on:click="applyLink()" class="cursor-pointer text-blue-600 hover:underline dark:text-blue-400">
+                    Apply
+                </button>
+                <button type="button" x-show="active.link" x-on:click="removeLink()" class="cursor-pointer text-red-600 hover:underline">
+                    Remove link
+                </button>
                 <button type="button" x-on:click="linkUrl = null" class="cursor-pointer text-slate-500 hover:underline">Cancel</button>
             </div>
         </div>

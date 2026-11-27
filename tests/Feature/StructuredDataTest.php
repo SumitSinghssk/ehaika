@@ -10,12 +10,6 @@ use Illuminate\Support\Facades\Cache;
 
 uses(RefreshDatabase::class);
 
-/**
- * Every JSON-LD block on a page, decoded. Fails the test if any block is not valid JSON
- * or lacks the schema.org @context (Blade once turned "@context" into PHP code).
- *
- * @return array<int, array> All nodes, with @graph blocks flattened.
- */
 function structuredData(string $html): array
 {
     preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $html, $m);
@@ -65,7 +59,6 @@ test('a blog post has a complete BlogPosting and a FAQPage from its SEO FAQs', f
     expect($article)->toHaveKeys(['headline', 'datePublished', 'dateModified', 'author', 'publisher', 'mainEntityOfPage'])
         ->and($article['author']['name'])->toBe('Ethaika')
         ->and($article['mainEntityOfPage']['@id'])->toBe($post->url())
-        // No featured image: the key is left out rather than sent as null.
         ->and($article)->not->toHaveKey('image')
         ->and(nodeOfType($nodes, 'FAQPage')['mainEntity'][0])->toBe([
             '@type' => 'Question',

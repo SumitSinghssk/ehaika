@@ -6,13 +6,6 @@ use App\Enums\CommonStatusEnum;
 use App\Models\Redirect;
 use Illuminate\Database\Seeder;
 
-/**
- * 301 redirects from the old WordPress URLs on ethaika.com to the pages that replace them,
- * so existing links and search rankings carry over.
- *
- * Safe to run any number of times: a redirect is only added when its old URL has none yet,
- * so redirects edited in Admin are left untouched.
- */
 class LegacyRedirectSeeder extends Seeder
 {
     public function redirects(): array

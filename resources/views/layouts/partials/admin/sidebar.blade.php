@@ -102,7 +102,6 @@
             ->filter(fn ($section) => isset($workspaces[$section['workspace']]) || $section['workspace'] === $workspace)
             ->map(fn ($section) => [...$section, 'visible' => collect($section['items'])->filter(fn ($link) => ! isset($link['permission']) || $user->can($link['permission']))])
             ->filter(fn ($section) => $section['visible']->isNotEmpty());
-        // Groups start open; only the ones the user closed are remembered, so a freshly shown workspace is never all folded up.
         $closed = array_filter(explode('.', (string) request()->cookie('admin_nav_closed')));
         $openGroups = $groups
             ->mapWithKeys(

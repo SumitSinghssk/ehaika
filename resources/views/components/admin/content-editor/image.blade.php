@@ -1,5 +1,9 @@
-{{-- Image chooser: upload, reuse an image already on this page, alt text and optional crop focus. --}}
-@props(['label' => 'Image', 'model', 'focus' => null, 'optional' => false])
+@props([
+    'label' => 'Image',
+    'model',
+    'focus' => null,
+    'optional' => false,
+])
 
 <div x-data="blockImage()" class="space-y-2.5">
     <p class="text-[12.5px] font-medium text-slate-700 dark:text-slate-200">
@@ -13,7 +17,7 @@
         <img x-show="{{ $model }}.src" :src="{{ $model }}.src" alt="" class="aspect-[4/3] w-full object-cover" />
         <button
             type="button"
-            x-show="!{{ $model }}.src"
+            x-show="! {{ $model }}.src"
             x-on:click="$refs.file.click()"
             class="flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-1.5 text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200"
         >
@@ -61,7 +65,11 @@
         <template x-for="pic in ctx.images" :key="pic.src">
             <button
                 type="button"
-                x-on:click="{{ $model }}.src = pic.src; {{ $model }}.alt = {{ $model }}.alt || pic.alt; picking = false"
+                x-on:click="
+                    {{ $model }}.src = pic.src
+                    {{ $model }}.alt = {{ $model }}.alt || pic.alt
+                    picking = false
+                "
                 class="cursor-pointer overflow-hidden rounded-md ring-1 ring-slate-200 transition hover:ring-2 hover:ring-blue-500 dark:ring-slate-700"
                 :class="{{ $model }}.src === pic.src ? 'ring-2 ring-blue-600' : ''"
             >

@@ -8,14 +8,6 @@ use App\Services\Menus\MenuBuilder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Seeds the default header and footer links.
- *
- * Safe to run any number of times: a link is only added when it is missing,
- * so links edited, reordered or added from Admin are left untouched.
- *  - A link counts as present when the same URL already exists anywhere in that menu.
- *  - A heading (no URL) counts as present when a heading with the same label sits at the same level.
- */
 class MenuSeeder extends Seeder
 {
     public function menus(): array

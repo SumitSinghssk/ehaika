@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\CommonStatusEnum;
+use App\Services\Seo\DefaultSeo;
+use App\Support\ResponsiveImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -38,19 +40,17 @@ class Page extends Model
 
     public function scopePublished($query)
     {
-        // An empty publish date means "publish now", as the admin form promises (same as blog posts).
         return $query->where('status', CommonStatusEnum::ACTIVE->value)
             ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
     }
 
     protected static function booted(): void
     {
-        static::saved(fn (Page $page) => \App\Support\ResponsiveImage::refreshFor($page));
+        static::saved(fn (Page $page) => ResponsiveImage::refreshFor($page));
 
-        // A default SEO record (title, description, OG image) that follows the page until an editor customises it.
-        static::saving(fn (Page $page) => \App\Services\Seo\DefaultSeo::remember($page));
-        static::saved(fn (Page $page) => \App\Services\Seo\DefaultSeo::sync($page));
-        static::forceDeleted(fn (Page $page) => \App\Services\Seo\DefaultSeo::forget($page));
+        static::saving(fn (Page $page) => DefaultSeo::remember($page));
+        static::saved(fn (Page $page) => DefaultSeo::sync($page));
+        static::forceDeleted(fn (Page $page) => DefaultSeo::forget($page));
 
         static::deleting(function (Page $page) {
             if (! $page->isForceDeleting()) {

@@ -1,4 +1,3 @@
-
 .ps-content {
     --ps-ink: var(--slot-text, #1a1c1a);
     --ps-muted: var(--slot-muted, #47464a);
@@ -907,14 +906,6 @@
     text-underline-offset: 3px;
 }
 
-/* ==========================================================================
-   Ethaika theme
-   Makes every content section match the website: General Sans, ink text,
-   blue accent, soft grey and blue-tint panels, 20px cards and 12px buttons.
-   Loaded by both the admin builder preview and the website, so what editors
-   see is what gets published.
-   ========================================================================== */
-
 .ps-content {
     --ps-ink: #0b1220;
     --ps-muted: #5b6474;
@@ -931,8 +922,6 @@
     font-family: 'General Sans', ui-sans-serif, system-ui, sans-serif;
     font-size: 16px;
 }
-
-/* Optional small label above a heading: plain blue text, no dot. */
 .ps-content .ps-eyebrow {
     display: inline-flex;
     align-items: center;
@@ -951,8 +940,6 @@
     color: inherit;
     opacity: 0.85;
 }
-
-/* Headings: semibold with tight tracking, never all caps. */
 .ps-content :is(.ps-intro h1, .ps-intro h2, .ps-text h2, .ps-heading, .ps-banner h2, .ps-wide-copy h2, .ps-cta h2) {
     font-weight: 600;
     letter-spacing: -0.035em;
@@ -989,8 +976,6 @@
     font-size: clamp(16px, 1.7cqi, 18px);
     line-height: 1.7;
 }
-
-/* Image + text banner: a soft panel with a framed image, like the site's feature rows. */
 .ps-content .ps-banner {
     border-radius: 28px;
     background-color: var(--ps-soft);
@@ -1022,8 +1007,6 @@
     color: inherit;
     opacity: 0.85;
 }
-
-/* Lists: blue check marks and blue numbered steps. */
 .ps-content .ps-points li::before {
     background: var(--ps-tint)
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
@@ -1040,8 +1023,6 @@
 .ps-content .ps-steps li {
     font-size: clamp(15px, 1.6cqi, 17px);
 }
-
-/* Feature cards: white cards with a thin border and a blue accent bar. */
 .ps-content .ps-grid {
     gap: clamp(0.75rem, 1.6cqi, 1rem);
 }
@@ -1081,8 +1062,6 @@
 .ps-content .ps-light .ps-feature {
     border-color: rgb(255 255 255 / 0.18);
 }
-
-/* Images: framed like the product screenshots on the site. */
 .ps-content :is(.ps-tile, .ps-wide) {
     border-radius: 24px;
 }
@@ -1109,8 +1088,6 @@
     font-weight: 600;
     letter-spacing: -0.01em;
 }
-
-/* Quote: big semibold line with a blue opening mark. */
 .ps-content .ps-quote-text {
     font-size: clamp(22px, 3.2cqi, 34px);
     line-height: 1.3;
@@ -1135,8 +1112,6 @@
     letter-spacing: 0;
     text-transform: none;
 }
-
-/* Note: blue-tint callout. */
 .ps-content .ps-note {
     border: 0;
     border-left: 3px solid var(--ps-accent);
@@ -1153,8 +1128,6 @@
 .ps-content .ps-note strong {
     color: var(--ps-accent-ink);
 }
-
-/* Call to action: the blue-tint panel used at the end of every site page. */
 .ps-content .ps-cta {
     border-radius: 28px;
 }
@@ -1163,8 +1136,6 @@
     font-size: clamp(28px, 4.4cqi, 52px);
     line-height: 1.02;
 }
-
-/* Buttons: same as the site's .btn and .btn-line. */
 .ps-content .ps-btn {
     min-height: 50px;
     border: 0;
@@ -1202,13 +1173,9 @@
     color: #ffffff;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
 }
-
-/* Section backgrounds: rounder panels. */
 .ps-content .ps-has-bg {
     border-radius: 28px;
 }
-
-/* Rich text: headings and links in the site style. */
 .ps-content .ps-rich :is(h2, h3) {
     margin-top: 1.5em;
     margin-bottom: 0.5em;

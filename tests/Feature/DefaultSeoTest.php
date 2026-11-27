@@ -49,7 +49,6 @@ test('a new post gets SEO from its title, excerpt and featured image', function 
         ->and($seo->index)->toBeTrue()
         ->and($seo->og_image)->toStartWith('seo/auto/blog-');
 
-    // A copy, so editing or deleting the SEO image never touches the post's own image.
     Storage::disk('public')->assertExists($seo->og_image);
     expect($seo->og_image)->not->toBe('blogs/cover.webp');
 });
@@ -82,7 +81,6 @@ test('fields an editor changed in SEO are never overwritten', function () {
 
     expect($seo->meta_title)->toBe('Hand-written title')
         ->and($seo->og_image)->toBe('seo/uploaded.webp')
-        // Untouched fields still follow the post.
         ->and($seo->meta_description)->toBe('New summary.');
 });
 

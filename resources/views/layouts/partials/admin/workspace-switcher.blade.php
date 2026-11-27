@@ -7,15 +7,31 @@
     <div
         role="radiogroup"
         aria-label="Switch workspace"
-        style="grid-template-columns: repeat({{ count($keys) }}, minmax(0, 1fr)); --ws-count: {{ count($keys) }}; --ws-index: {{ (int) array_search($workspace, $keys, true) }}"
+        style="
+            grid-template-columns: repeat({{ count($keys) }}, minmax(0, 1fr));
+            --ws-count: {{ count($keys) }};
+            --ws-index: {{ (int) array_search($workspace, $keys, true) }};
+        "
         x-data="{
             step(by) {
                 const keys = Object.keys(this.workspaces)
-                this.setWorkspace(keys[(keys.indexOf(this.workspace) + by + keys.length) % keys.length], false)
-                this.$nextTick(() => this.$root.querySelector('[aria-checked=true]')?.focus())
+                this.setWorkspace(
+                    keys[
+                        (keys.indexOf(this.workspace) + by + keys.length) % keys.length
+                    ],
+                    false,
+                )
+                this.$nextTick(() =>
+                    this.$root.querySelector('[aria-checked=true]')?.focus(),
+                )
             },
         }"
-        x-effect="$el.style.setProperty('--ws-index', Math.max(0, Object.keys(workspaces).indexOf(workspace)))"
+        x-effect="
+            $el.style.setProperty(
+                '--ws-index',
+                Math.max(0, Object.keys(workspaces).indexOf(workspace)),
+            )
+        "
         x-on:keydown.arrow-right.prevent="step(1)"
         x-on:keydown.arrow-down.prevent="step(1)"
         x-on:keydown.arrow-left.prevent="step(-1)"
@@ -25,7 +41,6 @@
             'w-full' => $block,
         ])
     >
-        {{-- Sliding pill behind the active workspace --}}
         <span
             aria-hidden="true"
             class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc((100%-0.25rem)/var(--ws-count))] translate-x-[calc(100%*var(--ws-index))] rounded-md bg-white shadow-xs ring-1 ring-slate-200/80 transition-transform duration-200 ease-out motion-reduce:transition-none dark:bg-slate-800 dark:ring-slate-700"

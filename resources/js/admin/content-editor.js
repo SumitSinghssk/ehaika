@@ -17,11 +17,11 @@ import {
     uid,
 } from './content-blocks';
 
-/* Lucide icon paths used inside the builder. */
 const ICONS = {
     intro: '<path d="M6 12h12"/><path d="M6 20V4"/><path d="M18 20V4"/>',
     banner: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
-    features: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    features:
+        '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
     tiles: '<path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/>',
     wide: '<rect width="20" height="12" x="2" y="6" rx="2"/>',
     text: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
@@ -44,7 +44,8 @@ const ICONS = {
     copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
     grip: '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
-    sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+    sparkles:
+        '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
     layout: '<rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
@@ -71,7 +72,6 @@ const PREVIEW_WIDTHS = { intro: 520, text: 520, quote: 520, note: 460, rich: 460
 
 const isTyping = (target) => target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
-/* Gives list items a stable key so x-for keeps the right inputs when items move, and every block a style object. */
 const keyItems = (block) => {
     if (!block) return block;
     block.style ??= {};
@@ -120,7 +120,6 @@ export default function registerContentEditor(Alpine) {
 
             this.$watch('blocks', () => this.onBlocksChanged());
 
-            /* A new blog post starts with the default layout already in place, so every post follows the same structure. */
             if (config.prefill && this.isEmpty) {
                 this.html = serialize(this.buildTemplate(this.templates[0].key));
                 this.initialHtml = this.html;
@@ -155,8 +154,6 @@ export default function registerContentEditor(Alpine) {
 
             if (new URLSearchParams(window.location.search).get('editor') === 'content') this.openEditor();
         },
-
-        /* ---------- Context ---------- */
 
         get ctx() {
             const title = this.form?.querySelector('[name=title]')?.value?.trim() || config.title || '';
@@ -198,8 +195,6 @@ export default function registerContentEditor(Alpine) {
             return DEVICES.find((d) => d.id === this.device).width;
         },
 
-        /* ---------- Opening and closing ---------- */
-
         openEditor(template = null) {
             const blocks = (template ? this.buildTemplate(template) : parse(this.html)).map(keyItems);
             this.snapshot = JSON.stringify(blocks);
@@ -240,8 +235,6 @@ export default function registerContentEditor(Alpine) {
             this.closeEditor();
             this.$nextTick(() => this.form.requestSubmit());
         },
-
-        /* ---------- History ---------- */
 
         onBlocksChanged() {
             const next = JSON.stringify(this.blocks);
@@ -288,8 +281,6 @@ export default function registerContentEditor(Alpine) {
             this.restore(next);
         },
 
-        /* ---------- Block operations ---------- */
-
         buildTemplate(key) {
             const template = this.templates.find((t) => t.key === key) ?? this.templates[0];
 
@@ -313,7 +304,9 @@ export default function registerContentEditor(Alpine) {
         },
 
         scrollToBlock(id) {
-            requestAnimationFrame(() => this.$refs.canvas?.querySelector(`[data-block="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+            requestAnimationFrame(() =>
+                this.$refs.canvas?.querySelector(`[data-block="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+            );
         },
 
         select(id) {
@@ -403,8 +396,6 @@ export default function registerContentEditor(Alpine) {
             if (style !== 'none' && !block.items.length) block.items.push({ strong: '', text: '', _k: uid() });
         },
 
-        /* ---------- Style panel ---------- */
-
         hasStyle(option) {
             return this.selected ? STYLE_OPTIONS[this.selected.type].includes(option) : false;
         },
@@ -426,8 +417,6 @@ export default function registerContentEditor(Alpine) {
             this.setStyle({ bg: on ? SECTION_COLOURS[0] : '', light: on ? !!this.selected.style?.light : false });
         },
 
-        /* ---------- Rendering ---------- */
-
         render(block) {
             return renderBlock(block, { preview: true });
         },
@@ -439,7 +428,8 @@ export default function registerContentEditor(Alpine) {
         previewMarkup(type) {
             const block = createBlock(type, this.ctx);
             if (block.type === 'rich') {
-                block.html = '<h2>Rich text</h2><p>Free-form writing with <strong>bold</strong> and <a href="#">links</a>.</p><ul><li>Bullet lists</li><li>Tables and images</li></ul>';
+                block.html =
+                    '<h2>Rich text</h2><p>Free-form writing with <strong>bold</strong> and <a href="#">links</a>.</p><ul><li>Bullet lists</li><li>Tables and images</li></ul>';
             }
 
             return renderBlock(block, { preview: true });
@@ -455,7 +445,6 @@ export default function registerContentEditor(Alpine) {
             return PREVIEW_WIDTHS[type] ?? 860;
         },
 
-        /* Scales a fixed-width preview down to fit its frame. */
         fitPreview(frame, width, height = null) {
             const inner = frame.firstElementChild;
             const measure = () => {
@@ -470,8 +459,6 @@ export default function registerContentEditor(Alpine) {
             measure();
             new ResizeObserver(measure).observe(frame);
         },
-
-        /* ---------- Drag and drop ---------- */
 
         indexAt(clientY) {
             const els = Array.from(this.$refs.canvas?.querySelectorAll('[data-block]') ?? []);
@@ -528,8 +515,6 @@ export default function registerContentEditor(Alpine) {
             this.endDrag();
         },
 
-        /* ---------- Images ---------- */
-
         async upload(file) {
             const data = new FormData();
             data.append('file', file, file.name);
@@ -545,8 +530,6 @@ export default function registerContentEditor(Alpine) {
                 throw res?.data?.errors?.file?.[0] ?? res?.data?.message ?? 'Upload failed. Use a JPG, PNG or WebP image under 2 MB.';
             }
         },
-
-        /* ---------- Rich text block (TinyMCE) ---------- */
 
         richId() {
             return this.selectedId ? `ps-rich-${this.selectedId}` : null;
@@ -598,8 +581,6 @@ export default function registerContentEditor(Alpine) {
             window.tinymce.get(this.richId() ?? '')?.remove();
         },
 
-        /* ---------- Keyboard ---------- */
-
         onKey(event) {
             if (!this.open) return;
             const mod = event.ctrlKey || event.metaKey;
@@ -622,7 +603,6 @@ export default function registerContentEditor(Alpine) {
         },
     }));
 
-    /* Image picker with upload, reuse of images already on the page, alt text and focus. */
     Alpine.data('blockImage', () => ({
         uploading: false,
         error: '',
@@ -645,7 +625,6 @@ export default function registerContentEditor(Alpine) {
         },
     }));
 
-    /* Small inline editor: paragraphs, bold, italic and links. Value is cleaned HTML with blank lines between paragraphs. */
     Alpine.data('inlineRich', (get, set) => ({
         last: null,
         linkUrl: null,

@@ -8,14 +8,14 @@
 
     $siteName = Settings::appName();
     $fill = fn (?string $text) => $text === null ? null : trim(str_replace('{site_name}', $siteName, $text));
-    $title = $fill($seo?->meta_title ?: ($pageTitle ?? null) ?: ($fallback?->meta_title ?: $siteName));
+    $title = $fill($seo?->meta_title ?: $pageTitle ?? null ?: ($fallback?->meta_title ?: $siteName));
     $description = $fill($seo?->meta_description ?: ($pageDescription ? \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', $pageDescription)), 155) : null) ?: $fallback?->meta_description);
     if ($page = (int) request()->query('page')) {
         $title .= $page > 1 ? " · Page {$page}" : '';
     }
-    $imagePath = $seo?->og_image ?: ($pageImage ?? null);
+    $imagePath = $seo?->og_image ?: $pageImage ?? null;
     $image = $imagePath ? (str_starts_with($imagePath, 'http') ? $imagePath : (str_starts_with($imagePath, '/') ? url($imagePath) : media_url($imagePath))) : url('images/site/og-ethaika.jpg');
-    $canonical = url()->current().(($page ?? 0) > 1 ? '?page='.$page : '');
+    $canonical = url()->current() . (($page ?? 0) > 1 ? '?page=' . $page : '');
     $index = ! ($pageNoindex ?? false) && ($seo?->index ?? true);
     $favicon = Settings::favicon() ?: asset('images/site/favicon.png');
     $scriptSettings = settings('script_settings') ?? [];
@@ -25,7 +25,7 @@
     $graph = [
         [
             '@type' => 'Organization',
-            '@id' => url('/').'#organization',
+            '@id' => url('/') . '#organization',
             'name' => $siteName,
             'url' => url('/'),
             'logo' => asset('images/site/ethaika-logo.png'),
@@ -33,10 +33,10 @@
         ],
         [
             '@type' => 'WebSite',
-            '@id' => url('/').'#website',
+            '@id' => url('/') . '#website',
             'url' => url('/'),
             'name' => $siteName,
-            'publisher' => ['@id' => url('/').'#organization'],
+            'publisher' => ['@id' => url('/') . '#organization'],
         ],
     ];
 
@@ -54,7 +54,6 @@
         $graph[] = $node;
     }
 
-    // Encoded here, inside @php: written in the template, Blade would read "@context" as its own directive.
     $structuredData = json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
 @endphp
 
@@ -63,6 +62,7 @@
     @if ($description)
         <meta name="description" content="{{ $description }}" />
     @endif
+
     <link rel="canonical" href="{{ $canonical }}" />
     <meta name="robots" content="{{ $index ? 'index, follow, max-image-preview:large' : 'noindex, nofollow' }}" />
     <meta name="theme-color" content="#f6f6fa" />
@@ -75,6 +75,7 @@
     @if ($description)
         <meta property="og:description" content="{{ $description }}" />
     @endif
+
     <meta property="og:url" content="{{ $canonical }}" />
     <meta property="og:image" content="{{ $image }}" />
     <meta property="og:locale" content="en_GB" />
@@ -82,6 +83,7 @@
         @if ($published)
             <meta property="article:published_time" content="{{ $published }}" />
         @endif
+
         @if ($modified)
             <meta property="article:modified_time" content="{{ $modified }}" />
         @endif
@@ -92,6 +94,7 @@
     @if ($description)
         <meta name="twitter:description" content="{{ $description }}" />
     @endif
+
     <meta name="twitter:image" content="{{ $image }}" />
 
     <link rel="alternate" type="application/rss+xml" title="{{ $siteName }} blog" href="{{ route('blog.feed') }}" />
