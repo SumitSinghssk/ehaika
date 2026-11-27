@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             SeoSeeder::class,
             EthaikaSiteSeeder::class,
+            MenuSeeder::class,
+            LegacyRedirectSeeder::class,
             EthaikaBlogSeeder::class,
         ]);
     }

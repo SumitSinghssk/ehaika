@@ -56,8 +56,8 @@
         </header>
 
         <div class="wrap grid gap-12 py-[clamp(56px,7vw,96px)] lg:grid-cols-12">
-            <div class="prose-eth lg:col-span-8 lg:col-start-1 xl:col-span-7 xl:col-start-2">
-                {!! \App\Support\ResponsiveImage::enhanceHtml($blog->content) !!}
+            <div class="{{ \App\Support\PageContent::hasSections($blog->content) ? 'ps-content' : 'prose-eth' }} lg:col-span-8 lg:col-start-1 xl:col-span-7 xl:col-start-2">
+                {!! \App\Support\PageContent::render($blog->content) !!}
             </div>
 
             <aside class="lg:col-span-4 xl:col-span-3 xl:col-start-10">
@@ -89,6 +89,8 @@
             </aside>
         </div>
     </article>
+
+    @include('website.partials.seo-faq', ['tone' => $related->isEmpty()])
 
     @if ($related->isNotEmpty())
         <section class="bg-tone" aria-labelledby="related-title">

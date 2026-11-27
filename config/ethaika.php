@@ -103,6 +103,7 @@ return [
     'faq' => [
         'title' => 'You asked, we answered.',
         'text' => 'Clear answers for teams building and testing AI in production.',
+        'features_text' => 'Clear answers for teams building and scaling AI agents and Bots',
         'items' => [
             ['q' => 'What problem does Ethaika solve?', 'a' => ['Ethaika empowers organizations to accelerate their AI evaluation journey by providing a unified platform for simulating real user behavior, running scalable AI evaluations, and consistently measuring AI quality across models and platforms.']],
             ['q' => 'How is Ethaika different from standard logging or chat history?', 'a' => ['Traditional logs show what happened.', 'Ethaika captures why it happened — including hidden context, model settings, retrieval traces, and execution metadata — making AI behaviour reproducible instead of guesswork.']],
@@ -258,6 +259,12 @@ return [
             ['name' => 'Focused on QA, Dev, and Trust', 'text' => ['Our platform is designed for:'], 'list' => ['QA teams validating AI behaviour', 'Developers debugging agent logic', 'Product teams ensuring safe releases'], 'after' => 'Everyone works from the same reproducible source of truth.'],
             ['name' => 'Practical, not theoretical', 'text' => ['We’re not here to lecture about AI ethics — we provide practical tooling that makes AI systems testable, explainable, and production-ready.']],
         ],
+    ],
+
+    'stories' => [
+        'title' => 'Customer Stories',
+        'text' => 'Voices of Success and Satisfaction',
+        'meta' => 'Customer stories: how teams use Ethaika to simulate, evaluate and trust their AI systems.',
     ],
 
     'blog' => [

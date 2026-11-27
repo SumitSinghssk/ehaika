@@ -906,3 +906,328 @@
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+
+/* ==========================================================================
+   Ethaika theme
+   Makes every content section match the website: General Sans, ink text,
+   blue accent, soft grey and blue-tint panels, 20px cards and 12px buttons.
+   Loaded by both the admin builder preview and the website, so what editors
+   see is what gets published.
+   ========================================================================== */
+
+.ps-content {
+    --ps-ink: #0b1220;
+    --ps-muted: #5b6474;
+    --ps-soft: #f6f7fb;
+    --ps-tint: #eef3ff;
+    --ps-line: #e6e9f0;
+    --ps-accent: #2563eb;
+    --ps-accent-ink: #1e40af;
+    --ps-on-accent: #ffffff;
+    --ps-radius: 20px;
+    --ps-radius-sm: 14px;
+
+    gap: clamp(1rem, 2.5cqi, 1.75rem);
+    font-family: 'General Sans', ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+}
+
+/* Small blue label with a dot, like the section labels on the site. */
+.ps-content .ps-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ps-accent);
+    opacity: 1;
+}
+
+.ps-content .ps-eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: currentColor;
+}
+
+.ps-content .ps-light .ps-eyebrow,
+.ps-content .ps-banner[style*='color:#ffffff'] .ps-eyebrow {
+    color: inherit;
+    opacity: 0.85;
+}
+
+/* Headings: semibold with tight tracking, never all caps. */
+.ps-content :is(.ps-intro h1, .ps-intro h2, .ps-text h2, .ps-heading, .ps-banner h2, .ps-wide-copy h2, .ps-cta h2) {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    text-transform: none;
+}
+
+.ps-content .ps-intro {
+    padding-block: clamp(1.5rem, 5cqi, 3.5rem);
+}
+
+.ps-content .ps-intro :is(h1, h2) {
+    margin: 0;
+    font-size: clamp(32px, 5.6cqi, 64px);
+    line-height: 1;
+    text-wrap: balance;
+}
+
+.ps-content .ps-lead {
+    margin-top: 1.25rem;
+    font-size: clamp(17px, 1.9cqi, 20px);
+}
+
+.ps-content .ps-text h2 {
+    font-size: clamp(24px, 3.4cqi, 36px);
+    line-height: 1.1;
+}
+
+.ps-content .ps-heading {
+    font-size: clamp(26px, 3.8cqi, 44px);
+    line-height: 1.05;
+}
+
+.ps-content .ps-text p:not(.ps-eyebrow) {
+    font-size: clamp(16px, 1.7cqi, 18px);
+    line-height: 1.7;
+}
+
+/* Image + text banner: a soft panel with a framed image, like the site's feature rows. */
+.ps-content .ps-banner {
+    border-radius: 28px;
+    background-color: var(--ps-soft);
+}
+
+.ps-content .ps-banner .ps-media {
+    margin: clamp(8px, 1.2cqi, 14px);
+    overflow: hidden;
+    border-radius: var(--ps-radius);
+    aspect-ratio: 4 / 3;
+    background: #ffffff;
+}
+
+.ps-content .ps-banner .ps-copy {
+    padding: clamp(1.5rem, 4cqi, 3.5rem);
+}
+
+.ps-content .ps-banner h2 {
+    font-size: clamp(28px, 4cqi, 48px);
+    line-height: 1.04;
+}
+
+.ps-content .ps-banner .ps-copy > p:not(.ps-eyebrow) {
+    color: var(--ps-muted);
+    opacity: 1;
+}
+
+.ps-content .ps-banner[style*='color:#ffffff'] .ps-copy > p:not(.ps-eyebrow) {
+    color: inherit;
+    opacity: 0.85;
+}
+
+/* Lists: blue check marks and blue numbered steps. */
+.ps-content .ps-points li::before {
+    background: var(--ps-tint)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+        center / 0.8rem no-repeat;
+}
+
+.ps-content .ps-steps li::before {
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 13px;
+}
+
+.ps-content .ps-points li,
+.ps-content .ps-steps li {
+    font-size: clamp(15px, 1.6cqi, 17px);
+}
+
+/* Feature cards: white cards with a thin border and a blue accent bar. */
+.ps-content .ps-grid {
+    gap: clamp(0.75rem, 1.6cqi, 1rem);
+}
+
+.ps-content .ps-feature {
+    border: 1px solid var(--ps-line);
+    background: #ffffff;
+    padding: clamp(1.25rem, 3cqi, 2rem);
+}
+
+.ps-content .ps-feature:not(:has(img))::before {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 3px;
+    margin-bottom: 1.25rem;
+    background: var(--ps-accent);
+}
+
+.ps-content .ps-feature img {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 1.25rem;
+}
+
+.ps-content .ps-feature .ps-feature-title {
+    font-size: clamp(17px, 1.9cqi, 21px);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.ps-content .ps-feature p:not(.ps-feature-title) {
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.ps-content .ps-light .ps-feature {
+    border-color: rgb(255 255 255 / 0.18);
+}
+
+/* Images: framed like the product screenshots on the site. */
+.ps-content :is(.ps-tile, .ps-wide) {
+    border-radius: 24px;
+}
+
+.ps-content .ps-wide img {
+    aspect-ratio: 16 / 9;
+}
+
+.ps-content .ps-wide:not(:has(.ps-wide-copy)) {
+    border: 1px solid var(--ps-line);
+    padding: clamp(6px, 0.8cqi, 12px);
+}
+
+.ps-content .ps-wide:not(:has(.ps-wide-copy)) img {
+    border-radius: var(--ps-radius);
+}
+
+.ps-content .ps-wide-copy h2 {
+    font-size: clamp(24px, 4cqi, 48px);
+    line-height: 1.05;
+}
+
+.ps-content .ps-tile .ps-caption {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* Quote: big semibold line with a blue opening mark. */
+.ps-content .ps-quote-text {
+    font-size: clamp(22px, 3.2cqi, 34px);
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+}
+
+.ps-content .ps-quote-text::before {
+    content: '\201C';
+    display: block;
+    margin-bottom: 0.75rem;
+    font-size: 3.5em;
+    line-height: 0.5;
+    color: var(--ps-accent);
+}
+
+.ps-content .ps-quote-text::after {
+    content: '';
+}
+
+.ps-content .ps-quote-by {
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Note: blue-tint callout. */
+.ps-content .ps-note {
+    border: 0;
+    border-left: 3px solid var(--ps-accent);
+    border-radius: var(--ps-radius-sm);
+    background: var(--ps-tint);
+    padding: 1.125rem 1.375rem;
+}
+
+.ps-content .ps-note p {
+    font-size: 16px;
+    color: var(--ps-ink);
+}
+
+.ps-content .ps-note strong {
+    color: var(--ps-accent-ink);
+}
+
+/* Call to action: the blue-tint panel used at the end of every site page. */
+.ps-content .ps-cta {
+    border-radius: 28px;
+}
+
+.ps-content .ps-cta h2 {
+    font-size: clamp(28px, 4.4cqi, 52px);
+    line-height: 1.02;
+}
+
+/* Buttons: same as the site's .btn and .btn-line. */
+.ps-content .ps-btn {
+    min-height: 50px;
+    border: 0;
+    border-radius: 12px;
+    padding: 0 1.5rem;
+    font-size: 15.5px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset;
+    transition:
+        background-color 0.2s ease,
+        transform 0.15s ease;
+}
+
+.ps-content .ps-btn:hover {
+    opacity: 1;
+    background: var(--ps-accent-ink);
+}
+
+.ps-content .ps-btn--outline {
+    background: #ffffff;
+    color: var(--ps-ink);
+    box-shadow: inset 0 0 0 1px var(--ps-line);
+}
+
+.ps-content .ps-btn--outline:hover {
+    background: var(--ps-soft);
+}
+
+.ps-content .ps-light .ps-btn {
+    background: #ffffff;
+    color: var(--ps-accent-ink);
+}
+
+.ps-content .ps-light .ps-btn--outline {
+    background: transparent;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+
+/* Section backgrounds: rounder panels. */
+.ps-content .ps-has-bg {
+    border-radius: 28px;
+}
+
+/* Rich text: headings and links in the site style. */
+.ps-content .ps-rich :is(h2, h3) {
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--ps-ink);
+}
+
+.ps-content .ps-rich a,
+.ps-content .ps-text a {
+    color: var(--ps-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

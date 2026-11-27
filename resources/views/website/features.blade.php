@@ -65,7 +65,7 @@
         </div>
     </section>
 
-    @include('website.partials.faq', ['tone' => true])
+    @include('website.partials.faq', ['tone' => true, 'faqText' => $c['faq']['features_text']])
 
     <div class="pt-[clamp(72px,8vw,120px)]">
         @include('website.partials.cta', [

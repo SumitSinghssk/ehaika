@@ -1,3 +1,14 @@
+@php
+    use App\Support\PageContent;
+
+    // Pages built from a layout use the full width; plain text pages keep a narrow reading column.
+    $sections = PageContent::hasSections($page->content);
+    // A layout that opens with an Intro section supplies the page heading itself.
+    $ownHeading = $sections && PageContent::opensWithIntro($page->content);
+    // A layout that ends with its own call to action keeps it last, after the page's FAQs.
+    [$body, $closingCta] = $sections ? PageContent::splitClosingCta($page->content) : [$page->content, null];
+@endphp
+
 <x-website
     :title="$page->title . ' · Ethaika'"
     :description="\Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $page->content))), 160)"
@@ -5,32 +16,57 @@
     :breadcrumbs="[['name' => $page->title, 'url' => route('page.show', $page->slug)]]"
     :modified="optional($page->updated_at)->toIso8601String()"
 >
-    <header class="relative overflow-hidden pt-[calc(72px+clamp(48px,8vh,88px))] pb-[clamp(40px,5vw,64px)]">
-        <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(60%_60%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]" aria-hidden="true"></div>
-        <div class="wrap text-center">
-            <h1 id="page-title" class="mx-auto max-w-[22ch] text-[clamp(2.5rem,5vw,4.5rem)] leading-[1] font-semibold tracking-[-0.045em]">
-                <span class="line"><span>{{ $page->title }}</span></span>
-            </h1>
-            @if ($page->updated_at)
-                <p class="hero-in will-rise text-soft mt-5">Last updated <time class="text-ink font-semibold" datetime="{{ $page->updated_at->toDateString() }}">{{ $page->updated_at->format('F j, Y') }}</time></p>
-            @endif
-        </div>
-    </header>
+    @if ($ownHeading)
+        <div class="relative overflow-hidden pt-[calc(72px+clamp(24px,4vh,48px))]">
+            <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]" aria-hidden="true"></div>
+    @else
+        <header class="relative overflow-hidden pt-[calc(72px+clamp(48px,8vh,88px))] pb-[clamp(40px,5vw,64px)]">
+            <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(60%_60%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]" aria-hidden="true"></div>
+            <div class="wrap text-center">
+                <h1 id="page-title" class="mx-auto max-w-[22ch] text-[clamp(2.5rem,5vw,4.5rem)] leading-[1] font-semibold tracking-[-0.045em]">
+                    <span class="line"><span>{{ $page->title }}</span></span>
+                </h1>
+                @if ($page->updated_at && ! $sections)
+                    <p class="hero-in will-rise text-soft mt-5">Last updated <time class="text-ink font-semibold" datetime="{{ $page->updated_at->toDateString() }}">{{ $page->updated_at->format('F j, Y') }}</time></p>
+                @endif
+            </div>
+        </header>
+    @endif
 
-    @if ($page->featured_image)
+    @if ($page->featured_image && ! $ownHeading)
         <div class="wrap pb-10">
             <figure class="shot mx-auto max-w-[1080px]"><x-picture :src="$page->featured_image" location="storage" sizes="(min-width: 1120px) 1080px, 92vw" priority /></figure>
         </div>
     @endif
 
     <div class="wrap pb-[clamp(72px,8vw,120px)]">
-        <div class="ps-content prose-eth mx-auto max-w-[760px]">
-            {!! \App\Support\ResponsiveImage::enhanceHtml($page->content) !!}
-        </div>
+        @if ($sections)
+            <div class="ps-content mx-auto max-w-[1180px]">
+                {!! PageContent::render($body, introAsTitle: true, sizes: '(min-width: 1240px) 1180px, 92vw') !!}
+            </div>
+        @else
+            <div class="ps-content prose-eth mx-auto max-w-[760px]">
+                {!! PageContent::render($page->content) !!}
+            </div>
+        @endif
     </div>
 
-    @include('website.partials.cta', [
-        'title' => config('ethaika.platform.cta.title'),
-        'text' => config('ethaika.platform.cta.text'),
-    ])
+    @if ($ownHeading)
+        </div>
+    @endif
+
+    @include('website.partials.seo-faq')
+
+    <div @class(['pt-[clamp(72px,8vw,120px)]' => filled(\App\Support\PageSeo::faqs())])>
+        @if ($closingCta)
+            <div class="wrap pb-[clamp(72px,8vw,120px)]">
+                <div class="ps-content mx-auto max-w-[1180px]">{!! PageContent::render($closingCta) !!}</div>
+            </div>
+        @elseif (! ($sections && str_contains((string) $page->content, 'class="ps-cta')))
+            @include('website.partials.cta', [
+                'title' => config('ethaika.platform.cta.title'),
+                'text' => config('ethaika.platform.cta.text'),
+            ])
+        @endif
+    </div>
 </x-website>

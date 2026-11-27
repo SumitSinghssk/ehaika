@@ -33,8 +33,9 @@ export const STYLE_DEFAULTS = {
     faq: { align: 'left', width: 'wide', space: 'normal', size: 'md' },
 };
 
-export const SECTION_COLOURS = ['#f4f3f1', '#ffffff', '#f7e0e4', '#f1e8dc', '#eedff0', '#e3ece6', '#e1e9f2', '#fbf1d9', '#1f2a24', '#1d1d1f'];
-export const BANNER_COLOURS = ['#f4f3f1', '#f7e0e4', '#f1e8dc', '#eedff0', '#e3ece6', '#e1e9f2', '#fbf1d9', '#1f2a24', '#1d1d1f'];
+/* The Ethaika palette: white, soft grey, blue tint, deep blue and ink. Dark colours need "light text" on. */
+export const SECTION_COLOURS = ['#ffffff', '#f6f7fb', '#eef3ff', '#1e40af', '#0b1220'];
+export const BANNER_COLOURS = ['#f6f7fb', '#eef3ff', '#ffffff', '#1e40af', '#0b1220'];
 
 export const BLOCK_INFO = {
     intro: { name: 'Intro', description: 'Centred headline with a short lead.' },
@@ -50,7 +51,12 @@ export const BLOCK_INFO = {
     faq: { name: 'FAQ', description: 'Questions that open to show the answer.' },
 };
 
-export const BLOCK_ORDER = ['intro', 'banner', 'features', 'tiles', 'wide', 'text', 'cta', 'faq', 'quote', 'note', 'rich'];
+/*
+ * Blocks offered in the "Add" list. FAQ is left out on purpose: FAQs are managed per page
+ * in SEO, which shows them on the page and adds their structured data. Existing FAQ blocks
+ * in saved content still load, render and edit normally.
+ */
+export const BLOCK_ORDER = ['intro', 'banner', 'features', 'tiles', 'wide', 'text', 'cta', 'quote', 'note', 'rich'];
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -76,7 +82,7 @@ export function createBlock(type, ctx, n = 0) {
                 listStyle: 'none',
                 items: [],
                 reverse: n % 2 === 1,
-                background: BANNER_COLOURS[(n % 6) + 1],
+                background: BANNER_COLOURS[n % 2],
                 light: false,
             };
         case 'features':
@@ -117,10 +123,10 @@ export function createBlock(type, ctx, n = 0) {
                 eyebrow: '',
                 heading: 'Ready to get started?',
                 text: 'A short line that gives people a reason to click.',
-                primary: { label: 'Get in touch', url: url(ctx, '/contact') },
+                primary: { label: 'Book Your Demo', url: url(ctx, '/contact-us') },
                 secondary: { label: '', url: '' },
-                background: '#1f2a24',
-                light: true,
+                background: '#eef3ff',
+                light: false,
             };
         case 'faq':
             return {
@@ -142,96 +148,160 @@ export function createBlock(type, ctx, n = 0) {
 const with_ = (ctx, type, patch, n = 0) => ({ ...createBlock(type, ctx, n), ...patch });
 
 /*
- * Ready-made layouts. Each one is a starting point the editor fills the
- * canvas with; every block stays fully editable afterwards.
+ * Ready-made layouts. Each one fills the canvas with a complete page in the
+ * Ethaika style; every section stays editable, movable and removable, and more
+ * can be added. The first layout of each kind is the default.
+ *
+ * No layout includes an FAQ: FAQs are added per page in SEO, which shows them
+ * at the end of the page and adds their structured data.
  */
+const items3 = (ctx, rows) => rows.map(([title, text]) => ({ title, text, image: dummy(ctx) }));
+const demo = (ctx, heading, text) => with_(ctx, 'cta', { heading, text, primary: { label: 'Book Your Demo', url: url(ctx, '/contact-us') }, secondary: { label: 'See the Platform', url: url(ctx, '/platform') } });
+
 export const TEMPLATES = {
     page: [
         {
             key: 'standard',
             name: 'Standard page',
-            description: 'Intro, overview, highlights, details, FAQ and a call to action.',
+            description: 'Headline, overview, three highlights, an image section, details and a demo call to action.',
             build: (ctx) => [
-                with_(ctx, 'intro', { eyebrow: '' }),
-                with_(ctx, 'text', { heading: 'Overview', body: 'Introduce the page in a paragraph or two.' }),
-                with_(ctx, 'features', { heading: 'At a glance' }),
-                with_(ctx, 'text', { heading: 'Details', body: 'Add the full details here.\n\nStart a new paragraph with an empty line.' }),
-                createBlock('faq', ctx),
-                with_(ctx, 'cta', { heading: 'Still have questions?', text: 'Our team is happy to help.', primary: { label: 'Contact us', url: url(ctx, '/contact') } }),
+                with_(ctx, 'intro', { eyebrow: 'Ethaika', lead: 'Sum up the page in one or two sentences: what it covers and why it matters to teams shipping AI.' }),
+                with_(ctx, 'text', { heading: 'Overview', body: 'Introduce the topic in a paragraph or two.\n\nStart a new paragraph with an empty line.' }),
+                with_(ctx, 'features', {
+                    heading: 'At a glance',
+                    items: items3(ctx, [
+                        ['First highlight', 'One short line that explains it.'],
+                        ['Second highlight', 'One short line that explains it.'],
+                        ['Third highlight', 'One short line that explains it.'],
+                    ]),
+                }),
+                with_(ctx, 'banner', { eyebrow: 'In detail', heading: 'A clear headline for the main idea', text: 'Explain the main idea in two or three sentences. Use a product screenshot or a photo on the left.' }, 0),
+                with_(ctx, 'text', { heading: 'Details', body: 'Add the full details here.\n\nKeep paragraphs short: two to four sentences read best.' }),
+                demo(ctx, 'Ready to Optimize Your Enterprise AI Decisions?', 'See how Ethaika helps you choose the best models, architectures, and workflows before committing spend.'),
+            ],
+        },
+        {
+            key: 'product',
+            name: 'Product / feature page',
+            description: 'Feature headline, screenshot, key benefits, how it works in steps, proof points and a demo call to action.',
+            build: (ctx) => [
+                with_(ctx, 'intro', { eyebrow: 'Platform', lead: 'Say what this feature does and who it is for, in one or two sentences.' }),
+                with_(ctx, 'wide', { heading: '', text: '' }),
+                with_(ctx, 'features', {
+                    heading: 'Why teams use it',
+                    items: items3(ctx, [
+                        ['Non-intrusive', 'No changes to your existing AI stack or agent code.'],
+                        ['Vendor-neutral', 'Compare models and platforms on the same evidence.'],
+                        ['Enterprise ready', 'VPC and on-prem ready, with a full audit trail.'],
+                    ]),
+                }),
+                with_(ctx, 'banner', {
+                    eyebrow: 'How it works',
+                    heading: 'From setup to decision in three steps',
+                    text: '',
+                    listStyle: 'steps',
+                    items: [
+                        { strong: 'Connect.', text: 'Point Ethaika at your AI endpoints through a secured config.' },
+                        { strong: 'Simulate and evaluate.', text: 'Run realistic load and score every response.' },
+                        { strong: 'Decide.', text: 'Compare quality, cost and latency side by side.' },
+                    ],
+                }, 0),
+                with_(ctx, 'banner', {
+                    eyebrow: 'What you get',
+                    heading: 'Evidence, not guesswork',
+                    text: 'Describe the result teams get from this feature.',
+                    listStyle: 'points',
+                    items: [
+                        { strong: 'Quality:', text: 'judge scores and pass rates per platform' },
+                        { strong: 'Cost:', text: 'token usage and the estimated cost of the next run' },
+                        { strong: 'Risk:', text: 'hallucination and safety signals before rollout' },
+                    ],
+                }, 1),
+                createBlock('quote', ctx),
+                demo(ctx, 'See it on your own AI workflows', 'Book a demo and we will walk through it with your models and data.'),
             ],
         },
         {
             key: 'about',
-            name: 'About us',
-            description: 'Your story, what you stand for, a testimonial and a call to action.',
+            name: 'About / company',
+            description: 'Mission, your story, what you stand for, the team, a quote and a call to action.',
             build: (ctx) => [
-                with_(ctx, 'intro', { eyebrow: 'About us', lead: 'Who you are and what you do, in one or two sentences.' }),
-                with_(ctx, 'banner', { eyebrow: 'Our story', heading: 'How it all started', text: 'Tell the story behind the business: when it began, why, and what has changed since.' }, 0),
+                with_(ctx, 'intro', { eyebrow: 'About Ethaika', lead: 'Who you are and why you exist, in one or two sentences.' }),
+                with_(ctx, 'banner', { eyebrow: 'Our story', heading: 'Why we built Ethaika', text: 'Tell the story: the problem you saw, when you started and what has changed since.' }, 0),
                 with_(ctx, 'features', {
                     heading: 'What we stand for',
-                    items: [
-                        { title: 'Quality', text: 'What you never compromise on.', image: dummy(ctx) },
-                        { title: 'People', text: 'How you treat clients and your team.', image: dummy(ctx) },
-                        { title: 'Trust', text: 'Why people can rely on you.', image: dummy(ctx) },
-                    ],
+                    items: items3(ctx, [
+                        ['Transparency by design', 'AI systems should never be a black box.'],
+                        ['Built for real-world complexity', 'Made for variability and edge cases, not happy-path demos.'],
+                        ['Practical, not theoretical', 'Tooling that makes AI testable and production-ready.'],
+                    ]),
                 }),
                 with_(ctx, 'banner', {
-                    eyebrow: 'Our team',
-                    heading: 'The people behind it',
-                    text: 'Introduce the team and what makes them good at what they do.',
+                    eyebrow: 'The team',
+                    heading: 'Built by practitioners',
+                    text: 'Introduce the people behind Ethaika and what they have shipped before.',
                     listStyle: 'points',
                     items: [
-                        { strong: '10+ years', text: 'of experience' },
-                        { strong: 'Hundreds', text: 'of happy clients' },
-                        { strong: 'One goal:', text: 'doing great work' },
+                        { strong: 'QA teams', text: 'validating AI behaviour' },
+                        { strong: 'Developers', text: 'debugging agent logic' },
+                        { strong: 'Product teams', text: 'ensuring safe releases' },
                     ],
                 }, 1),
                 createBlock('quote', ctx),
-                with_(ctx, 'cta', { heading: 'Let’s work together', text: 'Tell us what you need and we will get back to you.', primary: { label: 'Contact us', url: url(ctx, '/contact') } }),
+                demo(ctx, 'Let’s build trustworthy AI together', 'Tell us about your AI use case and we will get back to you with practical next steps.'),
             ],
         },
         {
-            key: 'service',
-            name: 'Service / landing',
-            description: 'Headline, benefits, how it works in steps, FAQ and a call to action.',
+            key: 'landing',
+            name: 'Landing / campaign',
+            description: 'Bold headline, four benefits, a big image, steps, photo tiles, a quote and a call to action.',
             build: (ctx) => [
-                with_(ctx, 'intro', { eyebrow: 'Our services', lead: 'Say what you offer and who it is for in one or two sentences.' }),
+                with_(ctx, 'intro', { eyebrow: 'New', lead: 'The one-line promise of this campaign. Who it is for and what they get.' }),
                 with_(ctx, 'features', {
-                    heading: 'Why choose us',
-                    items: [
-                        { title: 'Benefit one', text: 'A short supporting line.', image: dummy(ctx) },
-                        { title: 'Benefit two', text: 'A short supporting line.', image: dummy(ctx) },
-                        { title: 'Benefit three', text: 'A short supporting line.', image: dummy(ctx) },
-                        { title: 'Benefit four', text: 'A short supporting line.', image: dummy(ctx) },
-                    ],
+                    heading: 'What you get',
+                    items: items3(ctx, [
+                        ['Benefit one', 'A short supporting line.'],
+                        ['Benefit two', 'A short supporting line.'],
+                        ['Benefit three', 'A short supporting line.'],
+                        ['Benefit four', 'A short supporting line.'],
+                    ]),
                 }),
+                with_(ctx, 'wide', { heading: 'A headline over a big image', text: 'One line that adds to the picture.' }),
                 with_(ctx, 'banner', {
-                    eyebrow: 'How it works',
-                    heading: 'Simple from start to finish',
-                    text: 'Walk people through the process.',
+                    eyebrow: 'Get started',
+                    heading: 'Up and running in days',
+                    text: '',
                     listStyle: 'steps',
                     items: [
-                        { strong: 'Get in touch.', text: 'Tell us what you need.' },
-                        { strong: 'We plan it.', text: 'You get a clear proposal.' },
-                        { strong: 'We deliver.', text: 'On time and on budget.' },
+                        { strong: 'Book a demo.', text: 'Tell us about your AI systems.' },
+                        { strong: 'Run a pilot.', text: 'Evaluate on your own workflows.' },
+                        { strong: 'Roll out.', text: 'Make AI decisions on evidence.' },
                     ],
-                }, 0),
+                }, 1),
+                with_(ctx, 'tiles', {
+                    heading: 'In action',
+                    items: [
+                        { image: dummy(ctx), caption: 'Simulation Engine' },
+                        { image: dummy(ctx), caption: 'Decision Dashboard' },
+                        { image: dummy(ctx), caption: 'Run Review' },
+                    ],
+                }),
                 createBlock('quote', ctx),
-                createBlock('faq', ctx),
-                with_(ctx, 'cta', { heading: 'Ready to get started?', text: 'It only takes a minute to get in touch.', primary: { label: 'Get a quote', url: url(ctx, '/contact') } }),
+                demo(ctx, 'Ready to get started?', 'It only takes a minute to book your demo.'),
             ],
         },
         {
             key: 'legal',
             name: 'Policy / legal',
-            description: 'Plain, readable sections for privacy, terms or refund policies.',
+            description: 'Plain, readable numbered sections for privacy, terms or other policies.',
             build: (ctx) => [
                 with_(ctx, 'intro', { eyebrow: '', lead: 'A one-line summary of what this policy covers.' }),
                 with_(ctx, 'note', { label: 'Last updated', text: 'Write the date this policy last changed.' }),
                 with_(ctx, 'text', { heading: '1. Introduction', body: 'Explain who you are and what this policy is for.' }),
                 with_(ctx, 'text', { heading: '2. What this covers', body: 'Describe the information, services or situations this policy applies to.' }),
-                with_(ctx, 'text', { heading: '3. Your rights', body: 'List what people can ask for and how to do it.' }),
-                with_(ctx, 'text', { heading: '4. Contact us', body: 'Tell people how to reach you with questions about this policy.' }),
+                with_(ctx, 'text', { heading: '3. How we use information', body: 'Explain what you do with it and why.' }),
+                with_(ctx, 'text', { heading: '4. Your rights', body: 'List what people can ask for and how to do it.' }),
+                with_(ctx, 'text', { heading: '5. Contact us', body: 'Tell people how to reach you with questions about this policy.' }),
             ],
         },
     ],
@@ -239,26 +309,27 @@ export const TEMPLATES = {
         {
             key: 'article',
             name: 'Article',
-            description: 'Opening paragraph, two main ideas, a quote and a key takeaway.',
+            description: 'Opening, two main ideas with an image, a pull quote and a key takeaway.',
             build: (ctx) => [
                 with_(ctx, 'text', {
                     heading: '',
-                    body: 'Open with a short paragraph that tells readers what this post is about and why it is worth their time.\n\nKeep paragraphs short: two to four sentences read best on a phone.',
+                    body: 'Open with a short paragraph that tells readers what this post is about and why it matters to teams building with AI.\n\nKeep paragraphs short: two to four sentences read best on a phone.',
                 }),
-                with_(ctx, 'text', { heading: 'The first big idea', body: 'Explain your first point. Add a photo or a quote below to break up the text.' }),
+                with_(ctx, 'text', { heading: 'The first big idea', body: 'Explain your first point. Use an example from a real AI system where you can.' }),
                 with_(ctx, 'wide', { heading: '', text: '' }),
-                with_(ctx, 'text', { heading: 'The second big idea', body: 'Go deeper, or share tips readers can use straight away.' }),
-                createBlock('quote', ctx),
-                with_(ctx, 'note', { label: 'Key takeaway', text: 'Sum up the post in a sentence readers will remember.' }),
+                with_(ctx, 'text', { heading: 'The second big idea', body: 'Go deeper, or share practical steps readers can use straight away.' }),
+                with_(ctx, 'quote', { text: 'A line worth remembering: an insight, a statistic or a quote from an expert.', by: 'Name, Role' }),
+                with_(ctx, 'text', { heading: 'What this means for your team', body: 'Bring it back to the reader: what should they do differently?' }),
+                with_(ctx, 'note', { label: 'Key takeaway', text: 'Sum up the post in one sentence readers will remember.' }),
             ],
         },
         {
             key: 'how-to',
             name: 'How-to guide',
-            description: 'What you need, step-by-step instructions, tips and next steps.',
+            description: 'What readers will achieve, what they need, step-by-step instructions and tips.',
             build: (ctx) => [
                 with_(ctx, 'text', { heading: '', body: 'Say what readers will be able to do by the end of this guide, and how long it takes.' }),
-                with_(ctx, 'note', { label: 'You will need', text: 'List the tools, accounts or materials needed before starting.' }),
+                with_(ctx, 'note', { label: 'You will need', text: 'List the tools, accounts or data needed before starting.' }),
                 with_(ctx, 'banner', {
                     eyebrow: 'Step by step',
                     heading: 'How to do it',
@@ -273,40 +344,68 @@ export const TEMPLATES = {
                     background: BANNER_COLOURS[0],
                 }, 0),
                 with_(ctx, 'text', { heading: 'Tips for better results', body: 'Share the small things that make a big difference.' }),
-                createBlock('faq', ctx),
                 with_(ctx, 'note', { label: 'Key takeaway', text: 'Sum up the guide in one sentence.' }),
             ],
         },
         {
             key: 'list',
             name: 'List post',
-            description: 'A short intro, numbered highlights as cards and a closing thought.',
+            description: 'A short intro, numbered highlights as cards and a closing recommendation.',
             build: (ctx) => [
                 with_(ctx, 'text', { heading: '', body: 'Introduce the list: what it covers and who it is for.' }),
                 with_(ctx, 'features', {
                     heading: 'The list',
-                    items: [
-                        { title: '1. First item', text: 'Why it made the list.', image: dummy(ctx) },
-                        { title: '2. Second item', text: 'Why it made the list.', image: dummy(ctx) },
-                        { title: '3. Third item', text: 'Why it made the list.', image: dummy(ctx) },
-                        { title: '4. Fourth item', text: 'Why it made the list.', image: dummy(ctx) },
-                    ],
+                    items: items3(ctx, [
+                        ['1. First item', 'Why it made the list.'],
+                        ['2. Second item', 'Why it made the list.'],
+                        ['3. Third item', 'Why it made the list.'],
+                        ['4. Fourth item', 'Why it made the list.'],
+                    ]),
                 }),
                 with_(ctx, 'text', { heading: 'Our pick', body: 'If readers only try one thing from this list, which should it be and why?' }),
-                createBlock('quote', ctx),
-                with_(ctx, 'cta', { heading: 'Want more like this?', text: 'Read more posts on the blog.', primary: { label: 'Read the blog', url: url(ctx, '/blog') } }),
+                with_(ctx, 'note', { label: 'Key takeaway', text: 'Sum up the list in one sentence.' }),
+            ],
+        },
+        {
+            key: 'case-study',
+            name: 'Case study',
+            description: 'The challenge, the approach in steps, the results, a customer quote and the lesson.',
+            build: (ctx) => [
+                with_(ctx, 'text', { eyebrow: 'Case study', heading: '', body: 'Introduce the team or company and what they were trying to achieve with AI.' }),
+                with_(ctx, 'text', { heading: 'The challenge', body: 'What was going wrong, and what was it costing them?' }),
+                with_(ctx, 'banner', {
+                    eyebrow: 'The approach',
+                    heading: 'How they used Ethaika',
+                    text: '',
+                    listStyle: 'steps',
+                    items: [
+                        { strong: 'Simulated', text: 'real user load against their agents.' },
+                        { strong: 'Evaluated', text: 'every response across frameworks.' },
+                        { strong: 'Compared', text: 'quality, cost and latency per model.' },
+                    ],
+                    background: BANNER_COLOURS[1],
+                }, 0),
+                with_(ctx, 'features', {
+                    heading: 'The results',
+                    items: [
+                        { title: '5× faster', text: 'evaluation cycles', image: { src: '', alt: '' } },
+                        { title: '30% lower', text: 'inference cost', image: { src: '', alt: '' } },
+                        { title: '0 code changes', text: 'to their AI stack', image: { src: '', alt: '' } },
+                    ],
+                }),
+                with_(ctx, 'quote', { text: 'A line from the customer about what changed for them.', by: 'Name, Role, Company' }),
+                with_(ctx, 'note', { label: 'The lesson', text: 'What other teams can take from this story.' }),
             ],
         },
         {
             key: 'news',
             name: 'News / announcement',
-            description: 'The headline news, the details, what it means and a call to action.',
+            description: 'The news up front, an image, the details and what it means for readers.',
             build: (ctx) => [
                 with_(ctx, 'text', { eyebrow: 'Announcement', heading: '', body: 'Lead with the news in one or two sentences: what is happening and when.' }),
                 with_(ctx, 'wide', { heading: '', text: '' }),
                 with_(ctx, 'text', { heading: 'The details', body: 'Explain the full story: who, what, where and why.' }),
-                with_(ctx, 'text', { heading: 'What it means for you', body: 'Tell readers how this affects them.' }),
-                with_(ctx, 'cta', { heading: 'Questions about this?', text: 'We are happy to help.', primary: { label: 'Contact us', url: url(ctx, '/contact') } }),
+                with_(ctx, 'text', { heading: 'What it means for you', body: 'Tell readers how this affects them and what to do next.' }),
             ],
         },
     ],

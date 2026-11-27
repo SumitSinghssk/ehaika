@@ -104,6 +104,8 @@ export default function registerContentEditor(Alpine) {
         lastEditAt: 0,
         leaving: false,
         missing: false,
+        untouched: false,
+        starterHtml: '',
         form: null,
 
         BLOCK_INFO,
@@ -118,10 +120,19 @@ export default function registerContentEditor(Alpine) {
 
             this.$watch('blocks', () => this.onBlocksChanged());
 
+            /* A new blog post starts with the default layout already in place, so every post follows the same structure. */
+            if (config.prefill && this.isEmpty) {
+                this.html = serialize(this.buildTemplate(this.templates[0].key));
+                this.initialHtml = this.html;
+                this.starterHtml = this.html;
+            }
+
             this.form?.addEventListener('submit', (event) => {
-                if (config.required && this.isEmpty) {
+                const untouched = this.starterHtml !== '' && this.html === this.starterHtml;
+                if ((config.required && this.isEmpty) || untouched) {
                     event.preventDefault();
-                    this.missing = true;
+                    this.missing = !untouched;
+                    this.untouched = untouched;
                     this.$root.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     this.$nextTick(() => {
                         const formData = Alpine.$data(this.form);
@@ -246,6 +257,7 @@ export default function registerContentEditor(Alpine) {
             this.snapshot = next;
             this.html = serialize(this.blocks);
             if (!this.isEmpty) this.missing = false;
+            this.untouched = false;
         },
 
         checkpoint() {
