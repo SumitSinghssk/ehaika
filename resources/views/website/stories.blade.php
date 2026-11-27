@@ -20,7 +20,7 @@
                     '@type' => 'Review',
                     'reviewBody' => $s->quote,
                     'author' => ['@type' => 'Person', 'name' => $s->name],
-                    'itemReviewed' => ['@type' => 'SoftwareApplication', 'name' => 'Ethaika', 'applicationCategory' => 'BusinessApplication'],
+                    'itemReviewed' => ['@id' => url('/') . '#organization'],
                     'reviewRating' => $s->rating ? ['@type' => 'Rating', 'ratingValue' => $s->rating, 'bestRating' => 5] : null,
                 ]),
             ])->all(),
