@@ -11,6 +11,7 @@ Route::get('/', [WebsiteController::class, 'index'])->name('home');
 Route::get('/platform', [WebsiteController::class, 'platform'])->name('platform');
 Route::get('/features', [WebsiteController::class, 'features'])->name('features');
 Route::get('/about', [WebsiteController::class, 'about'])->name('about');
+Route::get('/customer-stories', [WebsiteController::class, 'stories'])->name('stories');
 
 Route::get('/contact-us', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])

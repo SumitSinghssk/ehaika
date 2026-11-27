@@ -2,6 +2,7 @@
     $faq = config('ethaika.faq');
     $check = '<svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
     $tone ??= false;
+    $faqText ??= $faq['text'];
 @endphp
 
 <section id="faq" @class(['bg-tone' => $tone]) aria-labelledby="faq-title">
@@ -9,7 +10,7 @@
         <div class="md:col-span-4">
             <div class="md:sticky md:top-28">
                 <h2 id="faq-title" class="t-head"><span class="line"><span>{{ $faq['title'] }}</span></span></h2>
-                <p class="faq-in will-rise text-soft mt-4 max-w-[30ch]">{{ $faq['text'] }}</p>
+                <p class="faq-in will-rise text-soft mt-4 max-w-[30ch]">{{ $faqText }}</p>
             </div>
         </div>
         <div class="card md:col-span-8">
