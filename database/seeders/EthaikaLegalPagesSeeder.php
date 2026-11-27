@@ -6,15 +6,6 @@ use App\Enums\CommonStatusEnum;
 use App\Models\Page;
 use Illuminate\Database\Seeder;
 
-/**
- * Privacy Policy and Terms of Service written for Ethaika.
- *
- * The pages on ethaika.com are empty, so this is the starting text. It replaces a page only
- * when the page is missing, empty, or still holds the starter-kit placeholder text, so any
- * wording edited in Admin is kept. Have it reviewed by your legal adviser before launch.
- *
- * Links are relative ("contact-us") so they work on any domain or sub-folder install.
- */
 class EthaikaLegalPagesSeeder extends Seeder
 {
     private const PLACEHOLDER_MARKERS = ['Laravel', 'example.com', 'my-business-master', 'laravel-starter-kit'];

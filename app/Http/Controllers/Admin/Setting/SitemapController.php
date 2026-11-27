@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Setting;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\SiteMap;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -15,7 +16,7 @@ class SitemapController extends Controller
         Gate::authorize('admin.settings.sitemap.update');
 
         try {
-            $sitemapXml = \App\Support\SiteMap::xml();
+            $sitemapXml = SiteMap::xml();
 
             if (file_put_contents(public_path('sitemap.xml'), $sitemapXml) === false) {
                 return back()->with('error', 'Failed to write sitemap.xml. Please check that the public directory is writable.');

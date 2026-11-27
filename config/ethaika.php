@@ -100,7 +100,6 @@ return [
         ],
     ],
 
-    // The launch film from ethaika.com's home page, served from this site.
     'film' => [
         'title' => 'Evaluate with confidence. Govern with evidence. Scale AI responsibly.',
         'src' => 'videos/ethaika-launch-film.mp4',

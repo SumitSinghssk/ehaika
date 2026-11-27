@@ -1,10 +1,3 @@
-/*
- * Content blocks: the data model, templates, HTML renderer and HTML parser
- * behind the page and blog content builder. Saved content is plain HTML
- * (classes prefixed `ps-`), styled by resources/css/content-blocks.css on
- * both the admin preview and the website.
- */
-
 export const STYLE_OPTIONS = {
     intro: ['align', 'size', 'width', 'bg', 'space'],
     banner: ['align', 'space'],
@@ -33,7 +26,6 @@ export const STYLE_DEFAULTS = {
     faq: { align: 'left', width: 'wide', space: 'normal', size: 'md' },
 };
 
-/* The Ethaika palette: white, soft grey, blue tint, deep blue and ink. Dark colours need "light text" on. */
 export const SECTION_COLOURS = ['#ffffff', '#f6f7fb', '#eef3ff', '#1e40af', '#0b1220'];
 export const BANNER_COLOURS = ['#f6f7fb', '#eef3ff', '#ffffff', '#1e40af', '#0b1220'];
 
@@ -51,16 +43,10 @@ export const BLOCK_INFO = {
     faq: { name: 'FAQ', description: 'Questions that open to show the answer.' },
 };
 
-/*
- * Blocks offered in the "Add" list. FAQ is left out on purpose: FAQs are managed per page
- * in SEO, which shows them on the page and adds their structured data. Existing FAQ blocks
- * in saved content still load, render and edit normally.
- */
 export const BLOCK_ORDER = ['intro', 'banner', 'features', 'tiles', 'wide', 'text', 'cta', 'quote', 'note', 'rich'];
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
-/* Every image slot in a new block or layout starts with the same placeholder image, ready to be replaced. */
 const dummy = (ctx) => ({ src: ctx.placeholder || '', alt: '' });
 const url = (ctx, path) => `${(ctx.siteUrl || '').replace(/\/$/, '')}${path}`;
 
@@ -69,7 +55,13 @@ export function createBlock(type, ctx, n = 0) {
 
     switch (type) {
         case 'intro':
-            return { id, type, eyebrow: '', heading: ctx.title || 'Your headline', lead: 'Sum it up in one or two sentences: what this is about and why it matters.' };
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: ctx.title || 'Your headline',
+                lead: 'Sum it up in one or two sentences: what this is about and why it matters.',
+            };
         case 'banner':
             return {
                 id,
@@ -109,7 +101,13 @@ export function createBlock(type, ctx, n = 0) {
         case 'wide':
             return { id, type, image: dummy(ctx), focus: '', heading: 'A moment worth sharing', text: 'A line or two over the photo.' };
         case 'text':
-            return { id, type, eyebrow: '', heading: 'A section heading', body: 'Write a paragraph here.\n\nStart a new paragraph with an empty line.' };
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: 'A section heading',
+                body: 'Write a paragraph here.\n\nStart a new paragraph with an empty line.',
+            };
         case 'quote':
             return { id, type, text: 'A short line from a happy client, a team member or an expert.', by: 'Name, City' };
         case 'note':
@@ -147,16 +145,14 @@ export function createBlock(type, ctx, n = 0) {
 
 const with_ = (ctx, type, patch, n = 0) => ({ ...createBlock(type, ctx, n), ...patch });
 
-/*
- * Ready-made layouts. Each one fills the canvas with a complete page in the
- * Ethaika style; every section stays editable, movable and removable, and more
- * can be added. The first layout of each kind is the default.
- *
- * No layout includes an FAQ: FAQs are added per page in SEO, which shows them
- * at the end of the page and adds their structured data.
- */
 const items3 = (ctx, rows) => rows.map(([title, text]) => ({ title, text, image: dummy(ctx) }));
-const demo = (ctx, heading, text) => with_(ctx, 'cta', { heading, text, primary: { label: 'Book Your Demo', url: url(ctx, '/contact-us') }, secondary: { label: 'See the Platform', url: url(ctx, '/platform') } });
+const demo = (ctx, heading, text) =>
+    with_(ctx, 'cta', {
+        heading,
+        text,
+        primary: { label: 'Book Your Demo', url: url(ctx, '/contact-us') },
+        secondary: { label: 'See the Platform', url: url(ctx, '/platform') },
+    });
 
 export const TEMPLATES = {
     page: [
@@ -165,8 +161,14 @@ export const TEMPLATES = {
             name: 'Standard page',
             description: 'Headline, overview, three highlights, an image section, details and a demo call to action.',
             build: (ctx) => [
-                with_(ctx, 'intro', { eyebrow: '', lead: 'Sum up the page in one or two sentences: what it covers and why it matters to teams shipping AI.' }),
-                with_(ctx, 'text', { heading: 'Overview', body: 'Introduce the topic in a paragraph or two.\n\nStart a new paragraph with an empty line.' }),
+                with_(ctx, 'intro', {
+                    eyebrow: '',
+                    lead: 'Sum up the page in one or two sentences: what it covers and why it matters to teams shipping AI.',
+                }),
+                with_(ctx, 'text', {
+                    heading: 'Overview',
+                    body: 'Introduce the topic in a paragraph or two.\n\nStart a new paragraph with an empty line.',
+                }),
                 with_(ctx, 'features', {
                     heading: 'At a glance',
                     items: items3(ctx, [
@@ -175,9 +177,25 @@ export const TEMPLATES = {
                         ['Third highlight', 'One short line that explains it.'],
                     ]),
                 }),
-                with_(ctx, 'banner', { eyebrow: '', heading: 'A clear headline for the main idea', text: 'Explain the main idea in two or three sentences. Use a product screenshot or a photo on the left.' }, 0),
-                with_(ctx, 'text', { heading: 'Details', body: 'Add the full details here.\n\nKeep paragraphs short: two to four sentences read best.' }),
-                demo(ctx, 'Ready to Optimize Your Enterprise AI Decisions?', 'See how Ethaika helps you choose the best models, architectures, and workflows before committing spend.'),
+                with_(
+                    ctx,
+                    'banner',
+                    {
+                        eyebrow: '',
+                        heading: 'A clear headline for the main idea',
+                        text: 'Explain the main idea in two or three sentences. Use a product screenshot or a photo on the left.',
+                    },
+                    0,
+                ),
+                with_(ctx, 'text', {
+                    heading: 'Details',
+                    body: 'Add the full details here.\n\nKeep paragraphs short: two to four sentences read best.',
+                }),
+                demo(
+                    ctx,
+                    'Ready to Optimize Your Enterprise AI Decisions?',
+                    'See how Ethaika helps you choose the best models, architectures, and workflows before committing spend.',
+                ),
             ],
         },
         {
@@ -195,28 +213,38 @@ export const TEMPLATES = {
                         ['Enterprise ready', 'VPC and on-prem ready, with a full audit trail.'],
                     ]),
                 }),
-                with_(ctx, 'banner', {
-                    eyebrow: '',
-                    heading: 'From setup to decision in three steps',
-                    text: '',
-                    listStyle: 'steps',
-                    items: [
-                        { strong: 'Connect.', text: 'Point Ethaika at your AI endpoints through a secured config.' },
-                        { strong: 'Simulate and evaluate.', text: 'Run realistic load and score every response.' },
-                        { strong: 'Decide.', text: 'Compare quality, cost and latency side by side.' },
-                    ],
-                }, 0),
-                with_(ctx, 'banner', {
-                    eyebrow: '',
-                    heading: 'Evidence, not guesswork',
-                    text: 'Describe the result teams get from this feature.',
-                    listStyle: 'points',
-                    items: [
-                        { strong: 'Quality:', text: 'judge scores and pass rates per platform' },
-                        { strong: 'Cost:', text: 'token usage and the estimated cost of the next run' },
-                        { strong: 'Risk:', text: 'hallucination and safety signals before rollout' },
-                    ],
-                }, 1),
+                with_(
+                    ctx,
+                    'banner',
+                    {
+                        eyebrow: '',
+                        heading: 'From setup to decision in three steps',
+                        text: '',
+                        listStyle: 'steps',
+                        items: [
+                            { strong: 'Connect.', text: 'Point Ethaika at your AI endpoints through a secured config.' },
+                            { strong: 'Simulate and evaluate.', text: 'Run realistic load and score every response.' },
+                            { strong: 'Decide.', text: 'Compare quality, cost and latency side by side.' },
+                        ],
+                    },
+                    0,
+                ),
+                with_(
+                    ctx,
+                    'banner',
+                    {
+                        eyebrow: '',
+                        heading: 'Evidence, not guesswork',
+                        text: 'Describe the result teams get from this feature.',
+                        listStyle: 'points',
+                        items: [
+                            { strong: 'Quality:', text: 'judge scores and pass rates per platform' },
+                            { strong: 'Cost:', text: 'token usage and the estimated cost of the next run' },
+                            { strong: 'Risk:', text: 'hallucination and safety signals before rollout' },
+                        ],
+                    },
+                    1,
+                ),
                 createBlock('quote', ctx),
                 demo(ctx, 'See it on your own AI workflows', 'Book a demo and we will walk through it with your models and data.'),
             ],
@@ -227,7 +255,16 @@ export const TEMPLATES = {
             description: 'Mission, your story, what you stand for, the team, a quote and a call to action.',
             build: (ctx) => [
                 with_(ctx, 'intro', { eyebrow: '', lead: 'Who you are and why you exist, in one or two sentences.' }),
-                with_(ctx, 'banner', { eyebrow: '', heading: 'Why we built Ethaika', text: 'Tell the story: the problem you saw, when you started and what has changed since.' }, 0),
+                with_(
+                    ctx,
+                    'banner',
+                    {
+                        eyebrow: '',
+                        heading: 'Why we built Ethaika',
+                        text: 'Tell the story: the problem you saw, when you started and what has changed since.',
+                    },
+                    0,
+                ),
                 with_(ctx, 'features', {
                     heading: 'What we stand for',
                     items: items3(ctx, [
@@ -236,19 +273,28 @@ export const TEMPLATES = {
                         ['Practical, not theoretical', 'Tooling that makes AI testable and production-ready.'],
                     ]),
                 }),
-                with_(ctx, 'banner', {
-                    eyebrow: '',
-                    heading: 'Built by practitioners',
-                    text: 'Introduce the people behind Ethaika and what they have shipped before.',
-                    listStyle: 'points',
-                    items: [
-                        { strong: 'QA teams', text: 'validating AI behaviour' },
-                        { strong: 'Developers', text: 'debugging agent logic' },
-                        { strong: 'Product teams', text: 'ensuring safe releases' },
-                    ],
-                }, 1),
+                with_(
+                    ctx,
+                    'banner',
+                    {
+                        eyebrow: '',
+                        heading: 'Built by practitioners',
+                        text: 'Introduce the people behind Ethaika and what they have shipped before.',
+                        listStyle: 'points',
+                        items: [
+                            { strong: 'QA teams', text: 'validating AI behaviour' },
+                            { strong: 'Developers', text: 'debugging agent logic' },
+                            { strong: 'Product teams', text: 'ensuring safe releases' },
+                        ],
+                    },
+                    1,
+                ),
                 createBlock('quote', ctx),
-                demo(ctx, 'Let’s build trustworthy AI together', 'Tell us about your AI use case and we will get back to you with practical next steps.'),
+                demo(
+                    ctx,
+                    'Let’s build trustworthy AI together',
+                    'Tell us about your AI use case and we will get back to you with practical next steps.',
+                ),
             ],
         },
         {
@@ -267,17 +313,22 @@ export const TEMPLATES = {
                     ]),
                 }),
                 with_(ctx, 'wide', { heading: 'A headline over a big image', text: 'One line that adds to the picture.' }),
-                with_(ctx, 'banner', {
-                    eyebrow: '',
-                    heading: 'Up and running in days',
-                    text: '',
-                    listStyle: 'steps',
-                    items: [
-                        { strong: 'Book a demo.', text: 'Tell us about your AI systems.' },
-                        { strong: 'Run a pilot.', text: 'Evaluate on your own workflows.' },
-                        { strong: 'Roll out.', text: 'Make AI decisions on evidence.' },
-                    ],
-                }, 1),
+                with_(
+                    ctx,
+                    'banner',
+                    {
+                        eyebrow: '',
+                        heading: 'Up and running in days',
+                        text: '',
+                        listStyle: 'steps',
+                        items: [
+                            { strong: 'Book a demo.', text: 'Tell us about your AI systems.' },
+                            { strong: 'Run a pilot.', text: 'Evaluate on your own workflows.' },
+                            { strong: 'Roll out.', text: 'Make AI decisions on evidence.' },
+                        ],
+                    },
+                    1,
+                ),
                 with_(ctx, 'tiles', {
                     heading: 'In action',
                     items: [
@@ -298,7 +349,10 @@ export const TEMPLATES = {
                 with_(ctx, 'intro', { eyebrow: '', lead: 'A one-line summary of what this policy covers.' }),
                 with_(ctx, 'note', { label: 'Last updated', text: 'Write the date this policy last changed.' }),
                 with_(ctx, 'text', { heading: '1. Introduction', body: 'Explain who you are and what this policy is for.' }),
-                with_(ctx, 'text', { heading: '2. What this covers', body: 'Describe the information, services or situations this policy applies to.' }),
+                with_(ctx, 'text', {
+                    heading: '2. What this covers',
+                    body: 'Describe the information, services or situations this policy applies to.',
+                }),
                 with_(ctx, 'text', { heading: '3. How we use information', body: 'Explain what you do with it and why.' }),
                 with_(ctx, 'text', { heading: '4. Your rights', body: 'List what people can ask for and how to do it.' }),
                 with_(ctx, 'text', { heading: '5. Contact us', body: 'Tell people how to reach you with questions about this policy.' }),
@@ -315,11 +369,17 @@ export const TEMPLATES = {
                     heading: '',
                     body: 'Open with a short paragraph that tells readers what this post is about and why it matters to teams building with AI.\n\nKeep paragraphs short: two to four sentences read best on a phone.',
                 }),
-                with_(ctx, 'text', { heading: 'The first big idea', body: 'Explain your first point. Use an example from a real AI system where you can.' }),
+                with_(ctx, 'text', {
+                    heading: 'The first big idea',
+                    body: 'Explain your first point. Use an example from a real AI system where you can.',
+                }),
                 with_(ctx, 'wide', { heading: '', text: '' }),
                 with_(ctx, 'text', { heading: 'The second big idea', body: 'Go deeper, or share practical steps readers can use straight away.' }),
                 with_(ctx, 'quote', { text: 'A line worth remembering: an insight, a statistic or a quote from an expert.', by: 'Name, Role' }),
-                with_(ctx, 'text', { heading: 'What this means for your team', body: 'Bring it back to the reader: what should they do differently?' }),
+                with_(ctx, 'text', {
+                    heading: 'What this means for your team',
+                    body: 'Bring it back to the reader: what should they do differently?',
+                }),
                 with_(ctx, 'note', { label: 'Key takeaway', text: 'Sum up the post in one sentence readers will remember.' }),
             ],
         },
@@ -330,19 +390,24 @@ export const TEMPLATES = {
             build: (ctx) => [
                 with_(ctx, 'text', { heading: '', body: 'Say what readers will be able to do by the end of this guide, and how long it takes.' }),
                 with_(ctx, 'note', { label: 'You will need', text: 'List the tools, accounts or data needed before starting.' }),
-                with_(ctx, 'banner', {
-                    eyebrow: '',
-                    heading: 'How to do it',
-                    text: '',
-                    listStyle: 'steps',
-                    items: [
-                        { strong: 'First,', text: 'describe the first step.' },
-                        { strong: 'Next,', text: 'describe the second step.' },
-                        { strong: 'Then,', text: 'describe the third step.' },
-                        { strong: 'Finally,', text: 'check the result.' },
-                    ],
-                    background: BANNER_COLOURS[0],
-                }, 0),
+                with_(
+                    ctx,
+                    'banner',
+                    {
+                        eyebrow: '',
+                        heading: 'How to do it',
+                        text: '',
+                        listStyle: 'steps',
+                        items: [
+                            { strong: 'First,', text: 'describe the first step.' },
+                            { strong: 'Next,', text: 'describe the second step.' },
+                            { strong: 'Then,', text: 'describe the third step.' },
+                            { strong: 'Finally,', text: 'check the result.' },
+                        ],
+                        background: BANNER_COLOURS[0],
+                    },
+                    0,
+                ),
                 with_(ctx, 'text', { heading: 'Tips for better results', body: 'Share the small things that make a big difference.' }),
                 with_(ctx, 'note', { label: 'Key takeaway', text: 'Sum up the guide in one sentence.' }),
             ],
@@ -373,18 +438,23 @@ export const TEMPLATES = {
             build: (ctx) => [
                 with_(ctx, 'text', { eyebrow: '', heading: '', body: 'Introduce the team or company and what they were trying to achieve with AI.' }),
                 with_(ctx, 'text', { heading: 'The challenge', body: 'What was going wrong, and what was it costing them?' }),
-                with_(ctx, 'banner', {
-                    eyebrow: '',
-                    heading: 'How they used Ethaika',
-                    text: '',
-                    listStyle: 'steps',
-                    items: [
-                        { strong: 'Simulated', text: 'real user load against their agents.' },
-                        { strong: 'Evaluated', text: 'every response across frameworks.' },
-                        { strong: 'Compared', text: 'quality, cost and latency per model.' },
-                    ],
-                    background: BANNER_COLOURS[1],
-                }, 0),
+                with_(
+                    ctx,
+                    'banner',
+                    {
+                        eyebrow: '',
+                        heading: 'How they used Ethaika',
+                        text: '',
+                        listStyle: 'steps',
+                        items: [
+                            { strong: 'Simulated', text: 'real user load against their agents.' },
+                            { strong: 'Evaluated', text: 'every response across frameworks.' },
+                            { strong: 'Compared', text: 'quality, cost and latency per model.' },
+                        ],
+                        background: BANNER_COLOURS[1],
+                    },
+                    0,
+                ),
                 with_(ctx, 'features', {
                     heading: 'The results',
                     items: [
@@ -410,8 +480,6 @@ export const TEMPLATES = {
         },
     ],
 };
-
-/* ---------- Rendering ---------- */
 
 const esc = (value) =>
     String(value ?? '')
@@ -442,7 +510,8 @@ const img = (image, opts, focus = '') => {
     return `<img src="${esc(src)}" alt="${esc(image?.alt ?? '')}"${cls} />`;
 };
 
-const optional = (tag, text, cls = '') => (String(text ?? '').trim() ? `<${tag}${cls ? ` class="${cls}"` : ''}>${esc(String(text).trim())}</${tag}>` : '');
+const optional = (tag, text, cls = '') =>
+    String(text ?? '').trim() ? `<${tag}${cls ? ` class="${cls}"` : ''}>${esc(String(text).trim())}</${tag}>` : '';
 
 const optionalHtml = (tag, html, cls = '') =>
     String(html ?? '').trim() ? `<${tag}${cls ? ` class="${cls}"` : ''}>${String(html).trim().replace(/\n+/g, '<br />')}</${tag}>` : '';
@@ -452,7 +521,10 @@ const listHtml = (style, items) => {
     if (style === 'none' || !rows.length) return '';
     const tag = style === 'steps' ? 'ol' : 'ul';
     const lis = rows
-        .map((item) => `<li>${item.strong.trim() ? `<strong>${esc(item.strong.trim())}</strong> ` : ''}${item.text.trim().replace(/\n+/g, '<br />')}</li>`)
+        .map(
+            (item) =>
+                `<li>${item.strong.trim() ? `<strong>${esc(item.strong.trim())}</strong> ` : ''}${item.text.trim().replace(/\n+/g, '<br />')}</li>`,
+        )
         .join('\n');
 
     return `<${tag} class="ps-${style}">\n${lis}\n</${tag}>`;
@@ -498,7 +570,13 @@ function decorate(html, block) {
 function renderInner(block, opts) {
     switch (block.type) {
         case 'intro':
-            return join([`<div class="ps-intro">`, optional('p', block.eyebrow, 'ps-eyebrow'), optional('h2', block.heading), optionalHtml('p', block.lead, 'ps-lead'), `</div>`]);
+            return join([
+                `<div class="ps-intro">`,
+                optional('p', block.eyebrow, 'ps-eyebrow'),
+                optional('h2', block.heading),
+                optionalHtml('p', block.lead, 'ps-lead'),
+                `</div>`,
+            ]);
 
         case 'banner': {
             const style = [`background-color:${block.background || '#f4f3f1'}`, block.light ? 'color:#ffffff' : ''].filter(Boolean).join(';');
@@ -519,26 +597,59 @@ function renderInner(block, opts) {
 
         case 'features': {
             const items = block.items
-                .map((item) => join([`<div class="ps-feature">`, img(item.image, { preview: false }), optional('p', item.title, 'ps-feature-title'), paragraphs(item.text), `</div>`]))
+                .map((item) =>
+                    join([
+                        `<div class="ps-feature">`,
+                        img(item.image, { preview: false }),
+                        optional('p', item.title, 'ps-feature-title'),
+                        paragraphs(item.text),
+                        `</div>`,
+                    ]),
+                )
                 .join('\n');
 
-            return join([`<div class="ps-features">`, optional('h2', block.heading, 'ps-heading'), `<div class="${cols(block.items.length)}">`, items, `</div>`, `</div>`]);
+            return join([
+                `<div class="ps-features">`,
+                optional('h2', block.heading, 'ps-heading'),
+                `<div class="${cols(block.items.length)}">`,
+                items,
+                `</div>`,
+                `</div>`,
+            ]);
         }
 
         case 'tiles': {
-            const items = block.items.map((item) => join([`<div class="ps-tile">`, img(item.image, opts), optional('p', item.caption, 'ps-caption'), `</div>`])).join('\n');
+            const items = block.items
+                .map((item) => join([`<div class="ps-tile">`, img(item.image, opts), optional('p', item.caption, 'ps-caption'), `</div>`]))
+                .join('\n');
 
-            return join([`<div class="ps-tiles">`, optional('h2', block.heading, 'ps-heading'), `<div class="${cols(block.items.length)}">`, items, `</div>`, `</div>`]);
+            return join([
+                `<div class="ps-tiles">`,
+                optional('h2', block.heading, 'ps-heading'),
+                `<div class="${cols(block.items.length)}">`,
+                items,
+                `</div>`,
+                `</div>`,
+            ]);
         }
 
         case 'wide': {
-            const copy = block.heading.trim() || block.text.trim() ? join([`<div class="ps-wide-copy">`, optional('h2', block.heading), paragraphs(block.text), `</div>`]) : '';
+            const copy =
+                block.heading.trim() || block.text.trim()
+                    ? join([`<div class="ps-wide-copy">`, optional('h2', block.heading), paragraphs(block.text), `</div>`])
+                    : '';
 
             return join([`<div class="ps-wide">`, img(block.image, opts, block.focus), copy, `</div>`]);
         }
 
         case 'text':
-            return join([`<div class="ps-text">`, optional('p', block.eyebrow, 'ps-eyebrow'), optional('h2', block.heading), paragraphs(block.body), `</div>`]);
+            return join([
+                `<div class="ps-text">`,
+                optional('p', block.eyebrow, 'ps-eyebrow'),
+                optional('h2', block.heading),
+                paragraphs(block.body),
+                `</div>`,
+            ]);
 
         case 'quote':
             return join([`<div class="ps-quote">`, optional('p', block.text, 'ps-quote-text'), optional('p', block.by, 'ps-quote-by'), `</div>`]);
@@ -568,10 +679,25 @@ function renderInner(block, opts) {
         case 'faq': {
             const items = block.items
                 .filter((item) => item.q.trim())
-                .map((item) => join([`<div class="ps-faq-item">`, optional('p', item.q, 'ps-faq-q'), `<div class="ps-faq-a"><div>`, paragraphs(item.a), `</div></div>`, `</div>`]))
+                .map((item) =>
+                    join([
+                        `<div class="ps-faq-item">`,
+                        optional('p', item.q, 'ps-faq-q'),
+                        `<div class="ps-faq-a"><div>`,
+                        paragraphs(item.a),
+                        `</div></div>`,
+                        `</div>`,
+                    ]),
+                )
                 .join('\n');
 
-            return join([`<div class="ps-faq">`, optional('h2', block.heading, 'ps-heading'), optionalHtml('p', block.intro, 'ps-faq-intro'), items ? `<div class="ps-faq-list">\n${items}\n</div>` : '', `</div>`]);
+            return join([
+                `<div class="ps-faq">`,
+                optional('h2', block.heading, 'ps-heading'),
+                optionalHtml('p', block.intro, 'ps-faq-intro'),
+                items ? `<div class="ps-faq-list">\n${items}\n</div>` : '',
+                `</div>`,
+            ]);
         }
     }
 
@@ -600,8 +726,6 @@ export function serialize(blocks) {
 
     return visible.map((block) => renderBlock(block)).join('\n\n');
 }
-
-/* ---------- Parsing saved HTML back into blocks ---------- */
 
 const escText = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const INLINE_TAGS = { STRONG: 'strong', B: 'strong', EM: 'em', I: 'em', U: 'u' };
@@ -724,7 +848,13 @@ function parseBlock(el) {
     const id = uid();
 
     if (has('ps-intro')) {
-        return { id, type: 'intro', eyebrow: text(el.querySelector('.ps-eyebrow')), heading: text(el.querySelector('h2, h3')), lead: inlineOf(el.querySelector('.ps-lead')) };
+        return {
+            id,
+            type: 'intro',
+            eyebrow: text(el.querySelector('.ps-eyebrow')),
+            heading: text(el.querySelector('h2, h3')),
+            lead: inlineOf(el.querySelector('.ps-lead')),
+        };
     }
 
     if (has('ps-banner')) {
@@ -765,18 +895,34 @@ function parseBlock(el) {
             id,
             type: 'tiles',
             heading: text(el.querySelector('.ps-heading')),
-            items: Array.from(el.querySelectorAll('.ps-tile')).map((item) => ({ image: imgOf(item), caption: text(item.querySelector('.ps-caption')) })),
+            items: Array.from(el.querySelectorAll('.ps-tile')).map((item) => ({
+                image: imgOf(item),
+                caption: text(item.querySelector('.ps-caption')),
+            })),
         };
     }
 
     if (has('ps-wide')) {
         const copy = el.querySelector('.ps-wide-copy');
 
-        return { id, type: 'wide', image: imgOf(el), focus: focusOf(el), heading: text(copy?.querySelector('h2, h3')), text: copy ? bodyParagraphs(directChildren(copy, 'p')) : '' };
+        return {
+            id,
+            type: 'wide',
+            image: imgOf(el),
+            focus: focusOf(el),
+            heading: text(copy?.querySelector('h2, h3')),
+            text: copy ? bodyParagraphs(directChildren(copy, 'p')) : '',
+        };
     }
 
     if (has('ps-text')) {
-        return { id, type: 'text', eyebrow: text(el.querySelector('.ps-eyebrow')), heading: text(el.querySelector('h2, h3')), body: bodyParagraphs(directChildren(el, 'p:not(.ps-eyebrow)')) };
+        return {
+            id,
+            type: 'text',
+            eyebrow: text(el.querySelector('.ps-eyebrow')),
+            heading: text(el.querySelector('h2, h3')),
+            body: bodyParagraphs(directChildren(el, 'p:not(.ps-eyebrow)')),
+        };
     }
 
     if (has('ps-quote')) {
@@ -879,7 +1025,7 @@ export function blockSummary(block) {
     }
 }
 
-export const imagesIn = (html) => Array.from(String(html ?? '').matchAll(/<img[^>]+src="([^"]+)"/g), (m) => ({ src: m[1], alt: '' })).filter((i) => !i.src.startsWith('data:'));
+export const imagesIn = (html) =>
+    Array.from(String(html ?? '').matchAll(/<img[^>]+src="([^"]+)"/g), (m) => ({ src: m[1], alt: '' })).filter((i) => !i.src.startsWith('data:'));
 
-/* Opens and closes FAQ answers on the website. */
 export { setupFaqs } from '../shared/faq';

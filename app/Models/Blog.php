@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Enums\CommonStatusEnum;
+use App\Services\Seo\DefaultSeo;
+use App\Support\ResponsiveImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Blog extends Model
 {
@@ -67,17 +70,16 @@ class Blog extends Model
     {
         $text = $this->excerpt ?: strip_tags((string) $this->content);
 
-        return \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode($text))), $limit);
+        return Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode($text))), $limit);
     }
 
     protected static function booted(): void
     {
-        static::saved(fn (Blog $blog) => \App\Support\ResponsiveImage::refreshFor($blog));
+        static::saved(fn (Blog $blog) => ResponsiveImage::refreshFor($blog));
 
-        // A default SEO record (title, description, OG image) that follows the blog until an editor customises it.
-        static::saving(fn (Blog $blog) => \App\Services\Seo\DefaultSeo::remember($blog));
-        static::saved(fn (Blog $blog) => \App\Services\Seo\DefaultSeo::sync($blog));
-        static::forceDeleted(fn (Blog $blog) => \App\Services\Seo\DefaultSeo::forget($blog));
+        static::saving(fn (Blog $blog) => DefaultSeo::remember($blog));
+        static::saved(fn (Blog $blog) => DefaultSeo::sync($blog));
+        static::forceDeleted(fn (Blog $blog) => DefaultSeo::forget($blog));
 
         static::deleting(function (Blog $blog) {
             if (! $blog->isForceDeleting()) {

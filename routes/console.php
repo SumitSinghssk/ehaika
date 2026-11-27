@@ -3,7 +3,9 @@
 use App\Enums\CommonStatusEnum;
 use App\Http\Controllers\Admin\NotFoundController;
 use App\Models\Backup;
+use App\Models\Blog;
 use App\Models\GalleryUpload;
+use App\Models\Page;
 use App\Models\User;
 use App\Services\AccountLockout;
 use App\Services\AdminPasswordReset;
@@ -13,6 +15,7 @@ use App\Services\Firewall;
 use App\Services\Health\SystemHealth;
 use App\Services\Trash\TrashManager;
 use App\Services\TwoFactor;
+use App\Support\ResponsiveImage;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -208,13 +211,13 @@ Schedule::call(fn () => SystemHealth::recordScheduler())->everyMinute()->name('h
 Schedule::command('health:check')->hourly();
 
 Artisan::command('images:responsive {--force : Rebuild versions that already exist}', function () {
-    $images = app(\App\Support\ResponsiveImage::class);
+    $images = app(ResponsiveImage::class);
     $jobs = collect(glob(public_path('images/site/*.{webp,jpg,jpeg,png}'), GLOB_BRACE))
         ->map(fn ($file) => ['public', 'images/site/'.basename($file)])
-        ->merge(\App\Models\Blog::withTrashed()->whereNotNull('featured_image')->pluck('featured_image')->map(fn ($p) => ['storage', $p]))
-        ->merge(\App\Models\Page::withTrashed()->whereNotNull('featured_image')->pluck('featured_image')->map(fn ($p) => ['storage', $p]))
-        ->merge(\App\Models\Blog::withTrashed()->pluck('content')->merge(\App\Models\Page::withTrashed()->pluck('content'))
-            ->flatMap(fn ($html) => \App\Support\ResponsiveImage::contentPaths($html))->map(fn ($p) => ['storage', $p]))
+        ->merge(Blog::withTrashed()->whereNotNull('featured_image')->pluck('featured_image')->map(fn ($p) => ['storage', $p]))
+        ->merge(Page::withTrashed()->whereNotNull('featured_image')->pluck('featured_image')->map(fn ($p) => ['storage', $p]))
+        ->merge(Blog::withTrashed()->pluck('content')->merge(Page::withTrashed()->pluck('content'))
+            ->flatMap(fn ($html) => ResponsiveImage::contentPaths($html))->map(fn ($p) => ['storage', $p]))
         ->unique(fn ($job) => implode(':', $job));
 
     $made = 0;

@@ -7,6 +7,7 @@ use App\Models\Blog;
 use App\Models\BlogCategory;
 use App\Models\Page;
 use App\Models\Testimonial;
+use Illuminate\Support\Carbon;
 
 class SiteMap
 {
@@ -21,13 +22,13 @@ class SiteMap
             ['loc' => route('features'), 'lastmod' => $fixed, 'priority' => '0.9'],
             ['loc' => route('about'), 'lastmod' => $fixed, 'priority' => '0.7'],
             ['loc' => route('contact'), 'lastmod' => $fixed, 'priority' => '0.8'],
-            ['loc' => route('blog.index'), 'lastmod' => $latestPost ? \Illuminate\Support\Carbon::parse($latestPost)->toAtomString() : $fixed, 'priority' => '0.8'],
+            ['loc' => route('blog.index'), 'lastmod' => $latestPost ? Carbon::parse($latestPost)->toAtomString() : $fixed, 'priority' => '0.8'],
         ];
 
         rescue(function () use (&$urls) {
             $latestStory = Testimonial::active()->max('updated_at');
             if ($latestStory) {
-                $urls[] = ['loc' => route('stories'), 'lastmod' => \Illuminate\Support\Carbon::parse($latestStory)->toAtomString(), 'priority' => '0.6'];
+                $urls[] = ['loc' => route('stories'), 'lastmod' => Carbon::parse($latestStory)->toAtomString(), 'priority' => '0.6'];
             }
 
             Page::published()->whereNotNull('slug')->get(['slug', 'updated_at'])->each(function (Page $page) use (&$urls) {

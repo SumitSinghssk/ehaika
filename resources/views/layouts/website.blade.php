@@ -1,16 +1,19 @@
 <x-app body-class="site-light">
-    @include('layouts.partials.website.seo', [
-        'pageTitle' => $title,
-        'pageDescription' => $description,
-        'pageImage' => $image,
-        'pageType' => $type,
-        'pageSchema' => $schema,
-        'pageNoindex' => $noindex,
-        'breadcrumbs' => $breadcrumbs,
-        'published' => $published,
-        'modified' => $modified,
-        'seoKey' => $seoKey,
-    ])
+    @include(
+        'layouts.partials.website.seo',
+        [
+            'pageTitle' => $title,
+            'pageDescription' => $description,
+            'pageImage' => $image,
+            'pageType' => $type,
+            'pageSchema' => $schema,
+            'pageNoindex' => $noindex,
+            'breadcrumbs' => $breadcrumbs,
+            'published' => $published,
+            'modified' => $modified,
+            'seoKey' => $seoKey,
+        ]
+    )
 
     @push('head-scripts')
         <script>

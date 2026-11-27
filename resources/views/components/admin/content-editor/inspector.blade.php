@@ -1,4 +1,3 @@
-{{-- Settings for the selected block. `block` is the selected block. --}}
 @php
     $align = ['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'];
 @endphp
@@ -72,7 +71,9 @@
                 <x-admin.content-editor.rich label="Text" model="item.text" rows="3" />
                 <x-admin.content-editor.image label="Image" model="item.image" optional />
             </x-admin.content-editor.items>
-            <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">Cards sit up to four in a row on large screens and two on phones.</p>
+            <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
+                Cards sit up to four in a row on large screens and two on phones.
+            </p>
         </x-admin.content-editor.section>
     </div>
 </template>
@@ -181,7 +182,6 @@
     </div>
 </template>
 
-{{-- Style options shared by every block --}}
 <x-admin.content-editor.section title="Style">
     <div x-show="hasStyle('align')">
         <x-admin.content-editor.segmented label="Alignment" get="styleValue('align')" set="setStyle({ align: VALUE })" :options="$align" />
@@ -206,7 +206,12 @@
         <x-admin.content-editor.toggle label="Background colour" get="!!block.style?.bg" set="toggleBg(VALUE)" />
         <div x-show="block.style?.bg" class="space-y-3.5">
             <x-admin.content-editor.colour label="Colour" model="block.style.bg" />
-            <x-admin.content-editor.toggle label="White text" get="!!block.style?.light" set="setStyle({ light: VALUE })" hint="Turn on for dark backgrounds." />
+            <x-admin.content-editor.toggle
+                label="White text"
+                get="!!block.style?.light"
+                set="setStyle({ light: VALUE })"
+                hint="Turn on for dark backgrounds."
+            />
         </div>
     </div>
     <div x-show="hasStyle('space')">

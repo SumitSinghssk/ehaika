@@ -1,5 +1,10 @@
-{{-- On/off switch. Pass `model`, or `get` plus `set` (with VALUE as the placeholder). --}}
-@props(['label', 'model' => null, 'get' => null, 'set' => null, 'hint' => null])
+@props([
+    'label',
+    'model' => null,
+    'get' => null,
+    'set' => null,
+    'hint' => null,
+])
 
 @php
     $get ??= $model;

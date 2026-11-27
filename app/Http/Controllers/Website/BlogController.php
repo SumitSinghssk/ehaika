@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Website;
 
 use App\Enums\CommonStatusEnum;
+use App\Helpers\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
 use App\Models\BlogCategory;
-use App\Helpers\Settings;
 use Illuminate\Http\Request;
 
 class BlogController extends Controller

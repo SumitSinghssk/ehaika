@@ -58,12 +58,14 @@
                 setWorkspace(key, reveal = true) {
                     if (! this.workspaces[key]) return
                     this.workspace = key
-                    document.cookie = 'admin_workspace=' + key + ';path=/;max-age=31536000;SameSite=Lax'
+                    document.cookie =
+                        'admin_workspace=' + key + ';path=/;max-age=31536000;SameSite=Lax'
                     if (reveal && ! this.desktop) this.sidebarOpen = true
-                    // Debounced so quick back-and-forth toggling sends one request, not a race of many.
                     clearTimeout(this.saveTimer)
                     this.saveTimer =
-                        key === this.savedWorkspace ? null : setTimeout(() => this.saveWorkspace(), 400)
+                        key === this.savedWorkspace
+                            ? null
+                            : setTimeout(() => this.saveWorkspace(), 400)
                 },
                 saveWorkspace(leaving = false) {
                     clearTimeout(this.saveTimer)
@@ -72,22 +74,27 @@
                     if (key === this.savedWorkspace) return
                     this.savedWorkspace = key
                     const send = () =>
-                        fetch({{ \Illuminate\Support\Js::from(route('admin.workspace')) }}, {
-                            method: 'POST',
-                            keepalive: leaving,
-                            headers: {
-                                'Content-Type': 'application/json',
-                                Accept: 'application/json',
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content ?? '',
+                        fetch(
+                            {{ \Illuminate\Support\Js::from(route('admin.workspace')) }},
+                            {
+                                method: 'POST',
+                                keepalive: leaving,
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    Accept: 'application/json',
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'X-CSRF-TOKEN':
+                                        document.querySelector('meta[name=csrf-token]')
+                                            ?.content ?? '',
+                                },
+                                body: JSON.stringify({ workspace: key }),
                             },
-                            body: JSON.stringify({ workspace: key }),
-                        }).then((response) => {
+                        ).then((response) => {
                             if (! response.ok) throw new Error(response.status)
                         })
-                    // Leaving the page: send now (keepalive survives navigation). Otherwise queue behind any earlier save so they land in order.
-                    const request = leaving ? send() : (this.saving = this.saving.then(send, send))
-                    // Failed (offline, expired session…): forget it was saved so the next page load retries.
+                    const request = leaving
+                        ? send()
+                        : (this.saving = this.saving.then(send, send))
                     request.catch(() => {
                         if (this.savedWorkspace === key) this.savedWorkspace = null
                     })

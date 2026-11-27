@@ -1,4 +1,8 @@
-@props(['label', 'model', 'swatches' => 'SECTION_COLOURS'])
+@props([
+    'label',
+    'model',
+    'swatches' => 'SECTION_COLOURS',
+])
 
 <div>
     <p class="text-[12.5px] font-medium text-slate-700 dark:text-slate-200">{{ $label }}</p>
@@ -16,7 +20,12 @@
         </template>
         <label class="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full ring-1 ring-slate-900/10" title="Pick any colour">
             <span class="absolute inset-0" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red)"></span>
-            <input type="color" x-model="{{ $model }}" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Pick any colour" />
+            <input
+                type="color"
+                x-model="{{ $model }}"
+                class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                aria-label="Pick any colour"
+            />
         </label>
     </div>
 </div>

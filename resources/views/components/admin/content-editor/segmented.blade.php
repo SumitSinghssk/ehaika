@@ -1,8 +1,10 @@
-{{--
-    A row of buttons for picking one value.
-    Pass `model` for a plain property, or `get` plus `set` (with VALUE as the placeholder) for custom logic.
---}}
-@props(['label', 'options', 'model' => null, 'get' => null, 'set' => null])
+@props([
+    'label',
+    'options',
+    'model' => null,
+    'get' => null,
+    'set' => null,
+])
 
 @php
     $get ??= $model;
