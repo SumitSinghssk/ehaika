@@ -18,13 +18,13 @@
     ></div>
     <div class="wrap text-center">
         <p class="err-mark hero-in will-rise" aria-hidden="true">
-            <span class="fm text-[clamp(6.5rem,24vw,17rem)] leading-[0.85] font-bold tracking-[-0.06em]">
+            <span class="fm text-[clamp(5rem,24vw,17rem)] leading-[0.85] font-bold tracking-[-0.06em]">
                 @foreach (mb_str_split((string) $code) as $ch)
                     <span class="fm-l">{{ $ch }}</span>
                 @endforeach
             </span>
         </p>
-        <h1 id="hero-title" class="mx-auto mt-6 max-w-[22ch] text-[clamp(2.25rem,4.4vw,4rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
+        <h1 id="hero-title" class="mx-auto mt-6 max-w-[22ch] text-[clamp(1.75rem,4.4vw,4rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
             <span class="line"><span>{{ $title }}</span></span>
         </h1>
         <p class="hero-in will-rise text-soft t-lead mx-auto mt-5 max-w-[56ch]">{{ $text }}</p>

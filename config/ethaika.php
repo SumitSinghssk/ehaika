@@ -36,7 +36,7 @@ return [
             [
                 'label' => 'Your team’s tools',
                 'logos' => [
-                    ['name' => 'Jira', 'src' => 'images/site/logos/jira.png', 'invert' => false, 'crop' => true],
+                    ['name' => 'Jira', 'src' => 'images/site/logos/jira-icon.png', 'invert' => false, 'crop' => false],
                     ['name' => 'GitHub', 'src' => 'images/site/logos/github.png', 'invert' => true, 'crop' => false],
                     ['name' => 'Azure DevOps', 'src' => 'images/site/logos/azure-devops.png', 'invert' => false, 'crop' => false],
                 ],

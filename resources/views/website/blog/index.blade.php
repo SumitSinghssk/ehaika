@@ -17,12 +17,12 @@
         ]
     )
 
-    <section class="wrap pb-[clamp(72px,8vw,120px)]" aria-label="Articles">
+    <section class="wrap pb-[var(--sec-gap)]" aria-label="Articles">
         @if ($categories->isNotEmpty())
-            <nav class="mb-10 flex flex-wrap justify-center gap-2" aria-label="Categories">
+            <nav class="chip-strip mb-6 flex gap-2 sm:mb-10 sm:flex-wrap sm:justify-center" aria-label="Categories">
                 <a
                     href="{{ route('blog.index') }}"
-                    @class(['rounded-[12px] border px-4 py-2 text-[0.9375rem] font-semibold transition-colors', 'border-ink bg-ink text-white' => ! $category, 'text-soft hover:text-ink border-[var(--color-line)] bg-white' => $category])
+                    @class(['shrink-0 rounded-[12px] border px-4 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors', 'border-ink bg-ink text-white' => ! $category, 'text-soft hover:text-ink border-[var(--color-line)] bg-white' => $category])
                     @if (! $category) aria-current="page" @endif
                 >
                     All
@@ -30,7 +30,7 @@
                 @foreach ($categories as $cat)
                     <a
                         href="{{ route('blog.category', $cat->slug) }}"
-                        @class(['rounded-[12px] border px-4 py-2 text-[0.9375rem] font-semibold transition-colors', 'border-ink bg-ink text-white' => $category?->is($cat), 'text-soft hover:text-ink border-[var(--color-line)] bg-white' => ! $category?->is($cat)])
+                        @class(['shrink-0 rounded-[12px] border px-4 py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors', 'border-ink bg-ink text-white' => $category?->is($cat), 'text-soft hover:text-ink border-[var(--color-line)] bg-white' => ! $category?->is($cat)])
                         @if ($category?->is($cat)) aria-current="page" @endif
                     >
                         {{ $cat->name }}

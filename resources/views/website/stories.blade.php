@@ -37,12 +37,12 @@
         ]
     )
 
-    <section class="wrap pb-[clamp(72px,8vw,120px)]" aria-label="{{ $c['title'] }}">
+    <section class="wrap pb-[var(--sec-gap)]" aria-label="{{ $c['title'] }}">
         @if ($featured)
             <figure class="card will-rise bg-accent-tint mb-4 grid gap-8 p-8 md:grid-cols-12 md:items-center md:p-12">
                 <blockquote class="md:col-span-8">
-                    <span class="text-accent block text-[3.5rem] leading-[0.6] font-semibold" aria-hidden="true">“</span>
-                    <p class="mt-4 text-[clamp(1.25rem,2.2vw,1.75rem)] leading-snug font-semibold tracking-[-0.02em]">{{ $featured->quote }}</p>
+                    <span class="text-accent block text-[2.5rem] leading-[0.6] font-semibold md:text-[3.5rem]" aria-hidden="true">“</span>
+                    <p class="mt-4 text-[clamp(1.125rem,2.2vw,1.75rem)] leading-snug font-semibold tracking-[-0.02em]">{{ $featured->quote }}</p>
                 </blockquote>
                 <figcaption class="md:col-span-4 md:border-l md:border-[var(--color-line)] md:pl-8">
                     @include('website.partials.story-person', ['story' => $featured, 'star' => $star, 'large' => true])

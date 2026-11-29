@@ -52,7 +52,7 @@
                             </a>
                         @endif
                     </p>
-                    <h1 id="page-title" class="mt-5 max-w-[22ch] text-[clamp(2.25rem,4.4vw,4rem)] leading-[1.04] font-semibold tracking-[-0.04em]">
+                    <h1 id="page-title" class="mt-5 max-w-[22ch] text-[clamp(1.75rem,4.4vw,4rem)] leading-[1.04] font-semibold tracking-[-0.04em]">
                         <span class="line"><span>{{ $blog->title }}</span></span>
                     </h1>
                     @if ($blog->excerpt)
@@ -93,7 +93,7 @@
 
             <aside class="lg:col-span-4 xl:col-span-3 xl:col-start-10">
                 <div class="lg:sticky lg:top-28">
-                    <div class="bg-accent-tint rounded-[var(--radius)] p-7">
+                    <div class="panel bg-accent-tint rounded-[var(--radius)] p-7">
                         <p class="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em]">Book your demo today.</p>
                         <p class="text-soft mt-3">
                             We Can Finally Trust Our AI Chatbots Before They Go Live. Ethaika Cut Our QA Cycle From Days to Minutes and Gave Us
@@ -169,7 +169,7 @@
         </section>
     @endif
 
-    <div class="pt-[clamp(72px,8vw,120px)]">
+    <div class="pt-[var(--sec-gap)]">
         @include(
             'website.partials.cta',
             [

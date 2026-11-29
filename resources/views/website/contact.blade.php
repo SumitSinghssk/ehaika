@@ -32,8 +32,8 @@
         ]
     )
 
-    <section id="contact" class="wrap pb-[clamp(72px,8vw,120px)]" aria-label="Send us your message">
-        <div class="bg-accent-tint grid gap-10 overflow-hidden rounded-[28px] p-6 md:grid-cols-12 md:p-12">
+    <section id="contact" class="wrap pb-[var(--sec-gap)]" aria-label="Send us your message">
+        <div class="panel bg-accent-tint grid gap-10 overflow-hidden rounded-[28px] p-6 md:grid-cols-12 md:p-12">
             <div class="md:col-span-5 md:py-4">
                 <h2 class="t-head">
                     <span class="line"><span>{{ $k['label'] }}</span></span>

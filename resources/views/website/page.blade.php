@@ -25,8 +25,11 @@
                     class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(60%_60%_at_50%_0%,#e7eeff_0%,#ffffff_70%)]"
                     aria-hidden="true"
                 ></div>
-                <div class="wrap text-center">
-                    <h1 id="page-title" class="mx-auto max-w-[22ch] text-[clamp(2.5rem,5vw,4.5rem)] leading-[1] font-semibold tracking-[-0.045em]">
+                <div class="wrap sm:text-center">
+                    <h1
+                        id="page-title"
+                        class="max-w-[22ch] text-[clamp(1.875rem,5vw,4.5rem)] leading-[1] font-semibold tracking-[-0.045em] sm:mx-auto"
+                    >
                         <span class="line"><span>{{ $page->title }}</span></span>
                     </h1>
                     @if ($page->updated_at && ! $sections)
@@ -49,7 +52,7 @@
             </div>
         @endif
 
-        <div class="wrap pb-[clamp(72px,8vw,120px)]">
+        <div class="wrap pb-[var(--sec-gap)]">
             @if ($sections)
                 <div class="ps-content mx-auto max-w-[1180px]">
                     {!! PageContent::render($body, introAsTitle: true, sizes: '(min-width: 1240px) 1180px, 92vw') !!}
@@ -64,9 +67,9 @@
 
     @include('website.partials.seo-faq')
 
-    <div @class(['pt-[clamp(72px,8vw,120px)]' => filled(\App\Support\PageSeo::faqs())])>
+    <div @class(['pt-[var(--sec-gap)]' => filled(\App\Support\PageSeo::faqs())])>
         @if ($closingCta)
-            <div class="wrap pb-[clamp(72px,8vw,120px)]">
+            <div class="wrap pb-[var(--sec-gap)]">
                 <div class="ps-content mx-auto max-w-[1180px]">{!! PageContent::render($closingCta) !!}</div>
             </div>
         @elseif (! ($sections && str_contains((string) $page->content, 'class="ps-cta')))

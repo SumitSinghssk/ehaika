@@ -23,7 +23,7 @@
         ]
     )
 
-    <section class="wrap pb-[clamp(72px,8vw,120px)]" aria-label="The questions enterprises are asking">
+    <section class="wrap pb-[var(--sec-gap)]" aria-label="The questions enterprises are asking">
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($p['questions'] as $q)
                 <article class="tile card will-rise flex flex-col p-7">
@@ -71,7 +71,7 @@
     </section>
 
     <section class="sec wrap" aria-labelledby="cost-title">
-        <div class="mx-auto max-w-[760px] text-center">
+        <div class="max-w-[760px] sm:mx-auto sm:text-center">
             <h2 id="cost-title" class="t-head">
                 <span class="line"><span>{{ $p['cost']['title'] }}</span></span>
             </h2>
@@ -85,7 +85,7 @@
                 </article>
             @endforeach
         </div>
-        <p class="will-rise mx-auto mt-10 max-w-[62ch] text-center font-semibold">{{ $p['cost']['after'] }}</p>
+        <p class="will-rise mt-10 max-w-[62ch] font-semibold sm:mx-auto sm:text-center">{{ $p['cost']['after'] }}</p>
     </section>
 
     <section class="bg-tone" aria-labelledby="gaps-title">
@@ -106,20 +106,20 @@
                     </article>
                 @endforeach
 
-                <p class="will-rise bg-accent mt-2 rounded-[var(--radius)] p-7 font-semibold text-white">{{ $p['gaps']['after'] }}</p>
+                <p class="panel will-rise bg-accent mt-2 rounded-[var(--radius)] p-7 font-semibold text-white">{{ $p['gaps']['after'] }}</p>
             </div>
         </div>
     </section>
 
     <section id="capabilities" class="sec wrap" aria-labelledby="enter-title">
-        <div class="mx-auto max-w-[860px] text-center">
+        <div class="max-w-[860px] sm:mx-auto sm:text-center">
             <h2 id="enter-title" class="t-head">
                 <span class="line"><span>{{ $p['enter']['title'] }}</span></span>
             </h2>
             <p class="will-rise text-soft t-lead mt-5">{{ $p['enter']['text'] }}</p>
         </div>
         <div class="viewer mt-12" data-viewer>
-            <div class="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Ethaika capabilities">
+            <div class="v-tabs flex gap-2 sm:flex-wrap sm:justify-center" role="tablist" aria-label="Ethaika capabilities">
                 @foreach ($p['enter']['tabs'] as $i => $t)
                     <button
                         type="button"
@@ -128,10 +128,9 @@
                         aria-controls="vp-{{ $i }}"
                         aria-selected="{{ $i === 0 ? 'true' : 'false' }}"
                         data-i="{{ $i }}"
-                        class="v-tab text-soft hover:text-ink aria-selected:border-ink aria-selected:text-ink relative overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-2.5 text-[0.9375rem] font-semibold transition-colors"
+                        class="v-tab text-soft hover:text-ink aria-selected:border-ink aria-selected:text-ink relative shrink-0 overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-2.5 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors"
                     >
                         {{ $t['name'] }}
-                        <span class="v-bar bg-accent absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0" aria-hidden="true"></span>
                     </button>
                 @endforeach
             </div>
@@ -163,7 +162,7 @@
                 @endforeach
             </div>
         </div>
-        <p class="will-rise mt-12 text-center text-[clamp(1.375rem,2.4vw,2rem)] font-semibold tracking-[-0.025em]">{{ $p['enter']['after'] }}</p>
+        <p class="will-rise mt-12 text-[clamp(1.1875rem,2.4vw,2rem)] font-semibold tracking-[-0.025em] sm:text-center">{{ $p['enter']['after'] }}</p>
     </section>
 
     <section class="bg-tone" aria-labelledby="how-title">
@@ -193,7 +192,7 @@
     </section>
 
     <section class="sec wrap" aria-labelledby="now-title">
-        <div class="mx-auto max-w-[760px] text-center">
+        <div class="max-w-[760px] sm:mx-auto sm:text-center">
             <h2 id="now-title" class="t-head">
                 <span class="line"><span>{{ $p['now']['title'] }}</span></span>
             </h2>
@@ -208,12 +207,12 @@
                 </article>
             @endforeach
         </div>
-        <p class="will-rise mt-10 text-center font-semibold">{{ $p['now']['after'] }}</p>
+        <p class="will-rise mt-10 font-semibold sm:text-center">{{ $p['now']['after'] }}</p>
     </section>
 
     <section class="bg-tone" aria-labelledby="wins-title">
         <div class="sec wrap">
-            <div class="mx-auto max-w-[760px] text-center">
+            <div class="max-w-[760px] sm:mx-auto sm:text-center">
                 <h2 id="wins-title" class="t-head">
                     <span class="line"><span>{{ $p['wins']['title'] }}</span></span>
                 </h2>
@@ -222,7 +221,7 @@
             <dl class="card will-rise mt-12 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($p['wins']['stats'] as $s)
                     <div @class(['p-8', 'border-line border-t sm:border-t-0 sm:border-l' => ! $loop->first])>
-                        <dd class="text-accent text-[clamp(2.75rem,4.5vw,4rem)] leading-none font-semibold tracking-[-0.045em]">
+                        <dd class="text-accent text-[clamp(2.25rem,4.5vw,4rem)] leading-none font-semibold tracking-[-0.045em]">
                             {{ $s['value'] }}
                         </dd>
                         <dt class="mt-4">
@@ -240,7 +239,7 @@
                             @foreach (config('ethaika.features.compare.columns') as $col)
                                 <th
                                     scope="col"
-                                    @class(['px-6 py-5 font-semibold', 'bg-accent text-white' => $loop->last, 'sticky left-0 z-10 bg-white' => $loop->first, 'text-soft' => ! $loop->first && ! $loop->last])
+                                    @class(['px-6 py-5 font-semibold', 'bg-accent text-white' => $loop->last, 'bg-white sm:sticky sm:left-0 sm:z-10' => $loop->first, 'text-soft' => ! $loop->first && ! $loop->last])
                                 >
                                     {{ $col }}
                                 </th>
@@ -250,7 +249,7 @@
                     <tbody>
                         @foreach (config('ethaika.features.compare.rows') as $row)
                             <tr class="cmp-row border-line border-t">
-                                <th scope="row" class="sticky left-0 z-10 bg-white px-6 py-4 font-semibold">{{ $row[0] }}</th>
+                                <th scope="row" class="bg-white px-6 py-4 font-semibold sm:sticky sm:left-0 sm:z-10">{{ $row[0] }}</th>
                                 @foreach (array_slice($row, 1) as $cell)
                                     <td
                                         @class(['px-6 py-4 align-top', 'bg-accent-tint text-accent-ink font-semibold' => $loop->last, 'text-soft' => ! $loop->last])
@@ -268,7 +267,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="will-rise mt-10 text-center font-semibold">{{ $p['wins']['after'] }}</p>
+            <p class="will-rise mt-10 font-semibold sm:text-center">{{ $p['wins']['after'] }}</p>
         </div>
     </section>
 
@@ -283,14 +282,14 @@
                         <dt class="text-soft text-[0.875rem] font-semibold">Today</dt>
                         <dd class="mt-2 text-[1.25rem] font-semibold tracking-[-0.02em]">{{ $p['vision']['today'] }}</dd>
                     </div>
-                    <div class="tile will-rise bg-accent rounded-[var(--radius)] p-6 text-white">
+                    <div class="tile panel will-rise bg-accent rounded-[var(--radius)] p-6 text-white">
                         <dt class="text-[0.875rem] font-semibold text-white/80">Tomorrow</dt>
                         <dd class="mt-2 text-[1.25rem] font-semibold tracking-[-0.02em]">{{ $p['vision']['tomorrow'] }}</dd>
                     </div>
                 </dl>
             </div>
             <div class="lg:col-span-6">
-                <blockquote class="will-rise text-[clamp(1.375rem,2.2vw,1.875rem)] leading-snug font-semibold tracking-[-0.02em]">
+                <blockquote class="will-rise text-[clamp(1.1875rem,2.2vw,1.875rem)] leading-snug font-semibold tracking-[-0.02em]">
                     “{{ $p['vision']['quote'] }}”
                 </blockquote>
                 <ol class="mt-8 grid gap-3 sm:grid-cols-3">

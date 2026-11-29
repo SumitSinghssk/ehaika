@@ -18,8 +18,8 @@
         ]
     )
 
-    <section class="wrap pb-[clamp(72px,8vw,120px)]" aria-labelledby="int-title">
-        <p class="will-rise mx-auto max-w-[60ch] text-center text-[clamp(1.25rem,2vw,1.625rem)] leading-snug font-semibold tracking-[-0.02em]">
+    <section class="wrap pb-[var(--sec-gap)]" aria-labelledby="int-title">
+        <p class="will-rise max-w-[60ch] text-[clamp(1.125rem,2vw,1.625rem)] leading-snug font-semibold tracking-[-0.02em] sm:mx-auto sm:text-center">
             {{ $fp['note'] }}
         </p>
         <h2 id="int-title" class="sr-only">{{ $c['integrations']['label'] }}</h2>
@@ -27,7 +27,7 @@
         <dl class="mt-4 grid gap-4 sm:grid-cols-3">
             @foreach ($c['realtime']['stats'] as $s)
                 <div class="stat card will-rise flex items-baseline gap-4 p-6">
-                    <dd class="flex items-baseline text-[clamp(2.5rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
+                    <dd class="flex items-baseline text-[clamp(2rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
                         <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>
                         <span class="text-accent">{{ $s['suffix'] }}</span>
                     </dd>
@@ -63,7 +63,7 @@
     </section>
 
     <section id="features" class="sec wrap" aria-labelledby="feat-title">
-        <div class="mx-auto max-w-[760px] text-center">
+        <div class="max-w-[760px] sm:mx-auto sm:text-center">
             <h2 id="feat-title" class="t-head">
                 <span class="line"><span>{{ $c['features']['title'] }}</span></span>
             </h2>
@@ -83,7 +83,7 @@
 
     @include('website.partials.faq', ['tone' => true, 'faqText' => $c['faq']['features_text']])
 
-    <div class="pt-[clamp(72px,8vw,120px)]">
+    <div class="pt-[var(--sec-gap)]">
         @include(
             'website.partials.cta',
             [

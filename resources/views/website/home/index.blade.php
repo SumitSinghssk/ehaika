@@ -25,15 +25,6 @@
             'provider' => ['@id' => url('/') . '#organization'],
         ],
         [
-            '@type' => 'VideoObject',
-            'name' => 'Ethaika launch film',
-            'description' => $c['film']['description'],
-            'thumbnailUrl' => asset($c['film']['poster']),
-            'contentUrl' => asset($c['film']['src']),
-            'uploadDate' => '2026-06-20',
-            'duration' => $c['film']['duration'],
-        ],
-        [
             '@type' => 'FAQPage',
             'mainEntity' => collect($c['faq']['items'])->map(fn ($q) => ['@type' => 'Question', 'name' => $q['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => implode(' ', $q['a']) . (isset($q['list']) ? ' ' . implode(', ', $q['list']) . '. ' . $q['after'] : '')]])->all(),
         ],
@@ -45,8 +36,8 @@
             aria-hidden="true"
         ></div>
 
-        <div class="wrap text-center">
-            <h1 id="hero-title" class="mx-auto max-w-[20ch] text-[length:var(--step-display)] leading-[0.98] font-semibold tracking-[-0.045em]">
+        <div class="wrap sm:text-center">
+            <h1 id="hero-title" class="max-w-[20ch] text-[length:var(--step-display)] leading-[0.98] font-semibold tracking-[-0.045em] sm:mx-auto">
                 <span class="line"><span>{{ $l1 }}</span></span>
                 @if ($l2)
                     <span class="line">
@@ -57,22 +48,46 @@
                     </span>
                 @endif
             </h1>
-            <p class="hero-in will-rise text-soft t-lead mx-auto mt-6 max-w-[56ch]">{{ $c['hero']['text'] }}</p>
-            <div class="hero-in will-rise mt-9 flex flex-wrap items-center justify-center gap-3">
+            <p class="hero-in will-rise text-soft t-lead mt-6 max-w-[56ch] sm:mx-auto">{{ $c['hero']['text'] }}</p>
+            <div class="hero-in will-rise mt-9 flex flex-wrap items-center gap-3 sm:justify-center">
                 <a href="#contact" class="btn">{{ $c['hero']['primary'] }} {!! $arrow !!}</a>
                 <a href="#platform" class="btn btn-line">{{ $c['hero']['secondary'] }}</a>
             </div>
         </div>
 
-        <div class="wrap mt-[clamp(48px,7vh,80px)] [perspective:1800px]">
+        <div class="wrap mt-[clamp(48px,7vh,80px)] pb-[clamp(16px,2vw,32px)] [perspective:1800px]">
             <figure class="hero-shot shot mx-auto max-w-[1180px] origin-[50%_0%]">
-                <x-picture :src="$c['hero']['image']" :alt="$c['hero']['image_alt']" sizes="(min-width: 1240px) 1180px, 92vw" priority />
+                <div class="hero-video" data-hero-video>
+                    <x-picture :src="$c['hero']['image']" :alt="$c['hero']['image_alt']" sizes="(min-width: 1240px) 1180px, 92vw" priority />
+                    <video
+                        class="hero-video__media"
+                        data-video-src="{{ asset('videos/ethaika-home.mp4') }}"
+                        preload="none"
+                        playsinline
+                        aria-label="Ethaika product video"
+                    ></video>
+                    <div class="hero-video__overlay">
+                        <button
+                            type="button"
+                            class="hero-video__play"
+                            data-hero-video-play
+                            aria-label="Play the Ethaika product video"
+                            aria-describedby="hero-video-status"
+                        >
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M8 5.8a1 1 0 0 1 1.52-.85l10.1 6.2a1 1 0 0 1 0 1.7l-10.1 6.2A1 1 0 0 1 8 18.2V5.8Z" />
+                            </svg>
+                        </button>
+                        <span class="hero-video__label" aria-hidden="true">Watch the product video</span>
+                    </div>
+                    <p class="hero-video__status" id="hero-video-status" data-hero-video-status role="status" aria-live="polite"></p>
+                </div>
             </figure>
         </div>
     </section>
 
     <section id="why" class="sec wrap" aria-labelledby="why-title">
-        <div class="mx-auto max-w-[860px] text-center">
+        <div class="max-w-[860px] sm:mx-auto sm:text-center">
             <h2 id="why-title" class="t-head">
                 <span class="line"><span>{{ $c['why']['title'] }}</span></span>
             </h2>
@@ -80,7 +95,7 @@
         <dl class="card why-card will-rise mt-12 grid overflow-hidden md:grid-cols-3">
             @foreach ($c['why']['stats'] as $s)
                 <div @class(['stat p-8 md:p-10', 'border-line border-t md:border-t-0 md:border-l' => ! $loop->first])>
-                    <dd class="flex items-baseline text-[clamp(3rem,5vw,4.25rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
+                    <dd class="flex items-baseline text-[clamp(2.25rem,5vw,4.25rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
                         <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>
                         <span class="text-accent">{{ $s['suffix'] }}</span>
                     </dd>
@@ -91,7 +106,7 @@
                 </div>
             @endforeach
         </dl>
-        <div class="mt-10 text-center">
+        <div class="mt-10 sm:text-center">
             <a href="#contact" class="btn why-in will-rise">{{ $c['why']['action'] }} {!! $arrow !!}</a>
         </div>
     </section>
@@ -110,7 +125,7 @@
             </div>
 
             <div class="viewer mt-12" data-viewer>
-                <div class="flex flex-wrap gap-2" role="tablist" aria-label="Ethaika screens">
+                <div class="v-tabs flex gap-2 sm:flex-wrap" role="tablist" aria-label="Ethaika screens">
                     @foreach ($c['realtime']['screens'] as $i => $s)
                         <button
                             type="button"
@@ -119,10 +134,9 @@
                             aria-controls="vp-{{ $i }}"
                             aria-selected="{{ $i === 0 ? 'true' : 'false' }}"
                             data-i="{{ $i }}"
-                            class="v-tab text-soft hover:text-ink aria-selected:border-ink aria-selected:text-ink relative overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-2.5 text-[0.9375rem] font-semibold transition-colors"
+                            class="v-tab text-soft hover:text-ink aria-selected:border-ink aria-selected:text-ink relative shrink-0 overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-2.5 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors"
                         >
                             {{ $s['name'] }}
-                            <span class="v-bar bg-accent absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0" aria-hidden="true"></span>
                         </button>
                     @endforeach
                 </div>
@@ -141,7 +155,7 @@
                         @endforeach
                     </div>
                 </div>
-                <div class="mt-8 flex justify-center">
+                <div class="mt-8 flex sm:justify-center">
                     <a href="#contact" class="btn rt-in will-rise">{{ $c['realtime']['action'] }} {!! $arrow !!}</a>
                 </div>
             </div>
@@ -164,7 +178,7 @@
 
     <section id="features" class="bg-tone" aria-labelledby="feat-title">
         <div class="sec wrap">
-            <div class="mx-auto max-w-[760px] text-center">
+            <div class="max-w-[760px] sm:mx-auto sm:text-center">
                 <h2 id="feat-title" class="t-head">
                     <span class="line"><span>{{ $c['features']['title'] }}</span></span>
                 </h2>
@@ -212,7 +226,7 @@
                             @foreach ($c['features']['compare']['columns'] as $col)
                                 <th
                                     scope="col"
-                                    @class(['px-6 py-5 font-semibold', 'bg-accent text-white' => $loop->last, 'sticky left-0 z-10 bg-white' => $loop->first, 'text-soft' => ! $loop->first && ! $loop->last])
+                                    @class(['px-6 py-5 font-semibold', 'bg-accent text-white' => $loop->last, 'bg-white sm:sticky sm:left-0 sm:z-10' => $loop->first, 'text-soft' => ! $loop->first && ! $loop->last])
                                 >
                                     {{ $col }}
                                 </th>
@@ -222,7 +236,7 @@
                     <tbody>
                         @foreach ($c['features']['compare']['rows'] as $row)
                             <tr class="cmp-row border-line border-t">
-                                <th scope="row" class="sticky left-0 z-10 bg-white px-6 py-4 font-semibold">{{ $row[0] }}</th>
+                                <th scope="row" class="bg-white px-6 py-4 font-semibold sm:sticky sm:left-0 sm:z-10">{{ $row[0] }}</th>
                                 @foreach (array_slice($row, 1) as $cell)
                                     <td
                                         @class(['px-6 py-4 align-top', 'bg-accent-tint text-accent-ink font-semibold' => $loop->last, 'text-soft' => ! $loop->last])
@@ -246,30 +260,10 @@
         </div>
     </section>
 
-    <section id="film" class="sec wrap" aria-labelledby="film-title">
-        <div class="mx-auto max-w-[860px] text-center">
-            <h2 id="film-title" class="t-head">
-                <span class="line"><span>{{ $c['film']['title'] }}</span></span>
-            </h2>
-        </div>
-        <figure class="shot will-rise mx-auto mt-12 max-w-[1080px]">
-            <video
-                class="bg-ink block aspect-video w-full rounded-[var(--radius)] object-cover"
-                src="{{ asset($c['film']['src']) }}"
-                poster="{{ asset($c['film']['poster']) }}"
-                controls
-                playsinline
-                preload="none"
-                controlslist="nodownload"
-                aria-label="Ethaika launch film"
-            ></video>
-        </figure>
-    </section>
-
     @include('website.partials.faq')
 
-    <section id="contact" class="wrap pb-[clamp(72px,8vw,120px)]" aria-labelledby="contact-title">
-        <div class="bg-accent-tint grid gap-10 overflow-hidden rounded-[28px] p-6 md:grid-cols-12 md:p-12">
+    <section id="contact" class="wrap pb-[var(--sec-gap)]" aria-labelledby="contact-title">
+        <div class="panel bg-accent-tint grid gap-10 overflow-hidden rounded-[28px] p-6 md:grid-cols-12 md:p-12">
             <div class="md:col-span-5 md:py-4">
                 <h2 id="contact-title" class="t-head">
                     <span class="line"><span>{{ $c['contact']['title'] }}</span></span>

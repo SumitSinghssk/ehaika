@@ -15,7 +15,7 @@
         ]
     )
 
-    <section class="wrap pb-[clamp(72px,8vw,120px)]" aria-label="The Ethaika team at work">
+    <section class="wrap pb-[var(--sec-gap)]" aria-label="The Ethaika team at work">
         <div class="grid gap-4 md:grid-cols-12">
             <figure class="photo will-rise relative overflow-hidden rounded-[calc(var(--radius)+4px)] md:col-span-7">
                 <x-picture
@@ -38,7 +38,7 @@
 
     <section class="bg-tone" aria-labelledby="values-title">
         <div class="sec wrap">
-            <div class="mx-auto max-w-[760px] text-center">
+            <div class="max-w-[760px] sm:mx-auto sm:text-center">
                 <h2 id="values-title" class="t-head">
                     <span class="line"><span>{{ $a['note_title'] }}</span></span>
                 </h2>
@@ -94,7 +94,7 @@
 
     @include('website.partials.faq', ['tone' => true])
 
-    <div class="pt-[clamp(72px,8vw,120px)]">
+    <div class="pt-[var(--sec-gap)]">
         @include(
             'website.partials.cta',
             [

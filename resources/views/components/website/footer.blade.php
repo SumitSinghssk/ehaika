@@ -166,7 +166,7 @@
             @if ($display)
                 <a
                     href="mailto:{{ $display }}"
-                    class="foot-mark group hover:text-accent mx-auto block w-fit text-center text-[clamp(2.75rem,8.4vw,9rem)] leading-[0.9] font-bold tracking-[-0.045em] break-words transition-colors duration-500"
+                    class="foot-mark group hover:text-accent mx-auto block w-fit text-center text-[clamp(1.875rem,8.4vw,9rem)] leading-[0.9] font-bold tracking-[-0.045em] break-words transition-colors duration-500"
                 >
                     <span class="line"><span>{{ Str::before($display, '@') }}</span></span>
                     <span class="line"><span>{{ '@' . Str::after($display, '@') }}</span></span>

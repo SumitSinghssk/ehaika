@@ -40,4 +40,6 @@
     </main>
 
     <x-website.footer />
+
+    <x-website.tabbar />
 </x-app>

@@ -30,6 +30,33 @@
     $attrs = fn (array $item) => ($item['new_tab'] ? 'target="_blank" rel="noopener" ' : '') . ($isCurrent($item['url']) ? 'aria-current="page"' : '');
     $hasCards = fn (array $column) => collect($column['children'])->contains(fn ($l) => filled($l['image']));
 
+    $pathOf = fn (?string $url) => $url ? rtrim((string) parse_url(strtok($url, '#?'), PHP_URL_PATH), '/') : null;
+    $hasStories = rescue(fn () => \App\Models\Testimonial::active()->exists(), false, report: false);
+    $tabPaths = collect(['home', 'platform', 'blog.index', 'contact'])
+        ->map(fn ($r) => $pathOf(route($r)))
+        ->all();
+    $icons = [
+        $pathOf(route('features')) => '<path d="M12 3.5 14.4 9l5.6.5-4.3 3.7 1.3 5.5L12 15.8l-5 2.9 1.3-5.5L4 9.5 9.6 9 12 3.5Z" />',
+        $pathOf(route('about')) => '<circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8h.01" />',
+        $pathOf(route('stories')) => '<path d="M5 5.5h14v10H9l-4 3.5v-13.5Z" /><path d="M9 9.5h6M9 12.5h4" />',
+    ];
+    $flatten = function (array $item) use (&$flatten) {
+        return collect([$item])
+            ->merge(collect($item['children'])->flatMap($flatten))
+            ->all();
+    };
+    $sheetLinks = $items
+        ->flatMap($flatten)
+        ->concat([
+            ['label' => 'Features', 'url' => route('features'), 'new_tab' => false, 'description' => null],
+            ['label' => 'About', 'url' => route('about'), 'new_tab' => false, 'description' => null],
+            ...$hasStories ? [['label' => 'Customer Stories', 'url' => route('stories'), 'new_tab' => false, 'description' => null]] : [],
+        ])
+        ->filter(fn ($l) => filled($l['url']) && ($hasStories || $pathOf($l['url']) !== $pathOf(route('stories'))) && ! str_starts_with($l['url'], '#') && ! in_array($pathOf($l['url']), $tabPaths, true))
+        ->unique(fn ($l) => $pathOf($l['url']) . (str_contains($l['url'], '#') ? '#' . Str::after($l['url'], '#') : ''))
+        ->map(fn ($l) => [...$l, 'description' => $l['description'] ?? null, 'icon' => $icons[$pathOf($l['url'])] ?? '<path d="M7 17 17 7M9 7h8v8" />'])
+        ->values();
+
     $chevron = '<svg class="size-3 transition-transform duration-300" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>';
     $side = '<svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>';
     $panel = 'bg-paper border-line border shadow-[0_24px_48px_-24px_rgb(11_18_32/0.25)]';
@@ -45,11 +72,13 @@
     class="bg-paper fixed inset-x-0 top-0 z-50 transition-[translate] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] [&.is-hidden]:-translate-y-full"
     x-data="{ open: false }"
     x-on:keydown.escape.window="open = false"
+    x-on:toggle-menu.window="open = !open"
+    x-on:close-menu.window="open = false"
     x-effect="document.documentElement.classList.toggle('menu-open', open)"
 >
-    <div class="wrap relative flex h-[72px] items-center justify-between gap-8">
+    <div class="wrap relative flex h-[var(--header-h)] items-center justify-between gap-8">
         <a href="{{ url('/') }}" class="relative z-10 shrink-0" aria-label="{{ $name }} home">
-            <img src="{{ $logo }}" alt="{{ $name }}" width="69" height="44" class="{{ $logoInk }} h-9 w-auto" />
+            <img src="{{ $logo }}" alt="{{ $name }}" width="69" height="44" class="{{ $logoInk }} h-8 w-auto md:h-9" />
         </a>
 
         @if ($items->isNotEmpty())
@@ -279,94 +308,104 @@
 
         <div class="relative z-10 flex items-center gap-3">
             <a href="{{ url('/#contact') }}" class="btn !min-h-[44px] !px-5 max-md:!hidden">Schedule Demo</a>
-            <button
-                type="button"
-                class="inline-flex h-11 items-center gap-3 text-[0.9375rem] font-medium md:hidden"
-                x-on:click="open = !open"
-                :aria-expanded="open"
-                aria-controls="siteMenu"
-            >
-                <span x-text="open ? 'Close' : 'Menu'">Menu</span>
-                <span class="relative block h-2.5 w-5" aria-hidden="true">
-                    <i
-                        class="bg-ink absolute inset-x-0 top-0 h-[2px] transition-transform duration-300"
-                        :class="open && 'translate-y-[4px] rotate-45'"
-                    ></i>
-                    <i
-                        class="bg-ink absolute inset-x-0 bottom-0 h-[2px] transition-transform duration-300"
-                        :class="open && '-translate-y-[4px] -rotate-45'"
-                    ></i>
-                </span>
-            </button>
+            <a href="{{ route('contact') }}" class="btn !min-h-[38px] !gap-0 !rounded-full !px-4 !text-[0.875rem] md:!hidden">Book demo</a>
         </div>
     </div>
 
-    <div
-        id="siteMenu"
-        x-show="open"
-        x-cloak
-        x-transition.opacity.duration.300ms
-        class="bg-paper fixed inset-0 flex flex-col overflow-y-auto px-[var(--margin)] pt-28 pb-8 md:hidden"
-    >
-        @if ($items->isNotEmpty())
-            <nav class="grid gap-1" aria-label="Main">
-                @foreach ($items as $i => $item)
-                    @if ($item['url'])
+    <div id="siteMenu" x-show="open" x-cloak class="fixed inset-0 md:hidden" role="dialog" aria-modal="true" aria-label="Site menu">
+        <div
+            x-show="open"
+            x-transition:enter="transition-opacity duration-300"
+            x-transition:enter-start="opacity-0"
+            x-transition:leave="transition-opacity duration-200"
+            x-transition:leave-end="opacity-0"
+            class="absolute inset-0 bg-[rgb(11_18_32/0.45)]"
+            x-on:click="open = false"
+            aria-hidden="true"
+        ></div>
+        <div
+            x-show="open"
+            x-transition:enter="transition-transform duration-[380ms] ease-[cubic-bezier(.2,.8,.2,1)]"
+            x-transition:enter-start="translate-y-full"
+            x-transition:leave="transition-transform duration-[250ms] ease-in"
+            x-transition:leave-end="translate-y-full"
+            class="menu-sheet bg-tone absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col overflow-y-auto overscroll-contain rounded-t-[24px] px-[var(--margin)] pt-2 pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1rem)] shadow-[0_-12px_40px_-12px_rgb(11_18_32/0.35)]"
+            data-lenis-prevent
+            x-on:touchstart.passive="$el._y = $event.touches[0].clientY"
+            x-on:touchend.passive="
+                $el.scrollTop <= 0 &&
+                    $event.changedTouches[0].clientY - ($el._y ?? 0) > 80 &&
+                    (open = false)
+            "
+        >
+            <div class="flex shrink-0 justify-center pt-1 pb-3">
+                <span class="mx-auto block h-1.5 w-10 rounded-full bg-[var(--color-fade)] opacity-60" aria-hidden="true"></span>
+            </div>
+            <div class="mb-3 flex items-center justify-between">
+                <p class="text-[1.125rem] font-semibold tracking-[-0.02em]">Menu</p>
+                <button
+                    type="button"
+                    class="bg-paper border-line text-soft grid size-9 place-items-center rounded-full border"
+                    x-on:click="open = false"
+                    aria-label="Close menu"
+                >
+                    <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="m4 4 8 8M12 4l-8 8" />
+                    </svg>
+                </button>
+            </div>
+            @if ($sheetLinks->isNotEmpty())
+                <p class="text-fade mb-2 px-1 text-[0.75rem] font-semibold tracking-[0.06em] uppercase">Explore</p>
+                <nav class="bg-paper border-line divide-line divide-y overflow-hidden rounded-[18px] border" aria-label="More pages">
+                    @foreach ($sheetLinks as $link)
                         <a
-                            href="{{ $item['url'] }}"
-                            {!! $attrs($item) !!}
+                            href="{{ $link['url'] }}"
+                            {!! $attrs($link) !!}
                             x-on:click="open = false"
-                            @class(['menu-item text-[2.5rem] leading-tight font-bold tracking-[-0.04em]', 'text-accent' => $inBranch($item)])
-                            style="--d: {{ 0.05 * $i + 0.05 }}s"
+                            class="active:bg-tone flex items-center gap-3 px-4 py-3 transition-colors"
                         >
-                            {{ $item['label'] }}
-                        </a>
-                    @else
-                        <p class="menu-item text-[2.5rem] leading-tight font-bold tracking-[-0.04em]" style="--d: {{ 0.05 * $i + 0.05 }}s">
-                            {{ $item['label'] }}
-                        </p>
-                    @endif
-                    @foreach ($item['children'] as $child)
-                        @if ($child['url'])
-                            <a href="{{ $child['url'] }}" {!! $attrs($child) !!} x-on:click="open = false" class="text-soft py-1 pl-1 text-lg">
-                                {{ $child['label'] }}
-                            </a>
-                        @else
-                            <p class="text-fade pt-2 pl-1 text-[0.9375rem] font-medium">{{ $child['label'] }}</p>
-                        @endif
-                        @foreach ($child['children'] as $leaf)
-                            @if ($leaf['url'])
-                                <a
-                                    href="{{ $leaf['url'] }}"
-                                    {!! $attrs($leaf) !!}
-                                    x-on:click="open = false"
-                                    class="text-soft py-1 pl-5 text-base"
+                            <span
+                                @class(['grid size-9 shrink-0 place-items-center rounded-[10px]', 'bg-accent text-white' => $isCurrent($link['url']), 'bg-accent-tint text-accent' => ! $isCurrent($link['url'])])
+                                aria-hidden="true"
+                            >
+                                <svg
+                                    class="size-[18px]"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
                                 >
-                                    {{ $leaf['label'] }}
-                                </a>
-                            @endif
-                        @endforeach
+                                    {!! $link['icon'] !!}
+                                </svg>
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span @class(['block truncate text-[1rem] font-semibold', 'text-accent' => $isCurrent($link['url'])])>
+                                    {{ $link['label'] }}
+                                </span>
+                                @if ($link['description'])
+                                    <span class="text-soft block truncate text-[0.8125rem]">{{ $link['description'] }}</span>
+                                @endif
+                            </span>
+                            <span class="text-fade">{!! $side !!}</span>
+                        </a>
                     @endforeach
-                @endforeach
-            </nav>
-        @endif
+                </nav>
+            @endif
 
-        <a href="{{ url('/#contact') }}" x-on:click="open = false" class="btn mt-auto w-full">Schedule Demo</a>
+            <div class="bg-accent-tint mt-4 shrink-0 rounded-[18px] p-4">
+                <p class="text-[1rem] font-semibold">Talk to our team</p>
+                <p class="text-soft mt-1 text-[0.875rem]">See how Ethaika fits your AI evaluation workflow.</p>
+                <a href="{{ route('contact') }}" x-on:click="open = false" class="btn mt-3 w-full !rounded-[12px]">Schedule Demo</a>
+            </div>
+        </div>
     </div>
 </header>
 
 @once
     @push('heads')
         <style>
-            #siteMenu .menu-item {
-                animation: menu-rise 0.6s var(--d, 0s) both cubic-bezier(0.2, 0.8, 0.2, 1);
-            }
-            @keyframes menu-rise {
-                from {
-                    opacity: 0;
-                    transform: translateY(24px);
-                }
-            }
             html.menu-open {
                 overflow: hidden;
             }

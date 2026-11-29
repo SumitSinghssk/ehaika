@@ -10,9 +10,20 @@ window.Alpine = Alpine;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-const HEADER = 72;
+const cssPx = (name, fallback = 0) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || fallback;
+const headerHeight = () => cssPx('--header-h', 72);
 
 let lenis = null;
+const reveal = (el) => {
+    if (!el) return;
+    const box = el.getBoundingClientRect();
+    const top = headerHeight() + 16;
+    const bottom = window.innerHeight - cssPx('--tabbar-h') - 16;
+    if (box.top >= top && box.bottom <= bottom) return;
+    if (lenis) lenis.scrollTo(el, { offset: -top, duration: 0.9 });
+    else window.scrollTo({ top: box.top + window.scrollY - top, behavior: reducedMotion ? 'auto' : 'smooth' });
+};
+
 function setupScroll() {
     if (!reducedMotion) {
         lenis = new Lenis({ lerp: 0.1 });
@@ -22,7 +33,7 @@ function setupScroll() {
     }
 
     const go = (target, immediate = false) => {
-        const offset = target.id === 'main' ? 0 : -HEADER - 16;
+        const offset = target.id === 'main' ? 0 : -headerHeight() - 16;
         if (lenis) lenis.scrollTo(target, { offset, duration: 1.3, immediate });
         else
             window.scrollTo({
@@ -71,6 +82,7 @@ function setupHeader() {
             run = 0;
         }
         header.classList.toggle('is-hidden', hidden);
+        header.classList.toggle('is-scrolled', window.scrollY > 4);
     };
     const intent = (d) => {
         if (!d) return;
@@ -154,14 +166,90 @@ function setupDetails() {
 function setupViewer() {
     $$('[data-viewer]').forEach(setupOneViewer);
 }
+
+function setupHeroVideo() {
+    $$('[data-hero-video]').forEach((root) => {
+        const video = $('video', root);
+        const button = $('[data-hero-video-play]', root);
+        const label = $('.hero-video__label', root);
+        const status = $('[data-hero-video-status]', root);
+        if (!video || !button || !label || !status) return;
+
+        const setLoading = (loading) => {
+            root.classList.toggle('is-loading', loading);
+            button.disabled = loading;
+            button.setAttribute('aria-label', loading ? 'Loading the Ethaika product video' : 'Play the Ethaika product video');
+            label.textContent = loading ? 'Loading video…' : video.ended ? 'Replay the product video' : 'Watch the product video';
+        };
+
+        button.addEventListener('click', () => {
+            if (video.ended) video.currentTime = 0;
+            if (!video.src) {
+                video.src = video.dataset.videoSrc;
+                video.load();
+            }
+            video.controls = true;
+            setLoading(true);
+            status.textContent = 'Loading video…';
+            video.play().catch(() => {
+                setLoading(false);
+                root.classList.remove('is-playing');
+                root.classList.add('has-error');
+                status.textContent = 'The video could not be played. Check your connection and try again.';
+            });
+        });
+
+        video.addEventListener('loadeddata', () => video.classList.add('is-ready'));
+        video.addEventListener('playing', () => {
+            setLoading(false);
+            root.classList.remove('has-error');
+            root.classList.add('is-playing');
+            status.textContent = 'Video playing.';
+        });
+        video.addEventListener('waiting', () => {
+            setLoading(true);
+            status.textContent = 'Loading video…';
+        });
+        video.addEventListener('pause', () => {
+            if (video.ended) return;
+            setLoading(false);
+            root.classList.remove('is-playing');
+            status.textContent = 'Video paused.';
+        });
+        video.addEventListener('ended', () => {
+            setLoading(false);
+            root.classList.remove('is-playing');
+            label.textContent = 'Replay the product video';
+            button.setAttribute('aria-label', 'Replay the Ethaika product video');
+            status.textContent = 'Video ended.';
+        });
+        video.addEventListener('error', () => {
+            setLoading(false);
+            video.classList.remove('is-ready');
+            video.controls = false;
+            video.removeAttribute('src');
+            video.load();
+            root.classList.remove('is-playing');
+            root.classList.add('has-error');
+            status.textContent = 'The video could not be loaded. Check your connection and try again.';
+        });
+    });
+}
+
 function setupOneViewer(root) {
     const tabs = $$('.v-tab', root);
     const panels = $$('.v-panel', root);
-    const bars = $$('.v-bar', root);
+    const strip = $('.v-tabs', root);
     let i = 0;
     let tween = null;
     let visible = false;
     const DURATION = 5;
+
+    const centerTab = (tab) => {
+        if (!strip || strip.scrollWidth <= strip.clientWidth) return;
+        const left = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+        strip.scrollTo({ left: Math.max(0, left), behavior: reducedMotion ? 'auto' : 'smooth' });
+    };
 
     const show = (n, user = false) => {
         i = (n + tabs.length) % tabs.length;
@@ -171,17 +259,13 @@ function setupOneViewer(root) {
             p.classList.toggle('pointer-events-none', k !== i);
             p.toggleAttribute('inert', k !== i);
         });
-        bars.forEach((b) => gsap.set(b, { scaleX: 0 }));
+        centerTab(tabs[i]);
         if (tween) tween.kill();
+        tween = null;
         if (reducedMotion || user || !visible) return;
-        tween = gsap.fromTo(bars[i], { scaleX: 0 }, { scaleX: 1, duration: DURATION, ease: 'none', onComplete: () => show(i + 1) });
+        tween = gsap.delayedCall(DURATION, () => show(i + 1));
     };
-    tabs.forEach((t, k) =>
-        t.addEventListener('click', () => {
-            show(k, true);
-            gsap.set(bars[k], { scaleX: 1 });
-        }),
-    );
+    tabs.forEach((t, k) => t.addEventListener('click', () => show(k, true)));
     root.addEventListener('keydown', (e) => {
         if (!e.target.classList.contains('v-tab')) return;
         if (e.key === 'ArrowRight') {
@@ -214,30 +298,48 @@ function setupForms() {
         const button = $('button[type="submit"]', form);
         const alertBox = $('[data-form-error]', form);
 
+        const clearField = (field) => {
+            const wrap = field.closest('.field');
+            if (wrap) $$('.err', wrap).forEach((e) => e.remove());
+            field.removeAttribute('aria-invalid');
+            field.removeAttribute('aria-describedby');
+        };
         const clearErrors = () => {
-            $$('.err[data-js]', form).forEach((e) => e.remove());
-            $$('[aria-invalid]', form).forEach((el) => {
-                el.removeAttribute('aria-invalid');
-                el.removeAttribute('aria-describedby');
-            });
+            $$('[aria-invalid]', form).forEach(clearField);
             $$('.err', form).forEach((e) => e.remove());
-            if (alertBox) {
-                alertBox.hidden = true;
-                alertBox.textContent = '';
-            }
+            alertBox.hidden = true;
+            alertBox.textContent = '';
+            delete alertBox.dataset.server;
         };
         const busy = (on) => {
             button.disabled = on;
+            form.setAttribute('aria-busy', on ? 'true' : 'false');
             $('[data-label]', button).hidden = on;
             $('[data-sending]', button).hidden = !on;
         };
         const fail = (text) => {
             alertBox.textContent = text;
+            alertBox.dataset.server = '1';
             alertBox.hidden = false;
+            reveal(alertBox);
         };
+        const resetCaptcha = () => {
+            try {
+                window.turnstile?.reset?.();
+                window.hcaptcha?.reset?.();
+            } catch {
+                return;
+            }
+        };
+
+        form.addEventListener('input', (e) => {
+            if (e.target.getAttribute?.('aria-invalid') === 'true') clearField(e.target);
+            if (!$('[aria-invalid="true"]', form) && !alertBox.dataset.server) alertBox.hidden = true;
+        });
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (button.disabled) return;
             clearErrors();
             busy(true);
             try {
@@ -251,44 +353,58 @@ function setupForms() {
 
                 if (res.ok && data.ok) {
                     const done = $('template[data-success]', box).content.firstElementChild.cloneNode(true);
-                    $('[data-name]', done).textContent = data.name;
+                    $('[data-name]', done).textContent = `Thank you, ${data.name}.`;
                     [...box.children].forEach((el) => {
                         if (el.tagName !== 'TEMPLATE') el.hidden = true;
                     });
                     box.appendChild(done);
                     if (!reducedMotion) gsap.from(done.children, { y: 20, opacity: 0, duration: 0.7, ease: 'expo.out', stagger: 0.08 });
                     done.focus({ preventScroll: true });
+                    reveal(done);
                     $('[data-again]', done).addEventListener('click', () => {
                         done.remove();
                         form.reset();
-                        [...box.children].forEach((el) => (el.hidden = el.matches('[data-form-error]')));
-                        alertBox.hidden = true;
+                        clearErrors();
+                        [...box.children].forEach((el) => {
+                            if (el.tagName !== 'TEMPLATE') el.hidden = false;
+                        });
+                        resetCaptcha();
                         $('input:not([type=hidden])', form)?.focus();
                     });
                     return;
                 }
 
+                resetCaptcha();
+
                 if (res.status === 422 && data.errors) {
                     let first = null;
+                    const other = [];
                     Object.entries(data.errors).forEach(([name, messages]) => {
                         const field = form.elements[name];
                         const wrap = field?.closest?.('.field');
                         if (!field || !wrap) {
-                            fail(messages[0]);
+                            other.push(messages[0]);
                             return;
                         }
-                        const id = 'err-' + name;
+                        const id = (field.id || 'err-' + name) + '-e';
                         const p = document.createElement('p');
                         p.className = 'err';
                         p.id = id;
-                        p.dataset.js = '1';
                         p.textContent = messages[0];
                         wrap.appendChild(p);
                         field.setAttribute('aria-invalid', 'true');
                         field.setAttribute('aria-describedby', id);
                         first ??= field;
                     });
-                    first?.focus();
+                    if (other.length) fail(other.join(' '));
+                    else {
+                        alertBox.textContent = 'Please check the highlighted fields and try again.';
+                        alertBox.hidden = false;
+                    }
+                    if (first) {
+                        first.focus({ preventScroll: true });
+                        reveal(first.closest('.field'));
+                    }
                     return;
                 }
                 if (res.status === 419) return fail('This page has been open for a while. Please refresh it and send your message again.');
@@ -341,11 +457,13 @@ function setupMotion() {
     $$('.hero-in').forEach((el) => (el.dataset.risen = '1'));
     const shot = $('.hero-shot');
     if (shot) {
-        gsap.fromTo(
-            shot,
-            { rotateX: 16, scale: 0.94 },
-            { rotateX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: shot, start: 'top 95%', end: 'top 25%', scrub: true } },
-        );
+        gsap.matchMedia().add('(min-width: 640px)', () => {
+            gsap.fromTo(
+                shot,
+                { rotateX: 16, scale: 0.94 },
+                { rotateX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: shot, start: 'top 95%', end: 'top 25%', scrub: true } },
+            );
+        });
     }
 
     rise('.why-card', '.why-card');
@@ -423,14 +541,21 @@ function setupMotion() {
 
 window.setupContentBlocks = setupFaqs;
 
+function setupChips() {
+    $$('.chip-strip').forEach((strip) => {
+        const active = $('[aria-current="page"]', strip);
+        if (active && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+    });
+}
+
 const boot = () => {
-    setupFaqs();
-    setupScroll();
-    setupHeader();
-    setupDetails();
-    setupViewer();
-    setupForms();
-    setupMotion();
+    [setupChips, setupForms, setupFaqs, setupScroll, setupHeader, setupDetails, setupHeroVideo, setupViewer, setupMotion].forEach((setup) => {
+        try {
+            setup();
+        } catch (error) {
+            console.error(error);
+        }
+    });
 };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
