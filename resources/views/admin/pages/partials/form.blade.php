@@ -78,6 +78,15 @@
                     label="Page banner"
                     :current="isset($page) && $page->featured_image ? asset('storage/' . $page->featured_image) : null"
                 />
+                <x-admin.form.input
+                    name="featured_image_alt"
+                    label="Alt text"
+                    wrapper-class="mt-4"
+                    maxlength="255"
+                    :value="$page->featured_image_alt ?? ''"
+                    placeholder="Describe the image, e.g. Team reviewing AI test results"
+                    hint="Read out by screen readers and used by search engines. Leave empty to use the title."
+                />
             </x-admin.card>
             <x-admin.card title="SEO" icon="globe">
                 <p class="text-sm leading-6 text-slate-600 dark:text-slate-300">

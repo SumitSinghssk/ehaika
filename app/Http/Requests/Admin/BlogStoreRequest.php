@@ -30,6 +30,7 @@ class BlogStoreRequest extends FormRequest
             'excerpt' => ['nullable', 'string', 'max:500'],
             'content' => ['required', 'string'],
             'featured_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
+            'featured_image_alt' => ['nullable', 'string', 'max:255'],
             'category_ids' => ['nullable', 'array'],
             'category_ids.*' => ['exists:blog_categories,id'],
             'status' => ['required', 'string', new Enum(CommonStatusEnum::class)],

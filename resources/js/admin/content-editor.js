@@ -1,18 +1,29 @@
 import {
     BANNER_COLOURS,
+    BLOCK_GROUPS,
     BLOCK_INFO,
     BLOCK_ORDER,
     blockSummary,
     cleanInline,
     createBlock,
+    defaultLayout,
+    FIELD_ROLES,
+    FIELD_TYPES,
+    FORM_PRESETS,
+    formPreset,
     imagesIn,
+    LAYOUT_TYPES,
+    newField,
     parse,
+    parseVideo,
     plainText,
+    RATIOS,
     renderBlock,
     SECTION_COLOURS,
     serialize,
     STYLE_DEFAULTS,
     STYLE_OPTIONS,
+    TABLE_DESIGNS,
     TEMPLATES,
     uid,
 } from './content-blocks';
@@ -27,9 +38,16 @@ const ICONS = {
     text: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
     quote: '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
     note: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    table: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>',
+    video: '<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+    logos: '<rect width="7" height="5" x="2" y="9.5" rx="1"/><rect width="7" height="5" x="15" y="9.5" rx="1"/><path d="M11.5 12h1"/>',
+    beforeafter: '<rect width="18" height="14" x="3" y="5" rx="2"/><path d="M12 3v18"/><path d="m8 12-2 0"/><path d="m18 12-2 0"/>',
+    gallery: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
     rich: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     cta: '<path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>',
     faq: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+    pricing:
+        '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
@@ -56,6 +74,7 @@ const ICONS = {
     italic: '<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>',
     link: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     edit: '<path d="M12 22h6a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v10"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10.4 12.6a2 2 0 1 1 3 3L8 21l-4 1 1-4Z"/>',
 };
 
@@ -75,19 +94,34 @@ const isTyping = (target) => target instanceof HTMLElement && (target.isContentE
 const keyItems = (block) => {
     if (!block) return block;
     block.style ??= {};
+    if (LAYOUT_TYPES.includes(block.type)) block.layout = { ...defaultLayout(), ...(block.layout ?? {}) };
     if (Array.isArray(block.items)) block.items.forEach((item) => (item._k ??= uid()));
+    if (Array.isArray(block.columns)) {
+        block.columns.forEach((column) => {
+            column._k ??= uid();
+            column.key ??= uid();
+        });
+        block.items.forEach((row) => (row.cells ??= {}));
+    }
 
     return block;
 };
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
+const withCurrentPlaceholder = (html, placeholder) => {
+    const source = String(html ?? '');
+    if (!placeholder) return source;
+
+    return source.replace(/https?:\/\/[^"'\s()]+?\/images\/placeholder\.svg/g, (found) => (found === placeholder ? found : placeholder));
+};
+
 export default function registerContentEditor(Alpine) {
     Alpine.data('contentEditor', (config) => ({
         kind: config.kind === 'blog' ? 'blog' : 'page',
         label: config.label || 'Content',
-        html: config.html || '',
-        initialHtml: config.html || '',
+        html: withCurrentPlaceholder(config.html, config.placeholder),
+        initialHtml: withCurrentPlaceholder(config.html, config.placeholder),
         open: false,
         blocks: [],
         selectedId: null,
@@ -107,9 +141,65 @@ export default function registerContentEditor(Alpine) {
         untouched: false,
         starterHtml: '',
         form: null,
+        paletteQuery: '',
+        closedGroups: {},
 
         BLOCK_INFO,
+        TABLE_DESIGNS,
+        RATIOS,
+        galleries: config.galleries || [],
+        galleriesUrl: config.galleriesUrl || '',
+
+        FIELD_TYPES,
+        FIELD_ROLES,
+        FORM_PRESETS,
+
+        videoInfo(url) {
+            return parseVideo(url);
+        },
+
+        newFormField() {
+            return newField();
+        },
+
+        applyFormPreset(block, kind) {
+            this.checkpoint();
+            block.items = formPreset(kind).map((field) => ({ ...field, _k: uid() }));
+        },
+
+        fieldHasOptions(field) {
+            return ['select', 'radio', 'checkboxes'].includes(field.type);
+        },
+
+        fieldHasLength(field) {
+            return ['text', 'textarea'].includes(field.type);
+        },
+
+        galleryById(id) {
+            return this.galleries.find((gallery) => String(gallery.id) === String(id)) ?? null;
+        },
         BLOCK_ORDER,
+
+        paletteGroups() {
+            const words = this.paletteQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            const matches = (type, group) => {
+                const haystack = `${BLOCK_INFO[type].name} ${BLOCK_INFO[type].description} ${group.label}`.toLowerCase();
+
+                return words.every((word) => haystack.includes(word));
+            };
+
+            return BLOCK_GROUPS.map((group) => ({ ...group, types: group.types.filter((type) => matches(type, group)) })).filter(
+                (group) => group.types.length,
+            );
+        },
+
+        toggleGroup(id) {
+            this.closedGroups = { ...this.closedGroups, [id]: !this.closedGroups[id] };
+        },
+
+        groupOpen(id) {
+            return this.paletteQuery.trim() !== '' || !this.closedGroups[id];
+        },
         DEVICES,
         SECTION_COLOURS,
         BANNER_COLOURS,
@@ -164,7 +254,7 @@ export default function registerContentEditor(Alpine) {
                 return true;
             });
 
-            return { title, images, siteUrl: config.siteUrl || '', placeholder: config.placeholder || '' };
+            return { title, images, siteUrl: config.siteUrl || '', placeholder: config.placeholder || '', galleries: config.galleries || [] };
         },
 
         get templates() {
@@ -173,6 +263,10 @@ export default function registerContentEditor(Alpine) {
 
         get selected() {
             return this.blocks.find((block) => block.id === this.selectedId) ?? null;
+        },
+
+        get selectedList() {
+            return this.selected ? [this.selected] : [];
         },
 
         get selectedIndex() {
@@ -383,6 +477,27 @@ export default function registerContentEditor(Alpine) {
             list.splice(index, 1);
         },
 
+        newColumn() {
+            return { key: uid(), label: 'New column', center: true };
+        },
+
+        newRow() {
+            return { cells: {} };
+        },
+
+        rowTitle(block, row) {
+            const first = block.columns?.[0];
+
+            return first ? String(row.cells?.[first.key] ?? '').replace(/^(\+|x|~)\s*/i, '') : '';
+        },
+
+        reorderItem(list, from, to) {
+            if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return;
+            this.checkpoint();
+            const [item] = list.splice(from, 1);
+            list.splice(to, 0, item);
+        },
+
         moveItem(list, index, delta) {
             const to = index + delta;
             if (to < 0 || to >= list.length) return;
@@ -418,7 +533,7 @@ export default function registerContentEditor(Alpine) {
         },
 
         render(block) {
-            return renderBlock(block, { preview: true });
+            return renderBlock(block, { preview: true, galleries: config.galleries || [], contact: config.contact || {} });
         },
 
         summary(block) {
@@ -432,12 +547,12 @@ export default function registerContentEditor(Alpine) {
                     '<h2>Rich text</h2><p>Free-form writing with <strong>bold</strong> and <a href="#">links</a>.</p><ul><li>Bullet lists</li><li>Tables and images</li></ul>';
             }
 
-            return renderBlock(block, { preview: true });
+            return renderBlock(block, { preview: true, galleries: config.galleries || [], contact: config.contact || {} });
         },
 
         templateMarkup(key) {
             return this.buildTemplate(key)
-                .map((block) => renderBlock(block, { preview: true }))
+                .map((block) => renderBlock(block, { preview: true, galleries: config.galleries || [], contact: config.contact || {} }))
                 .join('\n');
         },
 

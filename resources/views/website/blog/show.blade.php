@@ -74,6 +74,7 @@
                     <figure class="hero-shot shot mt-[clamp(40px,6vh,64px)] origin-[0%_0%] lg:col-span-12 xl:col-span-11 xl:col-start-2">
                         <x-picture
                             :src="$blog->featured_image"
+                            :alt="$blog->featured_image_alt ?: $blog->title"
                             location="storage"
                             sizes="(min-width: 1280px) 1180px, 94vw"
                             priority
@@ -88,7 +89,7 @@
             <div
                 class="{{ \App\Support\PageContent::hasSections($blog->content) ? 'ps-content' : 'prose-eth' }} lg:col-span-8 lg:col-start-1 xl:col-span-7 xl:col-start-2"
             >
-                {!! \App\Support\PageContent::render($blog->content) !!}
+                {!! \App\Support\PageContent::render($blog->content, owner: $blog) !!}
             </div>
 
             <aside class="lg:col-span-4 xl:col-span-3 xl:col-start-10">

@@ -20,6 +20,7 @@ class Blog extends Model
         'excerpt',
         'content',
         'featured_image',
+        'featured_image_alt',
         'status',
         'published_at',
     ];

@@ -2,7 +2,10 @@ import Alpine from 'alpinejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { setupCarousels } from './shared/carousel';
 import { setupFaqs } from './shared/faq';
+import { setupMedia } from './shared/media';
+import { setupPricing } from './shared/pricing';
 
 gsap.registerPlugin(ScrollTrigger);
 window.Alpine = Alpine;
@@ -298,11 +301,83 @@ function setupForms() {
         const button = $('button[type="submit"]', form);
         const alertBox = $('[data-form-error]', form);
 
+        $$('[aria-describedby]', form).forEach((el) => {
+            const own = el
+                .getAttribute('aria-describedby')
+                .split(/\s+/)
+                .filter((id) => id && !id.endsWith('-e'))
+                .join(' ');
+            if (own) el.dataset.describedby = own;
+        });
+
         const clearField = (field) => {
             const wrap = field.closest('.field');
             if (wrap) $$('.err', wrap).forEach((e) => e.remove());
             field.removeAttribute('aria-invalid');
-            field.removeAttribute('aria-describedby');
+            if (field.dataset.describedby) field.setAttribute('aria-describedby', field.dataset.describedby);
+            else field.removeAttribute('aria-describedby');
+        };
+        const fieldFor = (name) => {
+            const bracket = name.replace(/\.\d+$/, '').replace(/\.([^.]+)/g, '[$1]');
+            const el = form.elements[name] ?? form.elements[bracket] ?? form.elements[`${bracket}[]`];
+
+            return typeof RadioNodeList !== 'undefined' && el instanceof RadioNodeList ? el[0] : el;
+        };
+        const showError = (field, message) => {
+            const wrap = field?.closest?.('.field');
+            if (!wrap) return false;
+            $$('.err', wrap).forEach((e) => e.remove());
+            const id = (field.id || `err-${field.name}`) + '-e';
+            const p = document.createElement('p');
+            p.className = 'err';
+            p.id = id;
+            p.textContent = message;
+            wrap.appendChild(p);
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('aria-describedby', [field.dataset.describedby, id].filter(Boolean).join(' '));
+
+            return true;
+        };
+        const messageFor = (el) => {
+            const v = el.validity;
+            if (v.valueMissing)
+                return el.type === 'checkbox'
+                    ? 'Please tick this box to continue.'
+                    : el.type === 'radio'
+                      ? 'Please choose an option.'
+                      : 'Please fill in this field.';
+            if (v.typeMismatch && el.type === 'email') return 'Enter a valid email address, like name@company.com.';
+            if (v.typeMismatch && el.type === 'url') return 'Enter a full web address starting with https://';
+            if (v.patternMismatch && el.type === 'tel') return 'Enter a phone number using digits, spaces and + ( ) - only.';
+            if (v.tooShort) return `Please write at least ${el.minLength} characters (you have ${el.value.length}).`;
+            if (v.tooLong) return `Please keep it under ${el.maxLength} characters.`;
+            if (v.rangeUnderflow) return `Enter ${el.min} or more.`;
+            if (v.rangeOverflow) return `Enter ${el.max} or less.`;
+            if (v.badInput) return el.type === 'number' ? 'Enter a number.' : 'Please check this answer.';
+
+            return el.validationMessage || 'Please check this answer.';
+        };
+        const validate = () => {
+            if (!form.hasAttribute('data-validate')) return null;
+            let first = null;
+            $$('.field', form).forEach((wrap) => {
+                const group = $('fieldset[data-required="1"]', wrap);
+                if (group) {
+                    const input = $('input', group);
+                    if (input && !$('input:checked', group)) {
+                        showError(input, input.type === 'radio' ? 'Please choose an option.' : 'Please choose at least one option.');
+                        first ??= input;
+                    }
+                    return;
+                }
+                const el = $('input:not([type=hidden]), select, textarea', wrap);
+                if (el && !el.checkValidity()) {
+                    showError(el, messageFor(el));
+                    first ??= el;
+                }
+            });
+
+            return first;
         };
         const clearErrors = () => {
             $$('[aria-invalid]', form).forEach(clearField);
@@ -333,7 +408,9 @@ function setupForms() {
         };
 
         form.addEventListener('input', (e) => {
-            if (e.target.getAttribute?.('aria-invalid') === 'true') clearField(e.target);
+            const wrap = e.target.closest?.('.field');
+            if (wrap) $$('[aria-invalid="true"]', wrap).forEach(clearField);
+            else if (e.target.getAttribute?.('aria-invalid') === 'true') clearField(e.target);
             if (!$('[aria-invalid="true"]', form) && !alertBox.dataset.server) alertBox.hidden = true;
         });
 
@@ -341,6 +418,14 @@ function setupForms() {
             e.preventDefault();
             if (button.disabled) return;
             clearErrors();
+            const invalid = validate();
+            if (invalid) {
+                alertBox.textContent = 'Please check the highlighted answers and try again.';
+                alertBox.hidden = false;
+                invalid.focus({ preventScroll: true });
+                reveal(invalid.closest('.field'));
+                return;
+            }
             busy(true);
             try {
                 const res = await fetch(form.action, {
@@ -353,7 +438,10 @@ function setupForms() {
 
                 if (res.ok && data.ok) {
                     const done = $('template[data-success]', box).content.firstElementChild.cloneNode(true);
-                    $('[data-name]', done).textContent = `Thank you, ${data.name}.`;
+                    const nameSlot = $('[data-name]', done);
+                    if (nameSlot) nameSlot.textContent = data.name ? `Thank you, ${data.name}.` : 'Thank you.';
+                    const successSlot = $('[data-success-text]', done);
+                    if (successSlot && data.message) successSlot.textContent = data.message;
                     [...box.children].forEach((el) => {
                         if (el.tagName !== 'TEMPLATE') el.hidden = true;
                     });
@@ -380,20 +468,11 @@ function setupForms() {
                     let first = null;
                     const other = [];
                     Object.entries(data.errors).forEach(([name, messages]) => {
-                        const field = form.elements[name];
-                        const wrap = field?.closest?.('.field');
-                        if (!field || !wrap) {
+                        const field = fieldFor(name);
+                        if (!showError(field, messages[0])) {
                             other.push(messages[0]);
                             return;
                         }
-                        const id = (field.id || 'err-' + name) + '-e';
-                        const p = document.createElement('p');
-                        p.className = 'err';
-                        p.id = id;
-                        p.textContent = messages[0];
-                        wrap.appendChild(p);
-                        field.setAttribute('aria-invalid', 'true');
-                        field.setAttribute('aria-describedby', id);
                         first ??= field;
                     });
                     if (other.length) fail(other.join(' '));
@@ -539,7 +618,45 @@ function setupMotion() {
     addEventListener('load', () => ScrollTrigger.refresh());
 }
 
-window.setupContentBlocks = setupFaqs;
+window.setupContentBlocks = (root) => {
+    setupFaqs(root);
+    setupPricing(root);
+    setupCarousels(root);
+    setupMedia(root);
+};
+
+function setupToTop() {
+    const button = $('[data-to-top]');
+    if (!button) return;
+    const footer = $('#siteFooter');
+    const desktop = window.matchMedia('(min-width: 769px)');
+    let ticking = false;
+
+    const update = () => {
+        ticking = false;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+        const footerInView = footer ? footer.getBoundingClientRect().top < window.innerHeight : false;
+        const show = desktop.matches && progress >= 0.5 && !footerInView;
+        button.classList.toggle('is-visible', show);
+        button.style.setProperty('--progress', progress.toFixed(3));
+        if (!show && document.activeElement === button) button.blur();
+    };
+    const queue = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+    };
+
+    button.addEventListener('click', () => {
+        if (lenis) lenis.scrollTo(0, { duration: 1.2 });
+        else window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    });
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue, { passive: true });
+    desktop.addEventListener?.('change', queue);
+    update();
+}
 
 function setupChips() {
     $$('.chip-strip').forEach((strip) => {
@@ -549,7 +666,21 @@ function setupChips() {
 }
 
 const boot = () => {
-    [setupChips, setupForms, setupFaqs, setupScroll, setupHeader, setupDetails, setupHeroVideo, setupViewer, setupMotion].forEach((setup) => {
+    [
+        setupChips,
+        setupToTop,
+        setupForms,
+        setupFaqs,
+        setupPricing,
+        setupCarousels,
+        setupMedia,
+        setupScroll,
+        setupHeader,
+        setupDetails,
+        setupHeroVideo,
+        setupViewer,
+        setupMotion,
+    ].forEach((setup) => {
         try {
             setup();
         } catch (error) {

@@ -9,6 +9,26 @@
 
     <div style="font-size: 14px; line-height: 1.6">{!! $body !!}</div>
 
+    @if (! empty($quote))
+        <p style="margin: 6px 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #64748b">
+            {{ $quote['label'] }}
+        </p>
+        <div
+            style="
+                margin: 0 0 20px;
+                padding: 12px 16px;
+                border-left: 3px solid {{ $design['accent'] }};
+                background: #f8fafc;
+                border-radius: 0 8px 8px 0;
+                font-size: 14px;
+                line-height: 1.6;
+                color: #0f172a;
+            "
+        >
+            {!! nl2br(e($quote['text'])) !!}
+        </div>
+    @endif
+
     @if ($button && $url)
         <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 6px 0 20px">
             <tr>

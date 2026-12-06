@@ -199,10 +199,12 @@
                                             <button
                                                 type="button"
                                                 x-on:pointerdown="startDrag($event, index)"
+                                                x-on:keydown="keyMove($event, index)"
+                                                x-bind:data-handle="row.uid"
                                                 x-bind:disabled="! canEdit"
                                                 class="flex h-8 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 active:cursor-grabbing disabled:cursor-default disabled:opacity-40 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                                                aria-label="Drag to move. Drag right to nest."
-                                                title="Drag to move · drag right to nest"
+                                                aria-label="Drag to move. Drag right to nest. With the keyboard, use the arrow keys."
+                                                title="Drag to move · drag right to nest · or use the arrow keys"
                                             >
                                                 <x-admin.icon name="grip" class="h-4 w-4" />
                                             </button>
@@ -337,23 +339,6 @@
                                             >
                                                 Nest links under it
                                             </span>
-
-                                            <template x-if="canEdit">
-                                                <div class="flex shrink-0 items-center">
-                                                    @foreach ([['moveUp(index)', 'chevron-up', 'Move up', 'canMoveUp(index)'], ['moveDown(index)', 'chevron-down', 'Move down', 'canMoveDown(index)'], ['outdent(index)', 'chevron-left', 'Move out a level', 'canOutdent(index)'], ['indent(index)', 'chevron-right', 'Nest under the link above', 'canIndent(index)']] as [$action, $icon, $label, $enabled])
-                                                        <button
-                                                            type="button"
-                                                            x-on:click="{{ $action }}"
-                                                            x-bind:disabled="! {{ $enabled }}"
-                                                            class="hidden h-8 w-7 cursor-pointer items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-30 sm:flex dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                                                            aria-label="{{ $label }}"
-                                                            title="{{ $label }}"
-                                                        >
-                                                            <x-admin.icon :name="$icon" class="h-4 w-4" />
-                                                        </button>
-                                                    @endforeach
-                                                </div>
-                                            </template>
 
                                             <button
                                                 type="button"

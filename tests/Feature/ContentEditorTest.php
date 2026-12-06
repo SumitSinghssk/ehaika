@@ -46,6 +46,7 @@ test('page and blog forms use the content builder instead of a plain editor', fu
         $this->actingAs($admin)->get(route($route))
             ->assertOk()
             ->assertSee('contentEditor(', false)
+            ->assertSee('x-for="entry in selectedList"', false)
             ->assertDontSee('class="tinymce', false);
     }
 

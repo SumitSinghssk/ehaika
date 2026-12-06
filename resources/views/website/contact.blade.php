@@ -3,20 +3,20 @@
 
     $c = config('ethaika');
     $k = $c['contact'];
-    $emails = collect(Settings::emails())
-        ->filter()
-        ->values();
-    $phones = collect(Settings::phones())
-        ->filter()
-        ->values();
-    $addresses = collect(Settings::addresses())
-        ->map(fn ($a) => is_array($a) ? $a['text'] ?? null : $a)
-        ->filter()
-        ->values();
-    $socials = collect(Settings::socialLinks())
-        ->map(fn ($s) => is_array($s) && filled($s['url'] ?? null) ? ['label' => $s['platform'] ?? 'Link', 'url' => $s['url']] : null)
-        ->filter()
-        ->values();
+    $emails = \App\Support\SiteContact::emails();
+    $phones = \App\Support\SiteContact::phones();
+    $addresses = \App\Support\SiteContact::addresses();
+    $socials = \App\Support\SiteContact::socials();
+    $map = $addresses->firstWhere('map');
+    $icon = [
+        'mail' => '<rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" />',
+        'phone' => '<path d="M5 4.5h3.2l1.6 4-2 1.3a10.5 10.5 0 0 0 6.4 6.4l1.3-2 4 1.6V19a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5Z" />',
+        'pin' => '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.4" />',
+    ];
+    $methods = collect()
+        ->concat($emails->map(fn ($e) => ['icon' => 'mail', 'label' => 'Email us', 'value' => $e, 'href' => 'mailto:' . $e, 'action' => 'Send email', 'external' => false]))
+        ->concat($phones->map(fn ($p) => ['icon' => 'phone', 'label' => 'Call us', 'value' => $p['label'], 'href' => $p['href'], 'action' => 'Call now', 'external' => false]))
+        ->concat($addresses->map(fn ($a) => ['icon' => 'pin', 'label' => $a['label'] ?: 'Visit us', 'value' => $a['text'], 'href' => $a['directions'], 'action' => 'Get directions', 'external' => true]));
 @endphp
 
 <x-website
@@ -40,52 +40,81 @@
                 </h2>
                 <p class="hero-in will-rise text-soft mt-5 max-w-[40ch]">{{ $k['form_text'] }}</p>
 
-                @if ($emails->isNotEmpty() || $phones->isNotEmpty() || $addresses->isNotEmpty() || $socials->isNotEmpty())
-                    <dl class="hero-in will-rise card mt-8 grid">
-                        @foreach ($emails as $email)
-                            <div class="border-line {{ $loop->first ? '' : 'border-t' }} px-6 py-4">
-                                <dt class="text-soft text-[0.875rem]">Email</dt>
-                                <dd class="mt-1 font-semibold"><a class="ulink" href="mailto:{{ $email }}">{{ $email }}</a></dd>
-                            </div>
+                @if ($methods->isNotEmpty())
+                    <ul class="hero-in will-rise mt-8 grid gap-3" aria-label="Ways to reach us">
+                        @foreach ($methods as $m)
+                            <li>
+                                <a
+                                    href="{{ $m['href'] }}"
+                                    target="{{ $m['external'] ? '_blank' : '_self' }}"
+                                    class="contact-method group border-line hover:border-accent flex items-start gap-4 rounded-[16px] border bg-white p-4 transition-colors"
+                                >
+                                    <span
+                                        class="bg-accent-tint text-accent group-hover:bg-accent grid size-11 shrink-0 place-items-center rounded-[12px] transition-colors group-hover:text-white"
+                                        aria-hidden="true"
+                                    >
+                                        <svg
+                                            class="size-5"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linejoin="round"
+                                        >
+                                            {!! $icon[$m['icon']] !!}
+                                        </svg>
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="text-soft block text-[0.8125rem] font-medium">{{ $m['label'] }}</span>
+                                        <span class="mt-0.5 block font-semibold break-words">{!! nl2br(e($m['value'])) !!}</span>
+                                        <span class="text-accent mt-1.5 inline-flex items-center gap-1 text-[0.875rem] font-semibold">
+                                            {{ $m['action'] }}
+                                            <svg
+                                                class="size-3.5 transition-transform group-hover:translate-x-0.5"
+                                                viewBox="0 0 16 16"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.8"
+                                                aria-hidden="true"
+                                            >
+                                                <path d="M2.5 8h11m-4.5-4.5L13.5 8 9 12.5" />
+                                            </svg>
+                                        </span>
+                                    </span>
+                                </a>
+                            </li>
                         @endforeach
-
-                        @foreach ($phones as $phone)
-                            <div class="border-line border-t px-6 py-4">
-                                <dt class="text-soft text-[0.875rem]">Phone</dt>
-                                <dd class="mt-1 font-semibold">
-                                    <a class="ulink" href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">{{ $phone }}</a>
-                                </dd>
-                            </div>
-                        @endforeach
-
-                        @foreach ($addresses as $address)
-                            <div class="border-line border-t px-6 py-4">
-                                <dt class="text-soft text-[0.875rem]">Address</dt>
-                                <dd class="mt-1 font-semibold">{!! nl2br(e($address)) !!}</dd>
-                            </div>
-                        @endforeach
-
-                        @foreach ($socials as $social)
-                            <div
-                                @class(['border-line px-6 py-4', 'border-t' => $emails->isNotEmpty() || $phones->isNotEmpty() || $addresses->isNotEmpty() || ! $loop->first])
-                            >
-                                <dt class="text-soft text-[0.875rem]">{{ $social['label'] }}</dt>
-                                <dd class="mt-1 font-semibold">
-                                    <a class="ulink" href="{{ $social['url'] }}" target="_blank" rel="noopener">Follow Ethaika</a>
-                                </dd>
-                            </div>
-                        @endforeach
-                    </dl>
+                    </ul>
                 @endif
 
-                <figure class="hero-in will-rise mt-8 hidden overflow-hidden rounded-[var(--radius)] md:block">
-                    <x-picture
-                        :src="$c['photos']['engineers']['src']"
-                        :alt="$c['photos']['engineers']['alt']"
-                        sizes="(min-width: 768px) 36vw, 92vw"
-                        class="aspect-[4/3] w-full object-cover"
-                    />
-                </figure>
+                @if ($socials->isNotEmpty())
+                    <div class="hero-in will-rise mt-6">
+                        <p class="text-soft text-[0.8125rem] font-semibold tracking-[0.06em] uppercase">Follow us</p>
+                        <x-website.social-icons :socials="$socials" class="mt-3" />
+                    </div>
+                @endif
+
+                @if ($map)
+                    <figure class="hero-in will-rise border-line mt-8 overflow-hidden rounded-[var(--radius)] border bg-white">
+                        <iframe
+                            src="{{ $map['map'] }}"
+                            title="Map: {{ $map['label'] ?: $map['text'] }}"
+                            class="block aspect-[4/3] w-full"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen
+                        ></iframe>
+                    </figure>
+                @else
+                    <figure class="hero-in will-rise mt-8 hidden overflow-hidden rounded-[var(--radius)] md:block">
+                        <x-picture
+                            :src="$c['photos']['engineers']['src']"
+                            :alt="$c['photos']['engineers']['alt']"
+                            sizes="(min-width: 768px) 36vw, 92vw"
+                            class="aspect-[4/3] w-full object-cover"
+                        />
+                    </figure>
+                @endif
             </div>
 
             <div class="hero-in will-rise card p-6 md:col-span-7 md:p-10">

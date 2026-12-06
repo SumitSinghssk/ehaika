@@ -25,6 +25,11 @@ abstract class TemplateMail extends Mailable
         return null;
     }
 
+    protected function quote(): ?array
+    {
+        return null;
+    }
+
     public function envelope(): Envelope
     {
         return new Envelope(subject: $this->composed()['subject']);
@@ -39,6 +44,6 @@ abstract class TemplateMail extends Mailable
 
     protected function composed(): array
     {
-        return $this->composed ??= EmailTemplates::compose($this->templateKey(), $this->variables(), $this->details(), $this->actionUrl());
+        return $this->composed ??= EmailTemplates::compose($this->templateKey(), $this->variables(), $this->details(), $this->actionUrl(), [], $this->quote());
     }
 }

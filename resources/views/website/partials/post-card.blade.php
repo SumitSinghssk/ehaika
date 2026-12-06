@@ -8,6 +8,7 @@
         @if ($post->imageUrl())
             <x-picture
                 :src="$post->featured_image"
+                :alt="$post->featured_image_alt ?? ''"
                 location="storage"
                 :priority="$priority"
                 sizes="(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw"

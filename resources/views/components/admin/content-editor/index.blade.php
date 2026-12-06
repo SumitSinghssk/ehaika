@@ -22,6 +22,45 @@
         'siteUrl' => url('/'),
         'uploadUrl' => route('admin.images.store'),
         'placeholder' => asset('images/placeholder.svg'),
+        'galleries' => rescue(
+            fn () => \App\Models\Gallery::query()
+                ->active()
+                ->ordered()
+                ->with('items')
+                ->get()
+                ->map(
+                    fn ($gallery) => [
+                        'id' => $gallery->id,
+                        'title' => $gallery->title,
+                        'items' => $gallery->items
+                            ->take(24)
+                            ->map(fn ($item) => ['type' => $item->type, 'thumb' => $item->thumbnail_url ?: $item->url, 'title' => (string) $item->title, 'caption' => (string) $item->caption])
+                            ->values(),
+                        'count' => $gallery->items->count(),
+                    ],
+                )
+                ->values()
+                ->all(),
+            [],
+            report: false,
+        ),
+        'galleriesUrl' => Route::has('admin.galleries.index') ? route('admin.galleries.index') : '',
+        'contact' => rescue(
+            fn () => [
+                'emails' => \App\Support\SiteContact::emails()->all(),
+                'phones' => \App\Support\SiteContact::phones()
+                    ->pluck('label')
+                    ->all(),
+                'addresses' => \App\Support\SiteContact::addresses()
+                    ->pluck('text')
+                    ->all(),
+                'socials' => \App\Support\SiteContact::socials()
+                    ->pluck('label')
+                    ->all(),
+            ],
+            [],
+            report: false,
+        ),
         'prefill' => $kind === 'blog' && trim($html) === '',
     ];
     $iconButton = 'grid cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
@@ -303,49 +342,100 @@
                                         </button>
                                     </div>
 
-                                    <template x-for="type in BLOCK_ORDER" :key="type">
-                                        <button
-                                            type="button"
-                                            draggable="true"
-                                            x-on:click="insertBlock(type)"
-                                            x-on:dragstart="startDrag($event, { kind: 'new', type })"
-                                            x-on:dragend="endDrag()"
-                                            title="Click to add, or drag onto the page"
-                                            :aria-label="'Add ' + BLOCK_INFO[type].name"
-                                            class="group block w-full cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:border-blue-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none dark:border-slate-700 dark:bg-slate-900 dark:hover:border-blue-400"
-                                        >
-                                            <span
-                                                class="pointer-events-none relative block h-32 overflow-hidden bg-white select-none"
-                                                aria-hidden="true"
-                                                x-init="$nextTick(() => fitPreview($el, previewWidth(type), 128))"
+                                    <label class="relative block">
+                                        <span class="sr-only">Search blocks</span>
+                                        <span
+                                            class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
+                                            x-html="icon('search', 'h-3.5 w-3.5')"
+                                        ></span>
+                                        <input
+                                            type="search"
+                                            x-model="paletteQuery"
+                                            placeholder="Search blocks, e.g. pricing"
+                                            class="h-9 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-8 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                                        />
+                                    </label>
+
+                                    <p
+                                        x-show="! paletteGroups().length"
+                                        class="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-[12.5px] text-slate-500 dark:border-slate-700 dark:text-slate-400"
+                                    >
+                                        No blocks match “
+                                        <span x-text="paletteQuery"></span>
+                                        ”.
+                                    </p>
+
+                                    <template x-for="group in paletteGroups()" :key="group.id">
+                                        <section class="space-y-2.5">
+                                            <button
+                                                type="button"
+                                                x-on:click="toggleGroup(group.id)"
+                                                :aria-expanded="groupOpen(group.id)"
+                                                class="flex w-full cursor-pointer items-center gap-2 px-1 pt-1.5 text-left"
                                             >
-                                                <div
-                                                    class="ps-content absolute top-0 left-0 origin-top-left p-5"
-                                                    :style="'width:' + previewWidth(type) + 'px'"
-                                                    x-html="previewMarkup(type)"
-                                                ></div>
-                                            </span>
-                                            <span class="flex items-start gap-2.5 border-t border-slate-100 px-3 py-2.5 dark:border-slate-800">
                                                 <span
-                                                    class="mt-0.5 shrink-0 text-slate-500 transition group-hover:text-blue-600 dark:text-slate-400"
-                                                    x-html="icon(type)"
+                                                    class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                                    x-text="group.label"
                                                 ></span>
-                                                <span class="min-w-0">
-                                                    <span
-                                                        class="block text-[13px] font-medium text-slate-900 dark:text-white"
-                                                        x-text="BLOCK_INFO[type].name"
-                                                    ></span>
-                                                    <span
-                                                        class="block text-[12px] leading-4 text-slate-500 dark:text-slate-400"
-                                                        x-text="BLOCK_INFO[type].description"
-                                                    ></span>
-                                                </span>
                                                 <span
-                                                    class="ml-auto shrink-0 text-slate-300 transition group-hover:text-blue-600"
-                                                    x-html="icon('plus')"
+                                                    class="rounded-full bg-slate-100 px-1.5 text-[10.5px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                                                    x-text="group.types.length"
                                                 ></span>
-                                            </span>
-                                        </button>
+                                                <span
+                                                    class="ml-auto text-slate-400 transition"
+                                                    :class="groupOpen(group.id) ? 'rotate-180' : ''"
+                                                    x-html="icon('chevron', 'h-3.5 w-3.5')"
+                                                ></span>
+                                            </button>
+                                            <div x-show="groupOpen(group.id)" class="space-y-2.5">
+                                                <template x-for="type in group.types" :key="type">
+                                                    <button
+                                                        type="button"
+                                                        draggable="true"
+                                                        x-on:click="insertBlock(type)"
+                                                        x-on:dragstart="startDrag($event, { kind: 'new', type })"
+                                                        x-on:dragend="endDrag()"
+                                                        title="Click to add, or drag onto the page"
+                                                        :aria-label="'Add ' + BLOCK_INFO[type].name"
+                                                        class="group block w-full cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:border-blue-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none dark:border-slate-700 dark:bg-slate-900 dark:hover:border-blue-400"
+                                                    >
+                                                        <span
+                                                            class="pointer-events-none relative block h-32 overflow-hidden bg-white select-none"
+                                                            aria-hidden="true"
+                                                            x-init="$nextTick(() => fitPreview($el, previewWidth(type), 128))"
+                                                        >
+                                                            <div
+                                                                class="ps-content absolute top-0 left-0 origin-top-left p-5"
+                                                                :style="'width:' + previewWidth(type) + 'px'"
+                                                                x-html="previewMarkup(type)"
+                                                            ></div>
+                                                        </span>
+                                                        <span
+                                                            class="flex items-start gap-2.5 border-t border-slate-100 px-3 py-2.5 dark:border-slate-800"
+                                                        >
+                                                            <span
+                                                                class="mt-0.5 shrink-0 text-slate-500 transition group-hover:text-blue-600 dark:text-slate-400"
+                                                                x-html="icon(type)"
+                                                            ></span>
+                                                            <span class="min-w-0">
+                                                                <span
+                                                                    class="block text-[13px] font-medium text-slate-900 dark:text-white"
+                                                                    x-text="BLOCK_INFO[type].name"
+                                                                ></span>
+                                                                <span
+                                                                    class="block text-[12px] leading-4 text-slate-500 dark:text-slate-400"
+                                                                    x-text="BLOCK_INFO[type].description"
+                                                                ></span>
+                                                            </span>
+                                                            <span
+                                                                class="ml-auto shrink-0 text-slate-300 transition group-hover:text-blue-600"
+                                                                x-html="icon('plus')"
+                                                            ></span>
+                                                        </span>
+                                                    </button>
+                                                </template>
+                                            </div>
+                                        </section>
                                     </template>
                                 </div>
 
@@ -592,8 +682,8 @@
                             class="w-80 shrink-0 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
                             :class="panel === 'right' ? 'absolute inset-y-0 right-0 z-30 flex shadow-xl xl:static xl:shadow-none' : 'hidden xl:flex'"
                         >
-                            <template x-for="in (selected ? [selected] : []) block" :key="block.id">
-                                <div class="flex min-h-0 flex-1 flex-col">
+                            <template x-for="entry in selectedList" :key="entry.id">
+                                <div class="flex min-h-0 flex-1 flex-col" x-data="{ block: entry }">
                                     <div class="flex shrink-0 items-start gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-slate-800">
                                         <span
                                             class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"

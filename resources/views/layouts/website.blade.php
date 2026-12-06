@@ -42,4 +42,22 @@
     <x-website.footer />
 
     <x-website.tabbar />
+
+    <button type="button" class="to-top" data-to-top aria-label="Back to top" title="Back to top">
+        <svg class="to-top__ring" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" pathLength="100" />
+        </svg>
+        <svg
+            class="to-top__arrow"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M8 13V3m-4.5 4.5L8 3l4.5 4.5" />
+        </svg>
+    </button>
 </x-app>

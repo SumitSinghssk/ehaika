@@ -287,6 +287,23 @@ export default function registerMenus(Alpine) {
             if (this.canOutdent(index)) this.shiftBlock(index, -1);
         },
 
+        keyMove(event, index) {
+            const actions = {
+                ArrowUp: ['canMoveUp', 'moveUp'],
+                ArrowDown: ['canMoveDown', 'moveDown'],
+                ArrowLeft: ['canOutdent', 'outdent'],
+                ArrowRight: ['canIndent', 'indent'],
+            };
+            const action = actions[event.key];
+            if (!action) return;
+            event.preventDefault();
+            if (!this[action[0]](index)) return;
+
+            const uid = this.rows[index].uid;
+            this[action[1]](index);
+            this.$nextTick(() => document.querySelector(`[data-handle="${uid}"]`)?.focus());
+        },
+
         startDrag(event, index) {
             if (!this.canEdit || event.button > 0) return;
             event.preventDefault();

@@ -3,6 +3,11 @@
 @endif
 
 {!! $bodyText !!}
+@if (! empty($quote))
+    {!! $quote['label'] !!}:
+    {!! $quote['text'] !!}
+@endif
+
 @if ($button && $url)
     {!! $button !!}: {!! $url !!}
 @endif

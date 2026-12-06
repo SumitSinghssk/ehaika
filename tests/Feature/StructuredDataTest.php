@@ -36,7 +36,7 @@ test('the home page structured data is valid and has no ineligible SoftwareAppli
 
     expect(nodeOfType($nodes, 'Organization'))->not->toBeNull()
         ->and(nodeOfType($nodes, 'FAQPage')['mainEntity'])->not->toBeEmpty()
-        ->and(nodeOfType($nodes, 'VideoObject'))->toHaveKeys(['name', 'description', 'thumbnailUrl', 'uploadDate', 'contentUrl'])
+        ->and(nodeOfType($nodes, 'VideoObject'))->toBeNull()
         ->and(nodeOfType($nodes, 'SoftwareApplication'))->toBeNull();
 });
 

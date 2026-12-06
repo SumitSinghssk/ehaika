@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Website;
 use App\Enums\EnquiryStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Enquiry;
+use App\Support\EnquiryMailer;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -54,6 +55,8 @@ class ContactController extends Controller
             ['enquiry_id' => $enquiry->id],
             route('admin.enquiries.show', $enquiry),
         ), report: false);
+
+        defer(fn () => EnquiryMailer::send($enquiry));
 
         if ($request->expectsJson()) {
             return response()->json([

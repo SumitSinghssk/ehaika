@@ -10,6 +10,15 @@ export const STYLE_OPTIONS = {
     rich: ['width', 'bg', 'space'],
     cta: ['align', 'size', 'width', 'space'],
     faq: ['align', 'width', 'bg', 'space'],
+    pricing: ['align', 'bg', 'space'],
+    table: ['align', 'bg', 'space'],
+    video: ['align', 'bg', 'space'],
+    logos: ['align', 'bg', 'space'],
+    beforeafter: ['align', 'bg', 'space'],
+    gallery: ['align', 'bg', 'space'],
+    form: ['align', 'width', 'bg', 'space'],
+    contactinfo: ['align', 'bg', 'space'],
+    announce: ['space'],
 };
 
 export const STYLE_DEFAULTS = {
@@ -24,10 +33,23 @@ export const STYLE_DEFAULTS = {
     rich: { align: 'left', width: 'full', space: 'normal', size: 'md' },
     cta: { align: 'center', width: 'full', space: 'normal', size: 'md' },
     faq: { align: 'left', width: 'wide', space: 'normal', size: 'md' },
+    pricing: { align: 'center', width: 'full', space: 'normal', size: 'md' },
+    table: { align: 'left', width: 'full', space: 'normal', size: 'md' },
+    video: { align: 'left', width: 'full', space: 'normal', size: 'md' },
+    logos: { align: 'center', width: 'full', space: 'normal', size: 'md' },
+    beforeafter: { align: 'left', width: 'full', space: 'normal', size: 'md' },
+    gallery: { align: 'left', width: 'full', space: 'normal', size: 'md' },
+    form: { align: 'left', width: 'narrow', space: 'normal', size: 'md' },
+    contactinfo: { align: 'left', width: 'full', space: 'normal', size: 'md' },
+    announce: { align: 'center', width: 'full', space: 'normal', size: 'md' },
 };
 
 export const SECTION_COLOURS = ['#ffffff', '#f6f7fb', '#eef3ff', '#1e40af', '#0b1220'];
 export const BANNER_COLOURS = ['#f6f7fb', '#eef3ff', '#ffffff', '#1e40af', '#0b1220'];
+
+import { parseVideo } from '../shared/video-url';
+
+export { parseVideo };
 
 export const BLOCK_INFO = {
     intro: { name: 'Intro', description: 'Centred headline with a short lead.' },
@@ -41,11 +63,132 @@ export const BLOCK_INFO = {
     rich: { name: 'Rich text', description: 'Free-form editor: lists, links, tables.' },
     cta: { name: 'Call to action', description: 'Headline with one or two buttons.' },
     faq: { name: 'FAQ', description: 'Questions that open to show the answer.' },
+    pricing: { name: 'Pricing plans', description: 'Plan cards with prices, features and buttons.' },
+    table: { name: 'Table', description: 'Rows and columns: comparisons, specs, schedules.' },
+    video: { name: 'Video', description: 'YouTube, Vimeo or a video file with a play button.' },
+    logos: { name: 'Logo strip', description: 'Partner or customer logos, as a grid or scrolling row.' },
+    beforeafter: { name: 'Before / after', description: 'Drag a slider to compare two images.' },
+    gallery: { name: 'Gallery', description: 'Shows one of your admin galleries, with a full-screen viewer.' },
+    form: { name: 'Form', description: 'Contact or custom form. Answers arrive in Enquiries.' },
+    contactinfo: { name: 'Contact details', description: 'Email, phone, address and social links from Settings.' },
+    announce: { name: 'Announcement bar', description: 'A slim coloured strip with a short message and link.' },
 };
 
-export const BLOCK_ORDER = ['intro', 'banner', 'features', 'tiles', 'wide', 'text', 'cta', 'quote', 'note', 'rich'];
+export const BLOCK_GROUPS = [
+    { id: 'text', label: 'Headings & text', types: ['intro', 'text', 'rich', 'note', 'quote'] },
+    { id: 'media', label: 'Images & media', types: ['banner', 'wide', 'tiles', 'video', 'gallery', 'beforeafter', 'logos'] },
+    { id: 'cards', label: 'Cards & grids', types: ['features'] },
+    { id: 'tables', label: 'Pricing & tables', types: ['pricing', 'table'] },
+    { id: 'actions', label: 'Calls to action', types: ['cta', 'form', 'contactinfo', 'announce'] },
+];
+
+export const BLOCK_ORDER = BLOCK_GROUPS.flatMap((group) => group.types);
+
+export const LAYOUT_TYPES = ['features', 'tiles', 'pricing', 'logos', 'gallery'];
+
+const LAYOUT_AUTO = {
+    logos: { desktop: 6, tablet: 4, mobile: 2 },
+    gallery: { desktop: 3, tablet: 2, mobile: 1 },
+};
+
+export const LAYOUT_LIMITS = { desktop: 6, tablet: 4, mobile: 2 };
+
+export const defaultLayout = () => ({ desktop: 'auto', tablet: 'auto', mobile: 'auto', swipeDesktop: false, swipeMobile: false });
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
+
+export const FIELD_TYPES = {
+    text: 'Short text',
+    email: 'Email',
+    tel: 'Phone',
+    textarea: 'Long text',
+    number: 'Number',
+    url: 'Website link',
+    date: 'Date',
+    select: 'Dropdown',
+    radio: 'Choose one',
+    checkboxes: 'Choose several',
+    checkbox: 'Tick box',
+};
+
+export const FIELD_ROLES = {
+    other: 'Other answer',
+    name: 'Name',
+    email: 'Email',
+    phone: 'Phone',
+    company: 'Company',
+    subject: 'Subject',
+    message: 'Message',
+};
+
+export const newField = (patch = {}) => ({
+    name: `f_${uid()}`,
+    label: 'New question',
+    type: 'text',
+    role: 'other',
+    required: false,
+    placeholder: '',
+    help: '',
+    options: '',
+    width: 'full',
+    min: '',
+    max: '',
+    ...patch,
+});
+
+export const FORM_PRESETS = {
+    contact: 'Contact',
+    callback: 'Call back',
+    demo: 'Book a demo',
+    event: 'Event sign-up',
+    blank: 'Blank',
+};
+
+export function formPreset(kind) {
+    const name = newField({ label: 'Full name', role: 'name', required: true, width: 'half', placeholder: 'Your name', max: '120' });
+    const email = newField({ label: 'Work email', type: 'email', role: 'email', required: true, width: 'half', placeholder: 'you@company.com' });
+    const phone = (required = false) =>
+        newField({ label: 'Phone', type: 'tel', role: 'phone', required, width: 'half', placeholder: '+91 98765 43210' });
+    const company = newField({ label: 'Company', role: 'company', width: 'half' });
+    const message = (label = 'Message', required = true) =>
+        newField({ label, type: 'textarea', role: 'message', required, min: required ? '10' : '', max: '5000' });
+
+    switch (kind) {
+        case 'callback':
+            return [
+                name,
+                phone(true),
+                newField({ label: 'Best time to call', type: 'select', options: 'Morning\nAfternoon\nEvening', width: 'half' }),
+                message('Anything we should know?', false),
+            ];
+        case 'demo':
+            return [
+                name,
+                email,
+                company,
+                newField({ label: 'Team size', type: 'select', options: '1–10\n11–50\n51–200\n201–1000\n1000+', width: 'half', required: true }),
+                newField({
+                    label: 'What would you like to see?',
+                    type: 'checkboxes',
+                    options: 'Simulation engine\nEvaluation reports\nGovernance dashboard',
+                }),
+                message('Tell us about your use case', false),
+                newField({ label: 'I agree to be contacted about my request', type: 'checkbox', required: true }),
+            ];
+        case 'event':
+            return [
+                name,
+                email,
+                company,
+                newField({ label: 'Will you attend in person?', type: 'radio', options: 'Yes, in person\nOnline only', required: true }),
+                newField({ label: 'Dietary needs', placeholder: 'Optional' }),
+            ];
+        case 'blank':
+            return [newField({ label: 'Your question', required: true })];
+        default:
+            return [name, email, company, phone(), message()];
+    }
+}
 
 const dummy = (ctx) => ({ src: ctx.placeholder || '', alt: '' });
 const url = (ctx, path) => `${(ctx.siteUrl || '').replace(/\/$/, '')}${path}`;
@@ -126,6 +269,158 @@ export function createBlock(type, ctx, n = 0) {
                 background: '#eef3ff',
                 light: false,
             };
+        case 'pricing':
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: 'Choose your plan',
+                intro: 'Simple, transparent pricing. Change or cancel at any time.',
+                toggle: false,
+                labelA: 'Monthly',
+                labelB: 'Yearly',
+                saveB: 'Save 20%',
+                note: 'Prices exclude taxes.',
+                items: [
+                    pricingPlan(
+                        ctx,
+                        'Starter',
+                        'For small teams getting started.',
+                        ['$29', '$39', 'Save 25%'],
+                        ['$24', '$29', 'Save 17%'],
+                        ['1 project', 'Basic reports', 'Email support', '- Priority support'],
+                        false,
+                    ),
+                    pricingPlan(
+                        ctx,
+                        'Business',
+                        'For growing teams that need more.',
+                        ['$79', '$99', 'Save 20%'],
+                        ['$63', '$79', 'Save 20%'],
+                        ['10 projects', 'Advanced reports', 'Priority support', 'Team roles'],
+                        true,
+                    ),
+                    pricingPlan(
+                        ctx,
+                        'Enterprise',
+                        'For large organisations.',
+                        ['Custom', '', ''],
+                        ['Custom', '', ''],
+                        ['Unlimited projects', 'Custom reports', 'Dedicated manager', 'On-premise option'],
+                        false,
+                    ),
+                ],
+            };
+        case 'form':
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: 'Get in touch',
+                intro: 'Tell us a little about what you need and we will get back to you.',
+                formKey: uid(),
+                title: 'Contact form',
+                submit: 'Send message',
+                success: 'Thank you! Your message has been sent. We will get back to you soon.',
+                card: true,
+                thanks: true,
+                items: formPreset('contact'),
+            };
+        case 'contactinfo':
+            return {
+                id,
+                type,
+                heading: 'Contact us',
+                intro: '',
+                show: { email: true, phone: true, address: true, social: true },
+                design: 'cards',
+            };
+        case 'announce':
+            return {
+                id,
+                type,
+                badge: 'New',
+                text: 'Read our latest report on responsible AI.',
+                link: { label: 'Read more', url: url(ctx, '/blog') },
+                background: '#1e40af',
+                light: true,
+            };
+        case 'video':
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: 'See it in action',
+                intro: '',
+                caption: '',
+                url: '',
+                image: { src: '', alt: '' },
+                ratio: '16x9',
+                autoplay: false,
+            };
+        case 'logos':
+            return {
+                id,
+                type,
+                heading: 'Trusted by teams at',
+                display: 'grid',
+                grey: true,
+                boxed: false,
+                size: 'md',
+                items: [1, 2, 3, 4, 5, 6].map((n) => ({ image: dummy(ctx), name: `Partner ${n}`, url: '' })),
+            };
+        case 'beforeafter':
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: 'Before and after',
+                intro: '',
+                caption: '',
+                before: dummy(ctx),
+                after: dummy(ctx),
+                beforeLabel: 'Before',
+                afterLabel: 'After',
+                start: 50,
+                ratio: '16x9',
+            };
+        case 'gallery':
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: 'Gallery',
+                intro: '',
+                galleryId: String(ctx.galleries?.[0]?.id ?? ''),
+                limit: 0,
+                captions: true,
+                lightbox: true,
+            };
+        case 'table': {
+            const columns = ['Feature', 'Starter', 'Business', 'Enterprise'].map((label, i) => ({ key: uid(), label, center: i > 0 }));
+            const row = (...cells) => ({ cells: Object.fromEntries(columns.map((column, i) => [column.key, cells[i] ?? ''])) });
+
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: 'Compare plans',
+                intro: '',
+                note: '',
+                design: 'compare',
+                highlight: columns[2].key,
+                rowHeads: true,
+                sticky: true,
+                mobile: 'scroll',
+                columns,
+                items: [
+                    row('Projects', '1', '10', 'Unlimited'),
+                    row('Advanced reports', 'x', '+', '+'),
+                    row('Priority support', 'x', '+', '+'),
+                    row('On-premise option', 'x', '~ Add-on', '+'),
+                ],
+            };
+        }
         case 'faq':
             return {
                 id,
@@ -141,6 +436,27 @@ export function createBlock(type, ctx, n = 0) {
     }
 
     return null;
+}
+
+function pricingPlan(ctx, name, text, [price, oldPrice, save], [price2, oldPrice2, save2], features, featured) {
+    const custom = price === 'Custom';
+
+    return {
+        name,
+        badge: featured ? 'Most popular' : '',
+        text,
+        price,
+        oldPrice,
+        period: custom ? '' : '/mo',
+        save,
+        price2,
+        oldPrice2,
+        period2: custom ? '' : '/mo, billed yearly',
+        save2,
+        features: features.join('\n'),
+        button: { label: custom ? 'Contact sales' : 'Choose plan', url: url(ctx, '/contact-us') },
+        featured,
+    };
 }
 
 const with_ = (ctx, type, patch, n = 0) => ({ ...createBlock(type, ctx, n), ...patch });
@@ -532,6 +848,58 @@ const listHtml = (style, items) => {
 
 const cols = (count) => `ps-grid ps-cols-${Math.min(4, Math.max(2, count))}`;
 
+const isCustomLayout = (layout) =>
+    !!layout && (['desktop', 'tablet', 'mobile'].some((key) => (layout[key] ?? 'auto') !== 'auto') || !!layout.swipeDesktop || !!layout.swipeMobile);
+
+function gridClasses(block, count, legacy) {
+    const layout = block.layout;
+    if (!isCustomLayout(layout)) return legacy;
+
+    const pick = (key, fallback) => {
+        const value = layout[key];
+        const n = value === 'auto' || !value ? fallback : Number(value);
+
+        return Math.min(LAYOUT_LIMITS[key], Math.max(1, Number.isFinite(n) ? n : fallback));
+    };
+    const auto = LAYOUT_AUTO[block.type] ?? { desktop: 4, tablet: 2, mobile: 1 };
+    const desktop = pick('desktop', Math.min(auto.desktop, Math.max(1, count)));
+    const tablet = pick('tablet', Math.min(auto.tablet, desktop));
+    const mobile = pick('mobile', Math.min(auto.mobile, desktop));
+
+    return [
+        legacy.split(' ')[0],
+        'ps-layout',
+        `ps-d-${desktop}`,
+        `ps-t-${tablet}`,
+        `ps-m-${mobile}`,
+        (layout.desktop ?? 'auto') === 'auto' ? 'ps-auto-d' : '',
+        (layout.tablet ?? 'auto') === 'auto' ? 'ps-auto-t' : '',
+        (layout.mobile ?? 'auto') === 'auto' ? 'ps-auto-m' : '',
+        layout.swipeDesktop ? 'ps-swipe-d' : '',
+        layout.swipeMobile ? 'ps-swipe-m' : '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+}
+
+function layoutFrom(grid) {
+    if (!grid?.classList.contains('ps-layout')) return defaultLayout();
+    const read = (short) => {
+        if (grid.classList.contains(`ps-auto-${short}`)) return 'auto';
+        const found = Array.from(grid.classList).find((cls) => cls.startsWith(`ps-${short}-`));
+
+        return found ? found.slice(`ps-${short}-`.length) : 'auto';
+    };
+
+    return {
+        desktop: read('d'),
+        tablet: read('t'),
+        mobile: read('m'),
+        swipeDesktop: grid.classList.contains('ps-swipe-d'),
+        swipeMobile: grid.classList.contains('ps-swipe-m'),
+    };
+}
+
 const linkHtml = (link, cls) => (link?.label?.trim() ? `<a class="${cls}" href="${esc(link.url.trim() || '#')}">${esc(link.label.trim())}</a>` : '');
 
 const join = (parts) => parts.filter(Boolean).join('\n');
@@ -565,6 +933,169 @@ function decorate(html, block) {
 
         return `<div class="${[cls, ...classes].join(' ')}"${style ? ` style="${esc(style)};"` : ''}`;
     });
+}
+
+export const RATIOS = { '16x9': '16:9', '4x3': '4:3', '1x1': '1:1', '9x16': '9:16' };
+
+const ratioClass = (ratio) => `ps-ratio-${RATIOS[ratio] ? ratio : '16x9'}`;
+const ratioFrom = (el) => Object.keys(RATIOS).find((ratio) => el?.classList.contains(`ps-ratio-${ratio}`)) ?? '16x9';
+
+const PLAY_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8a1 1 0 0 1 1.52-.85l10.1 6.2a1 1 0 0 1 0 1.7l-10.1 6.2A1 1 0 0 1 8 18.2V5.8Z"/></svg>';
+
+const sectionHead = (block, introClass) =>
+    join([optional('p', block.eyebrow, 'ps-eyebrow'), optional('h2', block.heading, 'ps-heading'), optionalHtml('p', block.intro, introClass)]);
+
+function logoItem(item, hidden) {
+    const name = String(item.name ?? '').trim();
+    const src = String(item.image?.src ?? '').trim();
+    const inner = src ? `<img src="${esc(src)}" alt="${esc(item.image?.alt || name)}" />` : `<span class="ps-logo-name">${esc(name)}</span>`;
+    const link = String(item.url ?? '').trim();
+    const body = link ? `<a href="${esc(link)}" target="_blank" rel="noopener"${hidden ? ' tabindex="-1"' : ''}>${inner}</a>` : inner;
+
+    return `<div class="ps-logo"${src && name ? ` data-name="${esc(name)}"` : ''}>${body}</div>`;
+}
+
+function galleryPreview(block, opts) {
+    const gallery = (opts.galleries ?? []).find((item) => String(item.id) === String(block.galleryId));
+    const limit = Number(block.limit) || 0;
+    const items = gallery ? (limit ? gallery.items.slice(0, limit) : gallery.items) : [];
+    const shown = items.length
+        ? items
+        : [1, 2, 3].map(() => ({ thumb: PLACEHOLDER_IMG, title: gallery ? 'This gallery has no photos yet' : 'Choose a gallery', type: 'image' }));
+
+    return shown
+        .map((item) =>
+            join([
+                `<figure class="ps-gallery-item">`,
+                `<span class="ps-gallery-open"><img src="${esc(item.thumb || PLACEHOLDER_IMG)}" alt="" />${item.type === 'image' ? '' : `<span class="ps-gallery-play">${PLAY_ICON}</span>`}</span>`,
+                block.captions && (item.caption || item.title)
+                    ? `<figcaption class="ps-gallery-caption">${esc(item.caption || item.title)}</figcaption>`
+                    : '',
+                `</figure>`,
+            ]),
+        )
+        .join('\n');
+}
+
+const cleanNumber = (value) => (String(value ?? '').trim() === '' || !Number.isFinite(Number(value)) ? '' : String(Number(value)));
+
+export function formDefinition(block) {
+    const fields = (block.items ?? [])
+        .filter((field) => String(field.label ?? '').trim())
+        .map((field) => ({
+            name: /^f_[a-z0-9]+$/i.test(field.name ?? '') ? field.name : `f_${uid()}`,
+            label: String(field.label).trim(),
+            type: FIELD_TYPES[field.type] ? field.type : 'text',
+            role: FIELD_ROLES[field.role] ? field.role : 'other',
+            required: !!field.required,
+            placeholder: String(field.placeholder ?? '').trim(),
+            help: String(field.help ?? '').trim(),
+            options: ['select', 'radio', 'checkboxes'].includes(field.type)
+                ? String(field.options ?? '')
+                      .split('\n')
+                      .map((option) => option.trim())
+                      .filter(Boolean)
+                : [],
+            width: field.width === 'half' ? 'half' : 'full',
+            min: cleanNumber(field.min),
+            max: cleanNumber(field.max),
+        }));
+
+    return {
+        title: String(block.title ?? '').trim() || 'Website form',
+        submit: String(block.submit ?? '').trim() || 'Send',
+        success: String(block.success ?? '').trim() || 'Thank you! Your message has been sent.',
+        thanks: !!block.thanks,
+        fields,
+    };
+}
+
+function formPreview(def) {
+    const fields = def.fields
+        .map((field) => {
+            const star = field.required ? ' <span class="ps-form-req">*</span>' : '';
+            const label = `<span class="ps-form-label">${esc(field.label)}${star}</span>`;
+            let control;
+            if (field.type === 'textarea') control = `<span class="ps-form-control ps-form-control--area">${esc(field.placeholder)}</span>`;
+            else if (field.type === 'checkbox')
+                return `<div class="ps-form-field ps-form-field--full"><span class="ps-form-check"><span class="ps-form-box"></span>${esc(field.label)}${star}</span></div>`;
+            else if (['radio', 'checkboxes'].includes(field.type))
+                control = field.options
+                    .map(
+                        (option) =>
+                            `<span class="ps-form-check"><span class="ps-form-box${field.type === 'radio' ? ' ps-form-box--round' : ''}"></span>${esc(option)}</span>`,
+                    )
+                    .join('');
+            else if (field.type === 'select') control = `<span class="ps-form-control">${esc(field.options[0] ?? 'Choose…')}</span>`;
+            else control = `<span class="ps-form-control">${esc(field.placeholder)}</span>`;
+
+            return `<div class="ps-form-field ps-form-field--${field.width === 'half' ? 'half' : 'full'}">${label}${control}${field.help ? `<span class="ps-form-help">${esc(field.help)}</span>` : ''}</div>`;
+        })
+        .join('');
+
+    return `<div class="ps-form-grid">${fields}</div><p class="ps-form-actions"><span class="ps-btn">${esc(def.submit)}</span></p>`;
+}
+
+function contactPreview(show, contact) {
+    const rows = [];
+    const card = (label, value) =>
+        `<div class="ps-contact-item"><span class="ps-contact-label">${esc(label)}</span><span class="ps-contact-value">${esc(value)}</span></div>`;
+    if (show.includes('email'))
+        (contact.emails?.length ? contact.emails : ['Add an email in Settings → Contact']).forEach((email) => rows.push(card('Email', email)));
+    if (show.includes('phone'))
+        (contact.phones?.length ? contact.phones : ['Add a phone in Settings → Contact']).forEach((phone) => rows.push(card('Phone', phone)));
+    if (show.includes('address'))
+        (contact.addresses?.length ? contact.addresses : ['Add an address in Settings → Addresses']).forEach((address) =>
+            rows.push(card('Address', address)),
+        );
+    const social =
+        show.includes('social') && contact.socials?.length
+            ? `<p class="ps-contact-social">${contact.socials.map((item) => `<span class="ps-contact-chip">${esc(item)}</span>`).join('')}</p>`
+            : '';
+
+    return `<div class="ps-contact-grid">${rows.join('')}</div>${social}`;
+}
+
+export const TABLE_DESIGNS = { clean: 'Clean', striped: 'Striped', bordered: 'Bordered', compare: 'Compare', dark: 'Dark head' };
+
+const MARKS = { '+': ['yes', 'Yes'], x: ['no', 'No'], '✓': ['yes', 'Yes'], '✗': ['no', 'No'], '~': ['part', 'Partly'] };
+
+function tableCell(value) {
+    const raw = String(value ?? '').trim();
+    const match = raw.match(/^(\+|✓|✗|~|x(?=\s|$))\s*([\s\S]*)$/i);
+    const text = (match ? match[2] : raw).replace(/\n+/g, '\n');
+    const body = esc(text).replace(/\n/g, '<br />');
+    if (!match) return body;
+
+    const [kind, label] = MARKS[match[1].toLowerCase()] ?? MARKS[match[1]];
+
+    return `<span class="ps-mark ps-mark--${kind}" role="img" aria-label="${label}"></span>${body ? ` <span>${body}</span>` : ''}`;
+}
+
+function tableCellText(cell) {
+    const mark = cell.querySelector(':scope > .ps-mark');
+    const clone = cell.cloneNode(true);
+    clone.querySelector(':scope > .ps-mark')?.remove();
+    const rest = text(clone);
+    if (!mark) return rest;
+    const symbol = mark.classList.contains('ps-mark--yes') ? '+' : mark.classList.contains('ps-mark--no') ? 'x' : '~';
+
+    return rest ? `${symbol} ${rest}` : symbol;
+}
+
+function pricingAmount(plan, suffix, period) {
+    const amount = String(plan[`price${suffix}`] ?? '').trim();
+    if (!amount) return '';
+    const per = String(plan[`period${suffix}`] ?? '').trim();
+
+    return join([
+        `<div class="ps-plan-pricing"${period ? ` data-billing-for="${period}"` : ''}>`,
+        optional('p', plan[`oldPrice${suffix}`], 'ps-plan-old'),
+        `<p class="ps-plan-price"><span class="ps-price-amount">${esc(amount)}</span>${per ? `<span class="ps-price-period">${esc(per)}</span>` : ''}</p>`,
+        optional('p', plan[`save${suffix}`], 'ps-plan-save'),
+        `</div>`,
+    ]);
 }
 
 function renderInner(block, opts) {
@@ -611,7 +1142,7 @@ function renderInner(block, opts) {
             return join([
                 `<div class="ps-features">`,
                 optional('h2', block.heading, 'ps-heading'),
-                `<div class="${cols(block.items.length)}">`,
+                `<div class="${gridClasses(block, block.items.length, cols(block.items.length))}">`,
                 items,
                 `</div>`,
                 `</div>`,
@@ -626,7 +1157,7 @@ function renderInner(block, opts) {
             return join([
                 `<div class="ps-tiles">`,
                 optional('h2', block.heading, 'ps-heading'),
-                `<div class="${cols(block.items.length)}">`,
+                `<div class="${gridClasses(block, block.items.length, cols(block.items.length))}">`,
                 items,
                 `</div>`,
                 `</div>`,
@@ -676,6 +1207,242 @@ function renderInner(block, opts) {
             ]);
         }
 
+        case 'pricing': {
+            const toggle = !!block.toggle;
+            const plans = (block.items ?? [])
+                .map((plan) => {
+                    const features = String(plan.features ?? '')
+                        .split('\n')
+                        .map((line) => line.trim())
+                        .filter(Boolean)
+                        .map((line) => (line.startsWith('-') ? `<li class="ps-off">${esc(line.slice(1).trim())}</li>` : `<li>${esc(line)}</li>`))
+                        .join('\n');
+                    const action = linkHtml(plan.button, plan.featured ? 'ps-btn' : 'ps-btn ps-btn--outline');
+
+                    return join([
+                        `<div class="ps-plan${plan.featured ? ' ps-plan--featured' : ''}">`,
+                        optional('p', plan.badge, 'ps-plan-badge'),
+                        optional('h3', plan.name, 'ps-plan-name'),
+                        optional('p', plan.text, 'ps-plan-desc'),
+                        pricingAmount(plan, '', toggle ? 'a' : ''),
+                        toggle ? pricingAmount(plan, '2', 'b') : '',
+                        action ? `<p class="ps-plan-action">${action}</p>` : '',
+                        features ? `<ul class="ps-plan-features">\n${features}\n</ul>` : '',
+                        `</div>`,
+                    ]);
+                })
+                .join('\n');
+            const save = String(block.saveB ?? '').trim();
+            const billing = toggle
+                ? join([
+                      `<div class="ps-billing" role="group" aria-label="Billing period">`,
+                      `<button type="button" class="ps-billing-opt" data-billing-opt="a" aria-pressed="true">${esc(block.labelA || 'Monthly')}</button>`,
+                      `<button type="button" class="ps-billing-opt" data-billing-opt="b" aria-pressed="false">${esc(block.labelB || 'Yearly')}${save ? ` <span class="ps-billing-save">${esc(save)}</span>` : ''}</button>`,
+                      `</div>`,
+                  ])
+                : '';
+
+            return join([
+                `<div class="ps-pricing"${toggle ? ' data-billing="a"' : ''}>`,
+                optional('p', block.eyebrow, 'ps-eyebrow'),
+                optional('h2', block.heading, 'ps-heading'),
+                optionalHtml('p', block.intro, 'ps-pricing-intro'),
+                billing,
+                plans
+                    ? `<div class="${gridClasses(block, (block.items ?? []).length, `ps-plans ps-cols-${Math.min(4, Math.max(1, (block.items ?? []).length))}`)}">\n${plans}\n</div>`
+                    : '',
+                optional('p', block.note, 'ps-pricing-note'),
+                `</div>`,
+            ]);
+        }
+
+        case 'form': {
+            const def = formDefinition(block);
+            const key = /^[a-z0-9]+$/i.test(block.formKey ?? '') ? block.formKey : 'form';
+            const mount = `<div class="ps-form-mount" data-form-key="${key}" data-form-def="${esc(JSON.stringify(def))}">`;
+
+            return join([
+                `<div class="ps-form${block.card ? ' ps-form--card' : ''}">`,
+                sectionHead(block, 'ps-form-intro'),
+                opts.preview ? `${mount}\n${formPreview(def)}\n</div>` : `${mount}</div>`,
+                `</div>`,
+            ]);
+        }
+
+        case 'contactinfo': {
+            const show = Object.entries(block.show ?? {})
+                .filter(([, on]) => on)
+                .map(([part]) => part)
+                .filter((part) => ['email', 'phone', 'address', 'social'].includes(part));
+            const design = block.design === 'inline' ? 'inline' : 'cards';
+            const mount = `<div class="ps-contactinfo-mount" data-show="${show.join(',')}">`;
+
+            return join([
+                `<div class="ps-contactinfo ps-contactinfo--${design}">`,
+                sectionHead(block, 'ps-contactinfo-intro'),
+                opts.preview ? `${mount}\n${contactPreview(show, opts.contact ?? {})}\n</div>` : `${mount}</div>`,
+                `</div>`,
+            ]);
+        }
+
+        case 'announce': {
+            const style = [`background-color:${block.background || '#1e40af'}`, block.light ? 'color:#ffffff' : ''].filter(Boolean).join(';');
+            const link = block.link?.label?.trim()
+                ? `<a class="ps-announce-link" href="${esc(block.link.url?.trim() || '#')}">${esc(block.link.label.trim())}</a>`
+                : '';
+
+            return join([
+                `<div class="ps-announce${block.light ? ' ps-light' : ''}" style="${esc(style)};">`,
+                `<p class="ps-announce-text">${optional('span', block.badge, 'ps-announce-badge')}${block.text?.trim() ? `<span class="ps-announce-msg">${esc(block.text.trim())}</span>` : ''}${link}</p>`,
+                `</div>`,
+            ]);
+        }
+
+        case 'video': {
+            const info = parseVideo(block.url);
+            const autoplay = info?.kind === 'file' && !!block.autoplay;
+            const cover = img(block.image, { preview: false });
+            const auto =
+                !cover && info?.kind === 'youtube'
+                    ? `<img class="ps-video-auto" src="https://i.ytimg.com/vi/${info.id}/hqdefault.jpg" alt="" />`
+                    : '';
+            const title = String(block.heading ?? '').trim() || 'video';
+            const data = info
+                ? ` data-video-url="${esc(block.url.trim())}" data-video-kind="${info.kind}"${info.id ? ` data-video-id="${esc(info.id)}"` : ''}${info.src ? ` data-video-src="${esc(info.src)}"` : ''}`
+                : '';
+            const inside = autoplay
+                ? `<video class="ps-video-file" src="${esc(info.src)}" autoplay muted loop playsinline></video>`
+                : join([
+                      cover ? cover.replace('<img ', '<img class="ps-video-cover" ') : auto,
+                      info ? `<button type="button" class="ps-video-play" aria-label="Play ${esc(title)}">${PLAY_ICON}</button>` : '',
+                      !info && opts.preview ? `<p class="ps-video-empty">Paste a YouTube, Vimeo or .mp4 link in the panel on the right.</p>` : '',
+                  ]);
+
+            return join([
+                `<div class="ps-video">`,
+                sectionHead(block, 'ps-video-intro'),
+                `<div class="ps-video-frame ${ratioClass(block.ratio)}${autoplay ? ' ps-video--autoplay' : ''}"${data}>`,
+                inside,
+                `</div>`,
+                optional('p', block.caption, 'ps-video-caption'),
+                `</div>`,
+            ]);
+        }
+
+        case 'logos': {
+            const items = block.items ?? [];
+            const marquee = block.display === 'marquee';
+            const list = (hidden) => items.map((item) => logoItem(item, hidden)).join('\n');
+            const classes = [
+                'ps-logos',
+                `ps-logos--${marquee ? 'marquee' : 'grid'}`,
+                block.grey ? 'ps-logos--grey' : '',
+                block.boxed ? 'ps-logos--boxed' : '',
+                `ps-logos--${['sm', 'md', 'lg'].includes(block.size) ? block.size : 'md'}`,
+            ];
+
+            return join([
+                `<div class="${classes.filter(Boolean).join(' ')}">`,
+                optional('h2', block.heading, 'ps-heading'),
+                marquee
+                    ? join([
+                          `<div class="ps-logo-marquee">`,
+                          `<div class="ps-logo-track">\n${list(false)}\n</div>`,
+                          `<div class="ps-logo-track" aria-hidden="true">\n${list(true)}\n</div>`,
+                          `</div>`,
+                      ])
+                    : `<div class="${gridClasses(block, items.length, 'ps-logo-grid')}">\n${list(false)}\n</div>`,
+                `</div>`,
+            ]);
+        }
+
+        case 'beforeafter': {
+            const start = Math.min(100, Math.max(0, Number(block.start) || 50));
+            const before = img(block.before, opts);
+            const after = img(block.after, opts);
+
+            return join([
+                `<div class="ps-ba">`,
+                sectionHead(block, 'ps-ba-intro'),
+                `<div class="ps-ba-frame ${ratioClass(block.ratio)}" style="--pos:${start}%">`,
+                after ? after.replace('<img ', '<img class="ps-ba-after" ') : '',
+                before ? `<div class="ps-ba-before">${before}</div>` : '',
+                optional('span', block.beforeLabel, 'ps-ba-label ps-ba-label--before'),
+                optional('span', block.afterLabel, 'ps-ba-label ps-ba-label--after'),
+                `<span class="ps-ba-handle" aria-hidden="true"></span>`,
+                `<input type="range" class="ps-ba-range" min="0" max="100" value="${start}" aria-label="${esc(`Compare ${String(block.beforeLabel || 'before').toLowerCase()} and ${String(block.afterLabel || 'after').toLowerCase()}`)}" />`,
+                `</div>`,
+                optional('p', block.caption, 'ps-ba-caption'),
+                `</div>`,
+            ]);
+        }
+
+        case 'gallery': {
+            const id = /^\d+$/.test(String(block.galleryId ?? '')) ? String(block.galleryId) : '';
+            const limit = Math.max(0, Math.floor(Number(block.limit) || 0));
+            const gallery = (opts.galleries ?? []).find((item) => String(item.id) === id);
+            const count = gallery ? (limit ? Math.min(limit, gallery.items.length) : gallery.items.length) : 3;
+            const grid = gridClasses(block, Math.max(1, count), 'ps-gallery-grid');
+            const attrs = `data-gallery-items="${id}" data-limit="${limit}" data-captions="${block.captions ? 1 : 0}" data-lightbox="${block.lightbox ? 1 : 0}"`;
+
+            return join([
+                `<div class="ps-gallery">`,
+                sectionHead(block, 'ps-gallery-intro'),
+                opts.preview ? `<div class="${grid}" ${attrs}>\n${galleryPreview(block, opts)}\n</div>` : `<div class="${grid}" ${attrs}></div>`,
+                `</div>`,
+            ]);
+        }
+
+        case 'table': {
+            const columns = block.columns ?? [];
+            if (!columns.length) return '';
+            const design = TABLE_DESIGNS[block.design] ? block.design : 'clean';
+            const classes = [
+                'ps-table',
+                `ps-table--${design}`,
+                block.mobile === 'stack' ? 'ps-table--stack' : '',
+                block.sticky ? 'ps-table--sticky' : '',
+                block.rowHeads ? 'ps-table--row-heads' : '',
+            ].filter(Boolean);
+            const cellClass = (column) => {
+                const names = [column.key === block.highlight ? 'ps-hl' : '', column.center ? 'ps-c' : ''].filter(Boolean).join(' ');
+
+                return names ? ` class="${names}"` : '';
+            };
+            const head = columns.map((column) => `<th scope="col"${cellClass(column)}>${esc(column.label)}</th>`).join('');
+            const rows = (block.items ?? [])
+                .filter((row) => columns.some((column) => String(row.cells?.[column.key] ?? '').trim()))
+                .map((row) => {
+                    const cells = columns
+                        .map((column, i) => {
+                            const tag = i === 0 && block.rowHeads ? 'th' : 'td';
+                            const scope = tag === 'th' ? ' scope="row"' : '';
+
+                            return `<${tag}${scope}${cellClass(column)} data-label="${esc(column.label)}">${tableCell(row.cells?.[column.key])}</${tag}>`;
+                        })
+                        .join('');
+
+                    return `<tr>${cells}</tr>`;
+                })
+                .join('\n');
+            const label = String(block.heading ?? '').trim() || 'Table';
+
+            return join([
+                `<div class="${classes.join(' ')}">`,
+                optional('p', block.eyebrow, 'ps-eyebrow'),
+                optional('h2', block.heading, 'ps-heading'),
+                optionalHtml('p', block.intro, 'ps-table-intro'),
+                `<div class="ps-table-scroll" role="region" aria-label="${esc(label)}" tabindex="0">`,
+                `<table style="--ps-table-cols:${columns.length}">`,
+                `<thead><tr>${head}</tr></thead>`,
+                `<tbody>\n${rows}\n</tbody>`,
+                `</table>`,
+                `</div>`,
+                optional('p', block.note, 'ps-table-note'),
+                `</div>`,
+            ]);
+        }
+
         case 'faq': {
             const items = block.items
                 .filter((item) => item.q.trim())
@@ -709,6 +1476,11 @@ export function renderBlock(block, opts = {}) {
 }
 
 export function isEmptyBlock(block) {
+    if (block.type === 'gallery' && /^\d+$/.test(String(block.galleryId ?? ''))) return false;
+    if (block.type === 'form' && (block.items ?? []).some((field) => String(field.label ?? '').trim())) return false;
+    if (block.type === 'contactinfo' && Object.values(block.show ?? {}).some(Boolean)) return false;
+    if (block.type === 'video' && parseVideo(block.url)) return false;
+
     return (
         renderBlock(block)
             .replace(/<img[^>]*>/g, 'IMG')
@@ -882,6 +1654,7 @@ function parseBlock(el) {
             id,
             type: 'features',
             heading: text(el.querySelector('.ps-heading')),
+            layout: layoutFrom(el.querySelector('.ps-grid')),
             items: Array.from(el.querySelectorAll('.ps-feature')).map((item) => ({
                 title: text(item.querySelector('.ps-feature-title')),
                 text: bodyParagraphs(directChildren(item, 'p:not(.ps-feature-title)')),
@@ -895,6 +1668,7 @@ function parseBlock(el) {
             id,
             type: 'tiles',
             heading: text(el.querySelector('.ps-heading')),
+            layout: layoutFrom(el.querySelector('.ps-grid')),
             items: Array.from(el.querySelectorAll('.ps-tile')).map((item) => ({
                 image: imgOf(item),
                 caption: text(item.querySelector('.ps-caption')),
@@ -968,6 +1742,218 @@ function parseBlock(el) {
         };
     }
 
+    if (has('ps-pricing')) {
+        const options = el.querySelectorAll('.ps-billing-opt');
+        const labelB = options[1]?.cloneNode(true);
+        labelB?.querySelector('.ps-billing-save')?.remove();
+        const amount = (box) => ({
+            price: text(box?.querySelector('.ps-price-amount')),
+            oldPrice: text(box?.querySelector('.ps-plan-old')),
+            period: text(box?.querySelector('.ps-price-period')),
+            save: text(box?.querySelector('.ps-plan-save')),
+        });
+
+        return {
+            id,
+            type: 'pricing',
+            eyebrow: text(el.querySelector(':scope > .ps-eyebrow')),
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            intro: inlineOf(el.querySelector('.ps-pricing-intro')),
+            toggle: options.length > 0,
+            labelA: text(options[0]) || 'Monthly',
+            labelB: text(labelB) || 'Yearly',
+            saveB: text(el.querySelector('.ps-billing-save')),
+            note: text(el.querySelector('.ps-pricing-note')),
+            layout: layoutFrom(el.querySelector('.ps-plans')),
+            items: Array.from(el.querySelectorAll('.ps-plan')).map((plan) => {
+                const a = amount(plan.querySelector('.ps-plan-pricing:not([data-billing-for="b"])'));
+                const b = amount(plan.querySelector('.ps-plan-pricing[data-billing-for="b"]'));
+
+                return {
+                    name: text(plan.querySelector('.ps-plan-name')),
+                    badge: text(plan.querySelector('.ps-plan-badge')),
+                    text: text(plan.querySelector('.ps-plan-desc')),
+                    ...a,
+                    price2: b.price,
+                    oldPrice2: b.oldPrice,
+                    period2: b.period,
+                    save2: b.save,
+                    features: Array.from(plan.querySelectorAll('.ps-plan-features li'))
+                        .map((li) => (li.classList.contains('ps-off') ? `- ${text(li)}` : text(li)))
+                        .join('\n'),
+                    button: linkFrom(plan.querySelector('.ps-plan-action a')),
+                    featured: plan.classList.contains('ps-plan--featured'),
+                };
+            }),
+        };
+    }
+
+    if (has('ps-form')) {
+        const mount = el.querySelector('.ps-form-mount');
+        let def = {};
+        try {
+            def = JSON.parse(mount?.dataset.formDef ?? '{}');
+        } catch {
+            def = {};
+        }
+
+        return {
+            id,
+            type: 'form',
+            eyebrow: text(el.querySelector(':scope > .ps-eyebrow')),
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            intro: inlineOf(el.querySelector('.ps-form-intro')),
+            formKey: mount?.dataset.formKey || uid(),
+            title: def.title ?? 'Website form',
+            submit: def.submit ?? 'Send',
+            success: def.success ?? '',
+            card: has('ps-form--card'),
+            thanks: def.thanks !== false,
+            items: (def.fields ?? []).map((field) =>
+                newField({
+                    ...field,
+                    options: Array.isArray(field.options) ? field.options.join('\n') : '',
+                    min: field.min ?? '',
+                    max: field.max ?? '',
+                }),
+            ),
+        };
+    }
+
+    if (has('ps-contactinfo')) {
+        const show = (el.querySelector('.ps-contactinfo-mount')?.dataset.show ?? '').split(',').filter(Boolean);
+
+        return {
+            id,
+            type: 'contactinfo',
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            intro: inlineOf(el.querySelector('.ps-contactinfo-intro')),
+            show: Object.fromEntries(['email', 'phone', 'address', 'social'].map((part) => [part, show.includes(part)])),
+            design: has('ps-contactinfo--inline') ? 'inline' : 'cards',
+        };
+    }
+
+    if (has('ps-announce')) {
+        const link = el.querySelector('.ps-announce-link');
+
+        return {
+            id,
+            type: 'announce',
+            badge: text(el.querySelector('.ps-announce-badge')),
+            text: text(el.querySelector('.ps-announce-msg')),
+            link: { label: text(link), url: link?.getAttribute('href') ?? '' },
+            background: styleValue(el, 'background-color') || '#1e40af',
+            light: has('ps-light'),
+        };
+    }
+
+    if (has('ps-video')) {
+        const frame = el.querySelector('.ps-video-frame');
+        const cover = frame?.querySelector('img.ps-video-cover');
+
+        return {
+            id,
+            type: 'video',
+            eyebrow: text(el.querySelector(':scope > .ps-eyebrow')),
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            intro: inlineOf(el.querySelector('.ps-video-intro')),
+            caption: text(el.querySelector('.ps-video-caption')),
+            url: frame?.dataset.videoUrl ?? '',
+            image: { src: cover?.getAttribute('src') ?? '', alt: cover?.getAttribute('alt') ?? '' },
+            ratio: ratioFrom(frame),
+            autoplay: !!frame?.classList.contains('ps-video--autoplay'),
+        };
+    }
+
+    if (has('ps-logos')) {
+        const list = el.querySelector('.ps-logo-grid, .ps-logo-track');
+        const size = ['sm', 'md', 'lg'].find((name) => has(`ps-logos--${name}`)) ?? 'md';
+
+        return {
+            id,
+            type: 'logos',
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            display: has('ps-logos--marquee') ? 'marquee' : 'grid',
+            grey: has('ps-logos--grey'),
+            boxed: has('ps-logos--boxed'),
+            size,
+            layout: layoutFrom(el.querySelector('.ps-logo-grid')),
+            items: Array.from(list?.querySelectorAll(':scope > .ps-logo') ?? []).map((logo) => {
+                const image = logo.querySelector('img');
+                const name = text(logo.querySelector('.ps-logo-name')) || logo.dataset.name || image?.getAttribute('alt') || '';
+                const alt = image?.getAttribute('alt') ?? '';
+
+                return {
+                    image: { src: image?.getAttribute('src') ?? '', alt: alt === name ? '' : alt },
+                    name,
+                    url: logo.querySelector('a')?.getAttribute('href') ?? '',
+                };
+            }),
+        };
+    }
+
+    if (has('ps-ba')) {
+        const frame = el.querySelector('.ps-ba-frame');
+        const imageOf = (node) => ({ src: node?.getAttribute('src') ?? '', alt: node?.getAttribute('alt') ?? '' });
+
+        return {
+            id,
+            type: 'beforeafter',
+            eyebrow: text(el.querySelector(':scope > .ps-eyebrow')),
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            intro: inlineOf(el.querySelector('.ps-ba-intro')),
+            caption: text(el.querySelector('.ps-ba-caption')),
+            before: imageOf(frame?.querySelector('.ps-ba-before img')),
+            after: imageOf(frame?.querySelector('img.ps-ba-after')),
+            beforeLabel: text(frame?.querySelector('.ps-ba-label--before')),
+            afterLabel: text(frame?.querySelector('.ps-ba-label--after')),
+            start: Number(frame?.querySelector('.ps-ba-range')?.getAttribute('value') ?? 50),
+            ratio: ratioFrom(frame),
+        };
+    }
+
+    if (has('ps-gallery')) {
+        const grid = el.querySelector('[data-gallery-items]');
+
+        return {
+            id,
+            type: 'gallery',
+            eyebrow: text(el.querySelector(':scope > .ps-eyebrow')),
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            intro: inlineOf(el.querySelector('.ps-gallery-intro')),
+            galleryId: grid?.dataset.galleryItems ?? '',
+            limit: Number(grid?.dataset.limit ?? 0),
+            captions: grid?.dataset.captions !== '0',
+            lightbox: grid?.dataset.lightbox !== '0',
+            layout: layoutFrom(grid),
+        };
+    }
+
+    if (has('ps-table')) {
+        const heads = Array.from(el.querySelectorAll('thead th'));
+        const columns = heads.map((th) => ({ key: uid(), label: text(th), center: th.classList.contains('ps-c') }));
+        const highlighted = heads.findIndex((th) => th.classList.contains('ps-hl'));
+        const design = Object.keys(TABLE_DESIGNS).find((name) => has(`ps-table--${name}`)) ?? 'clean';
+
+        return {
+            id,
+            type: 'table',
+            eyebrow: text(el.querySelector(':scope > .ps-eyebrow')),
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            intro: inlineOf(el.querySelector('.ps-table-intro')),
+            note: text(el.querySelector('.ps-table-note')),
+            design,
+            highlight: highlighted >= 0 ? columns[highlighted].key : '',
+            rowHeads: has('ps-table--row-heads'),
+            sticky: has('ps-table--sticky'),
+            mobile: has('ps-table--stack') ? 'stack' : 'scroll',
+            columns,
+            items: Array.from(el.querySelectorAll('tbody tr')).map((tr) => ({
+                cells: Object.fromEntries(Array.from(tr.children).map((cell, i) => [columns[i]?.key ?? uid(), tableCellText(cell)])),
+            })),
+        };
+    }
+
     if (has('ps-rich')) {
         return { id, type: 'rich', html: el.innerHTML.trim() };
     }
@@ -1010,6 +1996,10 @@ export function parse(html) {
 
 export function blockSummary(block) {
     switch (block.type) {
+        case 'announce':
+            return block.text || 'Announcement bar';
+        case 'form':
+            return block.heading || block.title || 'Form';
         case 'quote':
             return plainText(block.text) || 'Quote';
         case 'note':

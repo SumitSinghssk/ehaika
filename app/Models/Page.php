@@ -18,6 +18,7 @@ class Page extends Model
         'slug',
         'content',
         'featured_image',
+        'featured_image_alt',
         'status',
         'published_at',
     ];

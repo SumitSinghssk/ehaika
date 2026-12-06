@@ -47,7 +47,13 @@
         @if ($page->featured_image && ! $ownHeading)
             <div class="wrap pb-10">
                 <figure class="shot mx-auto max-w-[1080px]">
-                    <x-picture :src="$page->featured_image" location="storage" sizes="(min-width: 1120px) 1080px, 92vw" priority />
+                    <x-picture
+                        :src="$page->featured_image"
+                        :alt="$page->featured_image_alt ?: $page->title"
+                        location="storage"
+                        sizes="(min-width: 1120px) 1080px, 92vw"
+                        priority
+                    />
                 </figure>
             </div>
         @endif
@@ -55,11 +61,11 @@
         <div class="wrap pb-[var(--sec-gap)]">
             @if ($sections)
                 <div class="ps-content mx-auto max-w-[1180px]">
-                    {!! PageContent::render($body, introAsTitle: true, sizes: '(min-width: 1240px) 1180px, 92vw') !!}
+                    {!! PageContent::render($body, introAsTitle: true, sizes: '(min-width: 1240px) 1180px, 92vw', owner: $page) !!}
                 </div>
             @else
                 <div class="ps-content prose-eth mx-auto max-w-[760px]">
-                    {!! PageContent::render($page->content) !!}
+                    {!! PageContent::render($page->content, owner: $page) !!}
                 </div>
             @endif
         </div>
@@ -70,7 +76,7 @@
     <div @class(['pt-[var(--sec-gap)]' => filled(\App\Support\PageSeo::faqs())])>
         @if ($closingCta)
             <div class="wrap pb-[var(--sec-gap)]">
-                <div class="ps-content mx-auto max-w-[1180px]">{!! PageContent::render($closingCta) !!}</div>
+                <div class="ps-content mx-auto max-w-[1180px]">{!! PageContent::render($closingCta, owner: $page) !!}</div>
             </div>
         @elseif (! ($sections && str_contains((string) $page->content, 'class="ps-cta')))
             @include(

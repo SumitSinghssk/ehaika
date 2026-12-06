@@ -18,6 +18,7 @@ class EmailTemplates
     public const FIELDS = ['subject', 'heading', 'body', 'button', 'note'];
 
     public const GROUPS = [
+        'contact' => 'Contact form',
         'account' => 'Sign-in & passwords',
         'two_factor' => 'Two-factor sign-in',
         'enquiries' => 'Enquiries',
@@ -61,7 +62,45 @@ class EmailTemplates
             'warn' => $warn,
         ];
 
+        $enquiry = self::COMMON + [
+            'enquiry_subject' => ['Topic they picked on the form', 'Book a demo'],
+            'company' => ['Their company (if given)', 'Acme Corp'],
+            'phone' => ['Their phone number (if given)', '+91 98765 43210'],
+            'reference' => ['Enquiry reference', 'ENQ-000042'],
+        ];
+
         return [
+            'enquiry_received' => [
+                'group' => 'contact',
+                'label' => 'Thank-you to the visitor',
+                'description' => 'Sent to the person who fills in the contact form, with a copy of their message.',
+                'optional' => true,
+                'fields' => ['subject', 'heading', 'body', 'note'],
+                'placeholders' => $enquiry,
+                'defaults' => [
+                    'subject' => 'We received your message · {app_name}',
+                    'heading' => 'Thanks for getting in touch',
+                    'body' => "Hi {first_name}, thank you for contacting {app_name}. We received your message about **{enquiry_subject}**.\n\nA member of the team will get back to you with practical next steps, usually within one working day.",
+                    'note' => 'Your reference is {reference}. Reply to this email if you want to add anything.',
+                ],
+                'warn' => false,
+            ],
+            'enquiry_alert' => [
+                'group' => 'contact',
+                'label' => 'New enquiry alert to your team',
+                'description' => 'Sent to the email addresses in Settings → Basic info → Contact each time someone fills in the contact form.',
+                'optional' => true,
+                'fields' => ['subject', 'heading', 'body', 'button', 'note'],
+                'placeholders' => $enquiry,
+                'defaults' => [
+                    'subject' => 'New enquiry from {name}: {enquiry_subject}',
+                    'heading' => 'New website enquiry',
+                    'body' => '**{name}** ({email}) sent a message from the contact form on {site_url}.',
+                    'button' => 'Open in admin',
+                    'note' => 'Reply from the admin panel so the conversation stays on record. Reference {reference}.',
+                ],
+                'warn' => false,
+            ],
             'password_reset' => [
                 'group' => 'account',
                 'label' => 'Password reset link',
@@ -321,7 +360,7 @@ class EmailTemplates
         ];
     }
 
-    public static function compose(string $key, array $variables, array $details = [], ?string $url = null, array $overrides = []): array
+    public static function compose(string $key, array $variables, array $details = [], ?string $url = null, array $overrides = [], ?array $quote = null): array
     {
         $rendered = self::render($key, $variables, $overrides);
 
@@ -329,8 +368,20 @@ class EmailTemplates
             'subject' => $rendered['subject'],
             'view' => 'emails.template',
             'text' => 'emails.template-text',
-            'data' => [...$rendered, 'details' => array_filter($details, fn ($value) => filled($value)), 'url' => $url],
+            'data' => [
+                ...$rendered,
+                'details' => array_filter($details, fn ($value) => filled($value)),
+                'url' => $url,
+                'quote' => $quote && filled($quote['text'] ?? null) ? $quote : null,
+            ],
         ];
+    }
+
+    public static function sampleQuote(string $key): ?array
+    {
+        return in_array($key, ['enquiry_received', 'enquiry_alert'], true)
+            ? ['label' => $key === 'enquiry_received' ? 'Your message' : 'Their message', 'text' => "Hello, we are rolling out an AI assistant for our support team and want to test it before launch.\n\nCould you show us how Ethaika would fit?\n\nThanks,\nPriya"]
+            : null;
     }
 
     public static function composeReply(array $variables, string $subject, string $body, ?string $original, ?string $receivedAt, array $overrides = []): array
@@ -364,12 +415,20 @@ class EmailTemplates
             return self::composeReply($variables, $rendered['subject'], $body, "Hello, could you tell me more about your pricing?\n\nThanks,\nPriya", LocalTime::date(now()->subDay()), $overrides);
         }
 
-        return self::compose($key, $variables, self::sampleDetails($key, $variables), in_array('button', self::definition($key)['fields'], true) ? route('admin.password.request') : null, $overrides);
+        $url = match (true) {
+            $key === 'enquiry_alert' => route('admin.enquiries.index'),
+            in_array('button', self::definition($key)['fields'], true) => route('admin.password.request'),
+            default => null,
+        };
+
+        return self::compose($key, $variables, self::sampleDetails($key, $variables), $url, $overrides, self::sampleQuote($key));
     }
 
     public static function sampleDetails(string $key, array $variables): array
     {
         return match ($key) {
+            'enquiry_received' => ['Topic' => $variables['enquiry_subject'], 'Reference' => $variables['reference']],
+            'enquiry_alert' => ['Name' => $variables['name'], 'Email' => $variables['email'], 'Company' => $variables['company'], 'Phone' => $variables['phone'], 'Topic' => $variables['enquiry_subject'], 'Reference' => $variables['reference']],
             'password_reset' => ['Requested from' => $variables['device'], 'IP address' => $variables['ip']],
             'account_locked' => ['When' => $variables['when'], 'Last attempt from' => $variables['device'], 'IP address' => $variables['ip']],
             'password_changed' => ['When' => $variables['when'], 'Device' => $variables['device'], 'IP address' => $variables['ip']],

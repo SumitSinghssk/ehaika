@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Website\BlogController;
 use App\Http\Controllers\Website\ContactController;
+use App\Http\Controllers\Website\FormSubmissionController;
 use App\Http\Controllers\Website\PageController;
 use App\Http\Controllers\Website\SitemapController;
 use App\Http\Controllers\WebsiteController;
@@ -17,6 +18,10 @@ Route::get('/contact-us', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])
     ->middleware(['throttle:6,1', 'bot.protect:email'])
     ->name('contact.store');
+
+Route::post('/forms/submit', [FormSubmissionController::class, 'store'])
+    ->middleware(['throttle:6,1', 'bot.protect:form'])
+    ->name('forms.submit');
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/feed', [BlogController::class, 'feed'])->name('blog.feed');

@@ -21,6 +21,7 @@ class PageStoreRequest extends FormRequest
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('pages', 'slug')->whereNull('deleted_at')],
             'content' => ['required', 'string'],
             'featured_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
+            'featured_image_alt' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'string', new Enum(CommonStatusEnum::class)],
             'published_at' => ['nullable', 'date'],
         ];
