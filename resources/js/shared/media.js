@@ -81,6 +81,7 @@ function buildLightbox() {
     const stage = dialog.querySelector('[data-stage]');
     const caption = dialog.querySelector('[data-caption]');
     const count = dialog.querySelector('[data-count]');
+    let touchStartX = 0;
 
     const show = (index) => {
         state.index = (index + state.items.length) % state.items.length;
@@ -115,6 +116,14 @@ function buildLightbox() {
         if (event.key === 'ArrowRight') show(state.index + 1);
         if (event.key === 'ArrowLeft') show(state.index - 1);
     });
+    dialog.addEventListener('touchstart', (event) => {
+        touchStartX = event.changedTouches[0]?.clientX ?? 0;
+    }, { passive: true });
+    dialog.addEventListener('touchend', (event) => {
+        const endX = event.changedTouches[0]?.clientX ?? touchStartX;
+        const distance = endX - touchStartX;
+        if (Math.abs(distance) >= 50) show(state.index + (distance < 0 ? 1 : -1));
+    }, { passive: true });
     dialog.addEventListener('close', () => {
         stage.replaceChildren();
         document.documentElement.classList.remove('ps-lightbox-open');

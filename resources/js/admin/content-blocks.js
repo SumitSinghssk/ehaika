@@ -76,7 +76,7 @@ export const BLOCK_INFO = {
 
 export const BLOCK_GROUPS = [
     { id: 'text', label: 'Headings & text', types: ['intro', 'text', 'rich', 'note', 'quote'] },
-    { id: 'media', label: 'Images & media', types: ['banner', 'wide', 'tiles', 'video', 'gallery', 'beforeafter', 'logos'] },
+    { id: 'media', label: 'Images & media', types: ['banner', 'wide', 'tiles', 'video', 'beforeafter', 'logos'] },
     { id: 'cards', label: 'Cards & grids', types: ['features'] },
     { id: 'tables', label: 'Pricing & tables', types: ['pricing', 'table'] },
     { id: 'actions', label: 'Calls to action', types: ['cta', 'form', 'contactinfo', 'announce'] },
@@ -84,7 +84,7 @@ export const BLOCK_GROUPS = [
 
 export const BLOCK_ORDER = BLOCK_GROUPS.flatMap((group) => group.types);
 
-export const LAYOUT_TYPES = ['features', 'tiles', 'pricing', 'logos', 'gallery'];
+export const LAYOUT_TYPES = ['features', 'tiles', 'pricing', 'logos'];
 
 const LAYOUT_AUTO = {
     logos: { desktop: 6, tablet: 4, mobile: 2 },

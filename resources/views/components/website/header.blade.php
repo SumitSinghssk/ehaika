@@ -39,6 +39,7 @@
         $pathOf(route('features')) => '<path d="M12 3.5 14.4 9l5.6.5-4.3 3.7 1.3 5.5L12 15.8l-5 2.9 1.3-5.5L4 9.5 9.6 9 12 3.5Z" />',
         $pathOf(route('about')) => '<circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8h.01" />',
         $pathOf(route('stories')) => '<path d="M5 5.5h14v10H9l-4 3.5v-13.5Z" /><path d="M9 9.5h6M9 12.5h4" />',
+        $pathOf(route('gallery.index')) => '<rect x="3.5" y="4" width="17" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.2" /><path d="m4 17 4.5-4.5 3.5 3 2.5-2.5 5 5" />',
     ];
     $flatten = function (array $item) use (&$flatten) {
         return collect([$item])
@@ -76,13 +77,13 @@
     x-on:close-menu.window="open = false"
     x-effect="document.documentElement.classList.toggle('menu-open', open)"
 >
-    <div class="wrap relative flex h-[var(--header-h)] items-center justify-between gap-8">
+    <div class="wrap relative flex h-[var(--header-h)] items-center justify-between lg:gap-4">
         <a href="{{ url('/') }}" class="relative z-10 shrink-0" aria-label="{{ $name }} home">
             <img src="{{ $logo }}" alt="{{ $name }}" width="69" height="44" class="{{ $logoInk }} h-8 w-auto md:h-9" />
         </a>
 
         @if ($items->isNotEmpty())
-            <nav class="hidden flex-1 items-center gap-8 pl-[6vw] md:flex" aria-label="Main">
+            <nav class="hidden flex-1 items-center gap-8 pl-6 md:flex" aria-label="Main">
                 @foreach ($items as $item)
                     @php($active = $inBranch($item))
                     @if (! $item['children'])

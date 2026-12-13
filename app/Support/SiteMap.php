@@ -23,6 +23,7 @@ class SiteMap
             ['loc' => route('about'), 'lastmod' => $fixed, 'priority' => '0.7'],
             ['loc' => route('contact'), 'lastmod' => $fixed, 'priority' => '0.8'],
             ['loc' => route('blog.index'), 'lastmod' => $latestPost ? Carbon::parse($latestPost)->toAtomString() : $fixed, 'priority' => '0.8'],
+            ['loc' => route('gallery.index'), 'lastmod' => $fixed, 'priority' => '0.7'],
         ];
 
         rescue(function () use (&$urls) {

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Website\BlogController;
 use App\Http\Controllers\Website\ContactController;
 use App\Http\Controllers\Website\FormSubmissionController;
+use App\Http\Controllers\Website\GalleryController;
 use App\Http\Controllers\Website\PageController;
 use App\Http\Controllers\Website\SitemapController;
 use App\Http\Controllers\WebsiteController;
@@ -27,6 +28,8 @@ Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/feed', [BlogController::class, 'feed'])->name('blog.feed');
 Route::get('/blog/category/{slug}', [BlogController::class, 'category'])->name('blog.category');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+
+Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', fn () => response(implode("\n", [
