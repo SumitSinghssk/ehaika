@@ -36,6 +36,7 @@ const ICONS = {
     banner: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
     features:
         '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    team: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     tiles: '<path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/>',
     wide: '<rect width="20" height="12" x="2" y="6" rx="2"/>',
     text: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
@@ -208,6 +209,7 @@ export default function registerContentEditor(Alpine) {
         dropIndex: null,
         movingId: null,
         drag: null,
+        cardDrag: null,
         past: [],
         future: [],
         snapshot: '[]',
@@ -669,7 +671,81 @@ export default function registerContentEditor(Alpine) {
             return i === -1 ? els.length : i;
         },
 
+        /**
+         * Drag a card (team member, feature card, plan, logo, FAQ, table row) to a new place right on the canvas.
+         * Cards carry data-ps-i (their index in block.items) in the editor preview only.
+         */
+        cardPointerDown(event, block) {
+            if (event.button > 0 || !Array.isArray(block.items) || block.items.length < 2) return;
+            const card = event.target.closest('[data-ps-i]');
+            if (!card || event.target.closest('input, select, textarea')) return;
+
+            const siblings = Array.from(card.parentElement.children).filter((el) => el.hasAttribute('data-ps-i'));
+            if (siblings.length < 2) return;
+
+            const from = Number(card.getAttribute('data-ps-i'));
+            const startX = event.clientX;
+            const startY = event.clientY;
+            const drag = { blockId: block.id, from, to: from, started: false };
+            let target = null;
+            this.cardDrag = drag;
+
+            const mark = (el) => {
+                if (target === el) return;
+                target?.classList.remove('ps-card-drop');
+                target = el;
+                target?.classList.add('ps-card-drop');
+            };
+
+            const move = (e) => {
+                if (!drag.started) {
+                    if (Math.hypot(e.clientX - startX, e.clientY - startY) < 6) return;
+                    drag.started = true;
+                    this.select(block.id);
+                    card.classList.add('ps-card-dragging');
+                    document.body.classList.add('ps-card-drag-active');
+                }
+
+                // Nearest card by centre point, so it works for grids, rows and lists alike.
+                let best = card;
+                let bestDistance = Infinity;
+                for (const el of siblings) {
+                    const box = el.getBoundingClientRect();
+                    const distance = Math.hypot(e.clientX - (box.left + box.width / 2), e.clientY - (box.top + box.height / 2));
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = el;
+                    }
+                }
+                drag.to = Number(best.getAttribute('data-ps-i'));
+                mark(best === card ? null : best);
+            };
+
+            const stop = () => {
+                removeEventListener('pointermove', move);
+                removeEventListener('pointerup', stop);
+                removeEventListener('pointercancel', stop);
+                card.classList.remove('ps-card-dragging');
+                document.body.classList.remove('ps-card-drag-active');
+                mark(null);
+                this.cardDrag = null;
+
+                if (drag.started && drag.to !== drag.from) {
+                    this.reorderItem(block.items, drag.from, drag.to);
+                }
+            };
+
+            addEventListener('pointermove', move);
+            addEventListener('pointerup', stop);
+            addEventListener('pointercancel', stop);
+        },
+
         startDrag(event, drag) {
+            if (this.cardDrag) {
+                event.preventDefault();
+
+                return;
+            }
             this.drag = drag;
             event.dataTransfer.effectAllowed = drag.kind === 'new' ? 'copy' : 'move';
             event.dataTransfer.setData('text/plain', drag.type ?? drag.id);

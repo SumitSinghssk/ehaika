@@ -76,6 +76,46 @@
     </div>
 </template>
 
+<template x-if="block.type === 'team'">
+    <div>
+        <x-admin.content-editor.section title="Heading">
+            <x-admin.content-editor.text label="Small label" model="block.eyebrow" placeholder="Optional, e.g. Our team" />
+            <x-admin.content-editor.text label="Heading" model="block.heading" placeholder="Optional" />
+            <x-admin.content-editor.rich label="Intro" model="block.intro" rows="2" placeholder="Optional" />
+        </x-admin.content-editor.section>
+        <x-admin.content-editor.section title="People">
+            <p class="-mt-1 mb-2 text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
+                Drag the grip here, or drag a card on the page itself, to change the order.
+            </p>
+            <x-admin.content-editor.items
+                list="block.items"
+                create="{ image: { src: '', alt: '' }, name: '', role: '', bio: '', url: '' }"
+                title="item.name"
+                add-label="Add a person"
+                min="1"
+                max="24"
+            >
+                <x-admin.content-editor.image
+                    label="Photo"
+                    model="item.image"
+                    optional
+                    hint="Shown square (1:1), cropped from the centre. Use 800 × 800 px with the face in the middle."
+                />
+                <x-admin.content-editor.text label="Name" model="item.name" />
+                <x-admin.content-editor.text label="Role" model="item.role" placeholder="e.g. Technical Architect" />
+                <x-admin.content-editor.rich label="Short bio" model="item.bio" rows="3" placeholder="Optional" />
+                <x-admin.content-editor.text
+                    label="Profile link"
+                    model="item.url"
+                    placeholder="https://www.linkedin.com/in/…"
+                    hint="Optional. LinkedIn links show as “LinkedIn”."
+                />
+            </x-admin.content-editor.items>
+        </x-admin.content-editor.section>
+        <x-admin.content-editor.layout noun="people" />
+    </div>
+</template>
+
 <template x-if="block.type === 'tiles'">
     <div>
         <x-admin.content-editor.section title="Heading">
