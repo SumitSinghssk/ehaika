@@ -50,7 +50,6 @@
     $hasContact = $emails->isNotEmpty() || $phones->isNotEmpty() || $addresses->isNotEmpty();
 
     $name = Settings::appName();
-    $display = $emails->first();
     $logoSetting = Settings::logoLight();
     $logo = $logoSetting ?: asset('images/site/ethaika-logo.webp');
     $logoInk = $logoSetting ? '' : 'brightness-0';
@@ -211,35 +210,26 @@
         </div>
 
         <div class="pt-14 md:pt-16">
-            @if ($display)
-                <a
-                    href="mailto:{{ $display }}"
-                    class="foot-mark group hover:text-accent mx-auto block w-fit text-center text-[clamp(1.875rem,8.4vw,9rem)] leading-[0.9] font-bold tracking-[-0.045em] break-words transition-colors duration-500"
-                >
-                    <span class="line"><span>{{ Str::before($display, '@') }}</span></span>
-                    <span class="line"><span>{{ '@' . Str::after($display, '@') }}</span></span>
-                </a>
-            @else
-                <a
-                    href="{{ route('contact') }}"
-                    class="foot-mark group mx-auto block w-fit text-center"
-                    aria-label="Schedule Demo with {{ $name }}"
-                >
-                    <span class="line">
-                        <span class="fm text-[clamp(4rem,19vw,18rem)] leading-[0.82] font-bold tracking-[-0.06em]" aria-hidden="true">
-                            @foreach (mb_str_split($name) as $i => $ch)
-                                <span class="fm-l" style="--d: {{ $i * 45 }}ms">{{ $ch }}</span>
-                            @endforeach
-                        </span>
+            {{-- Brand wordmark + CTA always; contact emails live in the "Get in touch" column above. --}}
+            <a
+                href="{{ route('contact') }}"
+                class="foot-mark group mx-auto block w-fit text-center"
+                aria-label="Schedule Demo with {{ $name }}"
+            >
+                <span class="line">
+                    <span class="fm text-[clamp(4rem,19vw,18rem)] leading-[0.82] font-bold tracking-[-0.06em]" aria-hidden="true">
+                        @foreach (mb_str_split($name) as $i => $ch)
+                            <span class="fm-l" style="--d: {{ $i * 45 }}ms">{{ $ch }}</span>
+                        @endforeach
                     </span>
-                    <span class="fm-cta text-accent mt-3 inline-flex items-center gap-2 text-[1.0625rem] font-semibold">
-                        Schedule Demo
-                        <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path d="M2.5 8h11m-4.5-4.5L13.5 8 9 12.5" />
-                        </svg>
-                    </span>
-                </a>
-            @endif
+                </span>
+                <span class="fm-cta text-accent mt-3 inline-flex items-center gap-2 text-[1.0625rem] font-semibold">
+                    Schedule Demo
+                    <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M2.5 8h11m-4.5-4.5L13.5 8 9 12.5" />
+                    </svg>
+                </span>
+            </a>
 
             <div class="border-line text-soft mt-10 flex flex-col gap-4 border-t pt-6 text-[0.875rem] md:flex-row md:items-center md:justify-between">
                 <p>© {{ now()->year }} {{ config('ethaika.copyright') }}</p>

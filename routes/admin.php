@@ -68,6 +68,9 @@ Route::middleware('log.admin.activity')->prefix('admin')->name('admin.')->group(
     Route::middleware(['auth:web', 'idle.timeout', 'two-factor.required'])->group(function () {
         Route::post('logout', [AdminAuthController::class, 'destroy'])->name('logout');
         Route::post('session/ping', fn () => response()->json(['ok' => true]))->name('session.ping');
+        Route::get('session/csrf', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store'))
+            ->middleware('throttle:60,1')
+            ->name('session.csrf');
         Route::post('workspace', WorkspaceController::class)->middleware('throttle:60,1')->name('workspace');
         Route::get('search', SearchController::class)->middleware('throttle:admin-search')->name('search');
 

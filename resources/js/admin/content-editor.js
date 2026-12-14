@@ -1,3 +1,4 @@
+import { prepareImageForUpload } from './image-resize';
 import {
     BANNER_COLOURS,
     BLOCK_GROUPS,
@@ -631,18 +632,17 @@ export default function registerContentEditor(Alpine) {
         },
 
         async upload(file) {
+            file = await prepareImageForUpload(file);
             const data = new FormData();
             data.append('file', file, file.name);
 
             try {
-                const response = await window.axios.post(config.uploadUrl, data, {
-                    headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content },
-                });
+                const response = await window.axios.post(config.uploadUrl, data);
 
                 return response.data.location;
             } catch (error) {
                 const res = error.response;
-                throw res?.data?.errors?.file?.[0] ?? res?.data?.message ?? 'Upload failed. Use a JPG, PNG or WebP image under 2 MB.';
+                throw res?.data?.errors?.file?.[0] ?? (res?.status === 413 ? null : res?.data?.message) ?? 'Upload failed. Use a JPG, PNG or WebP image under 2 MB.';
             }
         },
 
