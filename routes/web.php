@@ -8,6 +8,7 @@ use App\Http\Controllers\Website\PageController;
 use App\Http\Controllers\Website\SitemapController;
 use App\Http\Controllers\WebsiteController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', [WebsiteController::class, 'index'])->name('home');
 Route::get('/platform', [WebsiteController::class, 'platform'])->name('platform');
@@ -39,6 +40,24 @@ Route::get('/robots.txt', fn () => response(implode("\n", [
     'Sitemap: '.route('sitemap'),
     '',
 ]), 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'public, max-age=86400']))->name('robots');
+
+/*
+ * Fallback for uploaded files when the public/storage symlink is missing
+ * (shared hosts like Hostinger often block symlink()). When the link exists,
+ * the web server serves the file directly and this route is never reached.
+ */
+Route::get('/storage/{path}', function (string $path) {
+    $path = str_replace('\\', '/', $path);
+    abort_if(str_contains($path, '..') || str_starts_with($path, '.'), 404);
+
+    $disk = Storage::disk('public');
+    abort_unless($disk->exists($path), 404);
+
+    return response()->file($disk->path($path), [
+        'Cache-Control' => 'public, max-age=2592000',
+        'X-Content-Type-Options' => 'nosniff',
+    ]);
+})->where('path', '.*')->name('storage.fallback');
 
 Route::get('/{slug}', [PageController::class, 'show'])
     ->where('slug', '(?!(?:admin|up|storage|build|blog|sitemap)$)[a-z0-9]+(?:-[a-z0-9]+)*')

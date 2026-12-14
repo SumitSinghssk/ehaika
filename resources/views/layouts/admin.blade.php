@@ -16,6 +16,9 @@
 <x-app>
     @push('heads')
         <meta name="robots" content="noindex, nofollow" />
+        @auth
+            <meta name="csrf-refresh" content="{{ route('admin.session.csrf') }}" />
+        @endauth
         <title>{{ $pageTitle }} · {{ \App\Helpers\Settings::appName() }} Admin</title>
         <script>
             (() => {
@@ -289,52 +292,35 @@
                             });
                         },
 
-                        images_upload_handler: function (blobInfo, progress) {
-                            return new Promise((resolve, reject) => {
-                                let xhr = new XMLHttpRequest();
-                                xhr.open('POST', '{{ route('admin.images.store') }}');
-                                xhr.setRequestHeader('X-CSRF-TOKEN', '{{ csrf_token() }}');
+                        images_upload_handler: async function (blobInfo, progress) {
+                            const original = new File([blobInfo.blob()], blobInfo.filename(), { type: blobInfo.blob().type });
+                            const file = window.prepareImageForUpload ? await window.prepareImageForUpload(original) : original;
+                            const formData = new FormData();
+                            formData.append('file', file, file.name);
 
-                                xhr.upload.onprogress = function (e) {
-                                    progress((e.loaded / e.total) * 100);
-                                };
+                            try {
+                                // window.axios sends the current CSRF token and refreshes it once on 419.
+                                const { data } = await window.axios.post('{{ route('admin.images.store') }}', formData, {
+                                    onUploadProgress: (e) => e.total && progress((e.loaded / e.total) * 100),
+                                });
 
-                                xhr.onload = function () {
-                                    if (xhr.status === 403) {
-                                        reject('CSRF token mismatch.');
-                                        return;
-                                    }
+                                if (!data || typeof data.location !== 'string') {
+                                    throw { message: 'Unexpected response from the server.' };
+                                }
 
-                                    if (xhr.status < 200 || xhr.status >= 300) {
-                                        reject('HTTP Error: ' + xhr.status);
-                                        return;
-                                    }
+                                return data.location;
+                            } catch (error) {
+                                const res = error?.response;
+                                const message =
+                                    res?.data?.errors?.file?.[0] ??
+                                    (res?.status === 403 ? 'You do not have permission to upload images.' : null) ??
+                                    (res?.status === 413 ? 'Image is too large. Use a JPG, PNG or WebP under 2 MB.' : null) ??
+                                    res?.data?.message ??
+                                    error?.message ??
+                                    'Image upload failed.';
 
-                                    let json;
-                                    try {
-                                        json = JSON.parse(xhr.responseText);
-                                    } catch (e) {
-                                        reject('Invalid JSON: ' + xhr.responseText);
-                                        return;
-                                    }
-
-                                    if (!json || typeof json.location !== 'string') {
-                                        reject('Invalid response format');
-                                        return;
-                                    }
-
-                                    resolve(json.location);
-                                };
-
-                                xhr.onerror = function () {
-                                    reject('Image upload failed.');
-                                };
-
-                                let formData = new FormData();
-                                formData.append('file', blobInfo.blob(), blobInfo.filename());
-
-                                xhr.send(formData);
-                            });
+                                throw { message, remove: true };
+                            }
                         },
                     });
                 }

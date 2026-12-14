@@ -58,7 +58,7 @@
             <span x-html="icon('images', 'h-3.5 w-3.5')"></span>
             Page images
         </button>
-        <input x-ref="file" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" x-on:change="uploadFile($event, {{ $model }})" />
+        <input x-ref="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" class="hidden" x-on:change="uploadFile($event, {{ $model }})" />
     </div>
 
     <div x-show="picking" x-cloak class="grid grid-cols-4 gap-1.5">
@@ -78,6 +78,7 @@
         </template>
     </div>
 
+    <p x-show="! error" class="text-[11.5px] text-slate-400">JPG, PNG or WebP. Large photos are resized automatically. Best at 1200×900 px (4:3).</p>
     <p x-show="error" x-cloak x-text="error" class="text-[12px] text-red-600"></p>
 
     <div x-show="{{ $model }}.src" class="space-y-2.5">
