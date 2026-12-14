@@ -6,11 +6,14 @@
     'title' => 'Delete this item?',
     'message' => 'It will be permanently removed. This action cannot be undone.',
     'buttonClass' => '',
+    'confirm' => null,
 ])
 
 @php
     $name = $modalName ?? 'delete-modal-' . ($id ?? Str::random(8));
     $isSmall = $size === 'sm';
+    // Items that go to the Trash can be restored, so don't call it permanent.
+    $confirm ??= str_contains(strtolower($message), 'trash') ? 'Move to Trash' : 'Delete permanently';
 
     $defaultClass = $isSmall
         ? 'inline-flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus:outline-none focus-visible:ring-3 focus-visible:ring-red-500/30 dark:hover:bg-red-500/10 dark:hover:text-red-400'
@@ -64,7 +67,7 @@
                         class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-red-700 disabled:cursor-wait disabled:opacity-60 sm:w-auto"
                     >
                         <x-icons.spinner x-show="busy" x-cloak class="h-4 w-4 animate-spin" />
-                        Delete permanently
+                        {{ $confirm }}
                     </button>
                 </form>
             </div>

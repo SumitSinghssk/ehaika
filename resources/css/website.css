@@ -1400,3 +1400,17 @@ html.ps-lightbox-open {
         padding: 1rem;
     }
 }
+
+/* Phones: footer links get a full-size tap target (Lighthouse "tap targets"); desktop unchanged. */
+@media (max-width: 767px) {
+    #siteFooter ul.grid {
+        row-gap: 0;
+    }
+    #siteFooter ul.grid > li > a.ulink {
+        display: inline-block;
+        padding-block: 10px;
+    }
+    #siteFooter ul.grid > li > a.ulink::after {
+        bottom: 7px;
+    }
+}

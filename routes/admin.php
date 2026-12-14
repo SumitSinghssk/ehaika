@@ -175,7 +175,8 @@ Route::middleware('log.admin.activity')->prefix('admin')->name('admin.')->group(
         Route::delete('/users/{user}/sessions', [UserSessionController::class, 'destroyAll'])->name('users.sessions.destroy-all');
         Route::delete('/users/{user}/two-factor', [TwoFactorController::class, 'reset'])->name('users.two-factor.reset');
         Route::post('/users/{user}/unlock', [UserController::class, 'unlock'])->name('users.unlock');
-        Route::resource('users', UserController::class);
+        Route::get('users/{user}', fn (string $user) => to_route('admin.users.edit', $user))->whereNumber('user')->name('users.show');
+        Route::resource('users', UserController::class)->except(['show']);
 
         Route::prefix('notifications')->name('notifications.')->group(function () {
             Route::get('/list', [NotificationController::class, 'list'])->name('list');
@@ -186,10 +187,12 @@ Route::middleware('log.admin.activity')->prefix('admin')->name('admin.')->group(
         });
 
         Route::patch('/blog-categories/{blogCategory}/toggle-status', [BlogCategoryController::class, 'toggleStatus'])->name('blog-categories.toggle-status');
-        Route::resource('blog-categories', BlogCategoryController::class);
+        Route::get('blog-categories/{blog_category}', fn (string $blogcategory) => to_route('admin.blog-categories.edit', $blogcategory))->whereNumber('blog_category')->name('blog-categories.show');
+        Route::resource('blog-categories', BlogCategoryController::class)->except(['show']);
 
         Route::patch('blogs/{blog}/toggle-status', [BlogController::class, 'toggleStatus'])->name('blogs.toggle-status');
-        Route::resource('blogs', BlogController::class);
+        Route::get('blogs/{blog}', fn (string $blog) => to_route('admin.blogs.edit', $blog))->whereNumber('blog')->name('blogs.show');
+        Route::resource('blogs', BlogController::class)->except(['show']);
 
         Route::post('pages/section-preview', \App\Http\Controllers\Admin\SectionPreviewController::class)->middleware('throttle:120,1')->name('pages.section-preview');
         Route::post('pages/{page}/restore-original', [PageController::class, 'restoreOriginal'])->name('pages.restore-original');

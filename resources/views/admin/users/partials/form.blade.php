@@ -66,15 +66,9 @@
             {{ Js::from(old('permissions', $userPermissions ?? [])) }},
 
         init() {
-            this.syncRolePermissionsToDir()
-        },
-
-        syncRolePermissionsToDir() {
-            this.rolePermissions.forEach((p) => {
-                if (! this.directPermissions.includes(p)) {
-                    this.directPermissions.push(p)
-                }
-            })
+            // Permissions a role already gives are not stored on the user, so
+            // removing one from the role later takes effect for everyone.
+            this.directPermissions = this.directPermissions.filter((p) => ! this.rolePermissions.has(p))
         },
 
         get rolePermissions() {
@@ -90,10 +84,11 @@
         },
 
         isPermChecked(permName) {
-            return this.directPermissions.includes(permName)
+            return this.isFromRole(permName) || this.directPermissions.includes(permName)
         },
 
         togglePermission(permName) {
+            if (this.isFromRole(permName)) return
             const idx = this.directPermissions.indexOf(permName)
             if (idx === -1) {
                 this.directPermissions.push(permName)
@@ -106,14 +101,7 @@
             const idx = this.selectedRoles.indexOf(roleName)
             if (idx === -1) {
                 this.selectedRoles.push(roleName)
-                const role = this.allRoles.find((r) => r.name === roleName)
-                if (role) {
-                    role.permissions.forEach((p) => {
-                        if (! this.directPermissions.includes(p)) {
-                            this.directPermissions.push(p)
-                        }
-                    })
-                }
+                this.directPermissions = this.directPermissions.filter((p) => ! this.rolePermissions.has(p))
             } else {
                 this.selectedRoles.splice(idx, 1)
             }
@@ -193,7 +181,7 @@
             </div>
         </x-admin.card>
 
-        <x-admin.card title="Roles" text="Selecting a role also ticks all of its permissions below." icon="shield">
+        <x-admin.card title="Roles" text="A role gives the person all of its permissions. Change a role in Roles & permissions and everyone with it is updated." icon="shield">
             <x-slot:extra>
                 <span
                     class="tabular inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-px text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
@@ -270,12 +258,12 @@
             @endif
         </x-admin.card>
 
-        <x-admin.card title="Permissions" text="Fine-tune access. Permissions from selected roles are pre-ticked." icon="key">
+        <x-admin.card title="Permissions" text="Give extra permissions on top of the selected roles. Permissions marked Role come from a role and are changed there." icon="key">
             <x-slot:extra>
                 <span
                     class="tabular inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-px text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                 >
-                    <span x-text="directPermissions.length">0</span>
+                    <span x-text="directPermissions.length + rolePermissions.size">0</span>
                     / {{ $totalPermissions }}
                 </span>
             </x-slot>
@@ -326,11 +314,12 @@
                                         x-bind:aria-checked="isPermChecked('{{ $permission->name }}').toString()"
                                         x-on:click="togglePermission('{{ $permission->name }}')"
                                         x-on:keydown.space.prevent="togglePermission('{{ $permission->name }}')"
-                                        :class="isPermChecked('{{ $permission->name }}')
+                                        :class="(isFromRole('{{ $permission->name }}') ? 'cursor-default ' : 'cursor-pointer ') + (isPermChecked('{{ $permission->name }}')
                                             ? 'border-blue-300 bg-blue-50 dark:border-blue-500/50 dark:bg-blue-500/10'
-                                            : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600'"
-                                        class="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 py-2 transition-colors select-none focus:outline-none focus-visible:ring-3 focus-visible:ring-blue-500/30"
-                                        title="{{ $permission->name }}"
+                                            : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600')"
+                                        class="flex min-w-0 items-center gap-2.5 rounded-lg border px-2.5 py-2 transition-colors select-none focus:outline-none focus-visible:ring-3 focus-visible:ring-blue-500/30"
+                                        :title="isFromRole('{{ $permission->name }}') ? 'Given by a role. Change it in Roles & permissions.' : '{{ $permission->name }}'"
+                                        x-bind:aria-disabled="isFromRole('{{ $permission->name }}').toString()"
                                     >
                                         <span
                                             class="flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors"
