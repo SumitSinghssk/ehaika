@@ -79,7 +79,7 @@
 
     @php
         $pendingUpdates = \App\Http\Controllers\Admin\SystemHealthController::pendingMigrations();
-        $storageLinked = is_link(public_path('storage')) || (file_exists(public_path('storage')) && realpath(public_path('storage')) === realpath(storage_path('app/public')));
+        $uploadsToMove = $canManage ? count(\App\Services\Health\SystemHealth::uploadsToMove()) : 0;
         $canClearCache = auth()->user()->can('admin.settings.clear-cache');
         $unoptimised = $canManage ? count(app(\App\Support\ResponsiveImage::class)->missing(\App\Support\ResponsiveImage::allSiteImages())) : 0;
     @endphp
@@ -126,25 +126,28 @@
 
                     <div class="flex flex-col gap-3 p-5">
                         <div>
-                            <p class="text-sm font-medium text-slate-900 dark:text-white">Image links</p>
+                            <p class="text-sm font-medium text-slate-900 dark:text-white">Uploads folder</p>
                             <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-                                @if ($storageLinked)
-                                    Uploaded images are served directly. Nothing to do.
+                                @if ($uploadsToMove)
+                                    {{ $uploadsToMove }} uploaded {{ str('file')->plural($uploadsToMove) }} {{ $uploadsToMove === 1 ? 'is' : 'are' }} still in the old folder and won't show on the site. Move them once after updating.
                                 @else
-                                    The fast link for uploaded images is missing. Images still show, a little slower. Create it once after moving the site.
+                                    Uploads are stored in public/storage and served directly. Nothing to do.
                                 @endif
                             </p>
                         </div>
-                        @if ($storageLinked)
+                        @if ($uploadsToMove)
+                            <form method="POST" action="{{ route('admin.system-health.move-uploads') }}" x-data="{ busy: false }" x-on:submit="busy = true">
+                                @csrf
+                                <x-admin.button type="submit" icon="upload-cloud" size="md" x-bind:disabled="busy">
+                                    <span x-show="! busy">Move {{ $uploadsToMove }} {{ str('file')->plural($uploadsToMove) }}</span>
+                                    <span x-show="busy" x-cloak>Moving…</span>
+                                </x-admin.button>
+                            </form>
+                        @else
                             <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                                 <x-admin.icon name="check-circle" class="h-4 w-4" />
-                                Link in place
+                                Uploads in place
                             </span>
-                        @else
-                            <form method="POST" action="{{ route('admin.system-health.storage-link') }}">
-                                @csrf
-                                <x-admin.button type="submit" icon="link" size="md">Create image link</x-admin.button>
-                            </form>
                         @endif
                     </div>
                 @endif

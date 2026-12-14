@@ -307,17 +307,43 @@ class SystemHealth
             $checks[] = $this->check('storage.disk', 'Disk space', self::INFO, 'Unknown', 'The server does not report disk space.');
         }
 
-        foreach (config('filesystems.links', []) as $link => $target) {
-            $checks[] = $this->storageLink($link, $target);
-        }
+        $left = count(self::uploadsToMove());
+        $checks[] = $left
+            ? $this->check('storage.uploads', 'Uploads folder', self::WARNING, "{$left} ".str('file')->plural($left).' in the old folder', 'Uploads now live in public/storage. Files still in storage/app/public don\'t show on the site.', 'Use “Move uploads” in Server tools at the top of this page.')
+            : $this->check('storage.uploads', 'Uploads folder', self::OK, 'public/storage', 'Uploaded images and files are served directly by the web server.');
 
-        $folders = ['storage/app', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'];
+        $folders = ['public', 'storage/app', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'];
         $notWritable = array_values(array_filter($folders, fn ($folder) => ! is_writable(base_path($folder))));
         $checks[] = $notWritable === []
             ? $this->check('storage.writable', 'Writable folders', self::OK, 'All writable', 'The app can save uploads, cache and logs.')
             : $this->check('storage.writable', 'Writable folders', self::ERROR, 'Not writable: '.implode(', ', $notWritable), 'Uploads, caching or logging will fail.', 'Give the web server user write permission to these folders.');
 
         return $checks;
+    }
+
+    /**
+     * Relative paths of uploads still in the old location (storage/app/public) and not yet
+     * in public/storage. Empty when public/storage is a link to that same folder.
+     */
+    public static function uploadsToMove(): array
+    {
+        $old = storage_path('app/public');
+        $new = uploads_path();
+
+        if (! is_dir($old) || (realpath($old) && realpath($old) === realpath($new))) {
+            return [];
+        }
+
+        $missing = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($old, \FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            $relative = ltrim(str_replace('\\', '/', substr($file->getPathname(), strlen($old))), '/');
+            if ($file->isFile() && $relative !== '.gitignore' && ! is_file($new.'/'.$relative)) {
+                $missing[] = $relative;
+            }
+        }
+
+        return $missing;
     }
 
     public function storageLink(string $link, string $target): array
@@ -602,7 +628,7 @@ class SystemHealth
         $deadline = microtime(true) + 8;
 
         $folders = [
-            'uploads' => ['label' => 'Uploaded files', 'path' => storage_path('app/public')],
+            'uploads' => ['label' => 'Uploaded files', 'path' => uploads_path()],
             'backups' => ['label' => 'Backups', 'path' => Backup::disk()->path('')],
             'logs' => ['label' => 'Log files', 'path' => storage_path('logs')],
             'cache' => ['label' => 'Cache & compiled views', 'path' => storage_path('framework')],

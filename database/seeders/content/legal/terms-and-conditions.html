@@ -1,0 +1,54 @@
+<p>End-User License Agreement and Commercial Terms for the Ethaika AI Evaluation and Simulation Platform across hosted, self-hosted, and cloud marketplace deployments.</p>
+<p><em>Effective Date: 4 December 2026 · Entity: Ethaika (New Zealand)</em></p>
+<p><strong>Summary:</strong> These Terms and Conditions govern your access to, deployment, and use of the Ethaika platform and software (&#8220;Software&#8221;), whether accessed as a hosted service, deployed in your own cloud or on-premises environment, or obtained through a cloud marketplace (such as Microsoft Azure Marketplace) or directly from Ethaika. By deploying, accessing, or using the Software, you agree to these terms on behalf of your organisation (&#8220;Customer&#8221;).</p>
+<h2>1. Scope and Acceptance</h2>
+<p>These Terms and Conditions (&#8220;Agreement&#8221;) are entered into between Ethaika, a New Zealand registered company (&#8220;Ethaika&#8221;, &#8220;we&#8221;, &#8220;us&#8221;), and the legal entity accessing, deploying, or using the Software (&#8220;Customer&#8221;, &#8220;you&#8221;).</p>
+<p>If Customer and Ethaika have executed a separate written Master Services Agreement or Enterprise Order Form covering the Software, that separate written agreement will take precedence to the extent of any conflict.</p>
+<h2>2. License Grant and Restrictions</h2>
+<p>Subject to compliance with this Agreement and payment of applicable fees (where applicable), Ethaika grants Customer a limited, non-exclusive, non-transferable, revocable license to access, deploy, and use the Software solely for Customer&#8217;s internal business operations during the active subscription or trial term, in accordance with the entitlements of Customer&#8217;s selected plan.</p>
+<p>Customer must not:</p>
+<ul>
+<li>Copy, modify, decompile, disassemble, or reverse engineer any part of the Software or its compiled binaries, except to the extent permitted by mandatory law.</li>
+<li>Rent, lease, sublicense, resell, or make the Software available as a hosted or commercial service bureau to third parties without Ethaika&#8217;s prior written consent.</li>
+<li>Bypass, disable, or tamper with license verification, metering, or security mechanisms built into the Software.</li>
+<li>Use the Software in violation of applicable laws or third-party rights.</li>
+</ul>
+<h2>3. Deployment Models, Data Residency, and Telemetry</h2>
+<p>Ethaika may be accessed as a hosted SaaS workspace or deployed as a self-contained instance inside Customer&#8217;s own cloud subscription (including as a Microsoft Azure Managed Application) or private infrastructure. For customer-hosted deployments, all prompts, synthetic simulation payloads, evaluation datasets, model responses, scorecards, and API keys stored in Customer&#8217;s secret vault remain exclusively within Customer&#8217;s environment.</p>
+<p>To enable license activation, periodic license refresh, container image delivery, and subscription usage metering, self-hosted and marketplace deployments make outbound HTTPS requests to the Ethaika License Authority control plane (unless configured under an offline or air-gapped license). Only minimal licensing metadata (such as license identifier, installation identifier, organisation name, contact email, and aggregate usage counts) is transmitted. No customer prompts, evaluation content, or model outputs are transmitted to Ethaika.</p>
+<p>Personal information is handled in accordance with our <a href="/privacy-policy">Privacy Policy</a>.</p>
+<h2>4. Managed Cloud Access and Upgrades</h2>
+<p>Where the Software is deployed as a managed application in Customer&#8217;s cloud environment (such as a Microsoft Azure Managed Application), Customer grants Ethaika&#8217;s authorised personnel delegated role-based access to the managed resource group solely for:</p>
+<ul>
+<li>Delivering software updates, security patches, and version upgrades.</li>
+<li>Providing technical support and diagnosing deployment issues at Customer&#8217;s request.</li>
+</ul>
+<p>Ethaika will not access Customer&#8217;s business data or third-party AI provider secrets except as strictly required to resolve a Customer-initiated support request.</p>
+<h2>5. Cloud Infrastructure and Third-Party Services</h2>
+<p>For customer-hosted and cloud marketplace deployments, Customer is solely responsible for all underlying cloud infrastructure consumption costs (such as compute, Kubernetes clusters, databases, key vaults, storage, and networking) incurred in Customer&#8217;s cloud subscription, as well as any third-party AI model or evaluator API costs (such as Azure OpenAI, Snowflake, or other configured endpoints).</p>
+<h2>6. Trials, Subscriptions, and Fees</h2>
+<p><strong>Trial Use:</strong> Ethaika may offer a limited-duration or usage-capped trial license. Trial accounts and deployments are provided solely for evaluation purposes and may be modified or terminated at the end of the trial period unless converted to a paid subscription.</p>
+<p><strong>Paid Subscriptions:</strong> Fees, billing cycles, and usage limits for paid plans are set out in the applicable Ethaika order form, website pricing schedule, cloud marketplace offer, or private offer. For direct and Bring-Your-Own-License (BYOL) subscriptions, fees are invoiced directly by Ethaika. For transactable cloud marketplace plans (such as Microsoft Azure Marketplace), billing and payment are processed by the marketplace provider under your applicable marketplace terms. All fees are exclusive of GST and other applicable taxes unless stated otherwise.</p>
+<h2>7. Intellectual Property</h2>
+<p><strong>Ethaika IP:</strong> Ethaika retains all right, title, and interest in and to the Software, including all software code, container images, deployment templates, documentation, trademarks, and improvements.</p>
+<p><strong>Customer Data:</strong> Customer retains 100% right, title, and interest in and to all Customer data, evaluation datasets, configurations, prompts, and generated scorecards.</p>
+<h2>8. Support and Updates</h2>
+<p>During an active paid subscription, Ethaika provides standard business-hours technical support via <a href="mailto:contact@ethaika.com">contact@ethaika.com</a> and releases periodic software updates. Support does not cover issues caused by unauthorised modifications to managed deployment resources, third-party AI provider outages, or underlying cloud platform availability.</p>
+<h2>9. Warranties and Disclaimers</h2>
+<p>The Software is provided &#8220;as is&#8221; and &#8220;as available&#8221;. To the maximum extent permitted by law, Ethaika disclaims all implied warranties, including merchantability, fitness for a particular purpose, and non-infringement.</p>
+<p>Ethaika provides evaluation scorecards and traceable evidence to support Customer&#8217;s internal release decisions and alignment with frameworks such as the NIST AI RMF and the New Zealand Algorithm Charter. Ethaika does not provide legal advice, and use of the Software does not by itself certify regulatory or legal compliance. Customer remains solely responsible for its AI systems and release decisions.</p>
+<h2>10. Limitation of Liability</h2>
+<p>To the maximum extent permitted by applicable law, neither party will be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of profits, revenue, data, or business interruption, arising out of or related to this Agreement.</p>
+<p>Ethaika&#8217;s total aggregate liability arising out of or relating to this Agreement will not exceed the total fees actually paid by Customer to Ethaika for the Software during the twelve (12) months immediately preceding the event giving rise to the claim (or NZD 100 in the case of a free trial).</p>
+<h2>11. Term and Termination</h2>
+<p>This Agreement remains in effect while Customer has an active subscription, account, or deployment of the Software. Customer may terminate at any time by cancelling its subscription and deleting any deployed instances of the Software.</p>
+<p>Ethaika may suspend or terminate Customer&#8217;s license if Customer materially breaches this Agreement (including non-payment of fees) and fails to cure the breach within 14 days of written notice. Upon termination, Customer must cease using the Software and delete all deployed instances.</p>
+<h2>12. Governing Law and Contact</h2>
+<p>This Agreement is governed by and construed in accordance with the laws of New Zealand, and the parties submit to the non-exclusive jurisdiction of the courts of New Zealand.</p>
+<p>Questions regarding these Terms and Conditions may be directed to:</p>
+<p>
+<strong>Ethaika</strong><br />
+Wellington, New Zealand<br />
+Email: <a href="mailto:contact@ethaika.com">contact@ethaika.com</a><br />
+Website: <a href="https://ethaika.com">https://ethaika.com</a>
+</p>

@@ -193,7 +193,7 @@ class MediaLibraryController extends Controller
             'id' => $file->id,
             'location' => $file->location,
             'path' => $file->path,
-            'display_path' => ($file->location === MediaFile::STORAGE ? 'storage/app/public/' : 'public/').$file->path,
+            'display_path' => ($file->location === MediaFile::STORAGE ? 'public/storage/' : 'public/').$file->path,
             'filename' => $file->filename,
             'extension' => $file->extension,
             'size' => $file->size,

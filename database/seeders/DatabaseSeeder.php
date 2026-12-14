@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             LegacyRedirectSeeder::class,
             EthaikaBlogSeeder::class,
             EthaikaLegalPagesSeeder::class,
+            EthaikaPageContentSeeder::class,
             DefaultSeoSeeder::class,
         ]);
     }

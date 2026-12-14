@@ -158,4 +158,31 @@ class SystemHealthController extends Controller
             $left ? "Made {$made} image versions; {$left} image(s) could not be processed (check they are JPG, PNG or WebP)." : "Images optimised: {$made} smaller versions created for phones and tablets."
         );
     }
+
+    /** Copy uploads from the old storage/app/public into public/storage. Originals are kept. */
+    public function moveUploads()
+    {
+        Gate::authorize('admin.system-health.manage');
+        @set_time_limit(600);
+
+        $old = storage_path('app/public');
+        $new = uploads_path();
+        $copied = 0;
+        $failed = 0;
+
+        foreach (SystemHealth::uploadsToMove() as $relative) {
+            $target = $new.'/'.$relative;
+            if (! is_dir(dirname($target))) {
+                @mkdir(dirname($target), 0755, true);
+            }
+            @copy($old.'/'.$relative, $target) ? $copied++ : $failed++;
+        }
+
+        return back()->with(
+            $failed ? 'error' : 'success',
+            $failed
+                ? "Moved {$copied} files; {$failed} could not be copied. Check the public folder can be written to."
+                : "{$copied} uploaded ".str('file')->plural($copied).' moved to public/storage. The originals were kept in storage/app/public; you can delete them once the site looks right.'
+        );
+    }
 }
