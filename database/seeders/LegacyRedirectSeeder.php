@@ -13,6 +13,7 @@ class LegacyRedirectSeeder extends Seeder
         return [
             '/enterprise-ai-decision-intelligence' => '/platform',
             '/privacy-policy-2' => '/privacy-policy',
+            '/terms-and-conditions' => '/terms-of-service',
             '/blogs' => '/blog',
             '/demo' => '/contact-us',
             '/sign-up' => '/contact-us',

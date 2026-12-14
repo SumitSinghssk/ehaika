@@ -48,7 +48,7 @@ class EthaikaBlogSeeder extends Seeder
             [
                 'slug' => 'llm-as-judge-the-smarter-way-to-evaluate-ai-at-scale',
                 'title' => 'LLM-as-Judge: The Smarter Way to Evaluate AI at Scale',
-                'excerpt' => 'You’ve launched your AI agent. Thousands of responses are being generated every day. How many of those responses did anyone actually review? LLM-as-Judge closes the evaluation gap.',
+                'excerpt' => 'You’ve launched your AI agent. Thousands of responses are being generated every day. Now ask yourself: how many of those responses did anyone actually review?',
                 'file' => 'llm-as-judge.html',
                 'image' => 'llm-as-judge.webp',
                 'published_at' => '2026-06-07 09:00:00',

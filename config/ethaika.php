@@ -6,7 +6,7 @@ return [
 
     'hero' => [
         'title' => 'Trust, Test, and Evaluate your AI Systems',
-        'text' => 'Ethaika runs realistic load simulations against any AI agent’s endpoint, then automatically evaluates and scores every response for correctness, hallucination, groundedness, and security using LLM-as-a-Judge.',
+        'text' => 'Ethaika runs realistic load simulations against any AI agents endpoint, then automatically evaluates/scores every response for correctness, hallucination, groundedness, and security using LLM-as-a-Judge.',
         'primary' => 'Book Your Demo',
         'secondary' => 'Start Your First Experiment',
         'image' => 'images/site/simulation-engine.webp',
@@ -34,20 +34,14 @@ return [
         'action' => 'Start Your First Experiment',
         'groups' => [
             [
-                'label' => 'Your team’s tools',
+                'label' => 'Integrations',
                 'logos' => [
                     ['name' => 'Jira', 'src' => 'images/site/logos/jira-icon.png', 'invert' => false, 'crop' => false],
                     ['name' => 'GitHub', 'src' => 'images/site/logos/github.png', 'invert' => true, 'crop' => false],
                     ['name' => 'Azure DevOps', 'src' => 'images/site/logos/azure-devops.png', 'invert' => false, 'crop' => false],
-                ],
-            ],
-            [
-                'label' => 'AI model providers',
-                'logos' => [
                     ['name' => 'Anthropic', 'src' => 'images/site/logos/anthropic.svg', 'invert' => false, 'crop' => false],
                     ['name' => 'AWS Bedrock', 'src' => 'images/site/logos/aws-bedrock.png', 'invert' => false, 'crop' => false],
                 ],
-                'more' => 'OpenAI & Azure AI Foundry',
             ],
         ],
     ],
@@ -198,9 +192,9 @@ return [
             'title' => 'Enter Ethaika: Cross-Platform Evaluation For Enterprise AI Decisions',
             'text' => 'Ethaika gives enterprises a structured way to experiment, evaluate, and decide — before committing spend. Three core capabilities that work together.',
             'tabs' => [
-                ['name' => 'Simulation Engine', 'title' => 'Simulation Engine', 'text' => 'Run realistic load-profiled experiments before production commitment.', 'points' => ['Load profiles: Peak Traffic, Steady State, Burst / Spike, Ramp Up, Custom', '5,000 concurrent users simulated at peak load', 'Tail latency exceeds SLA at peak load: Ethaika recommends testing a lower-latency model under this load profile before production rollout.'], 'image' => 'images/site/simulation-engine.webp'],
-                ['name' => 'Eval Orchestration', 'title' => 'Plug & Play Evaluation Orchestration', 'text' => 'Connect your evaluation frameworks once. Run them together on every experiment.', 'points' => ['Azure AI Foundry: Relevance · Completeness · Safety', 'DeepEval: Hallucination · Answer Relevancy', 'RAGAS: Context Recall · Faithfulness', 'Custom Judge and Promptfoo: plug-in ready', 'All connected frameworks run in parallel on every experiment. Ethaika normalises scores across frameworks into a single pass/warn/fail signal — no custom glue code required.'], 'image' => 'images/site/architecture.webp'],
-                ['name' => 'Decision Dashboard', 'title' => 'Decision Dashboard', 'text' => 'Experiment results surfaced as business decisions, not raw metrics.', 'points' => ['High level summary and overall pass rate per platform', 'AI quality metrics, latency metrics, reliability and robustness', 'Token usage and cost, with the estimated cost of the next run', 'Platform comparison matrix with per-turn reasoning'], 'image' => 'images/site/trends-dashboard.webp'],
+                ['name' => 'Simulation Engine', 'title' => 'Simulation Engine', 'text' => 'Run realistic load-profiled experiments before production commitment.', 'points' => ['Tail latency exceeds SLA at peak load.', 'Ethaika recommends testing a lower-latency model under this load profile before production rollout.'], 'image' => 'images/site/simulation-engine.webp'],
+                ['name' => 'Eval Orchestration', 'title' => 'Plug & Play Evaluation Orchestration', 'text' => 'Connect your evaluation frameworks once. Run them together on every experiment.', 'points' => ['All connected frameworks run in parallel on every experiment.', 'Ethaika normalises scores across frameworks into a single pass/warn/fail signal — no custom glue code required.'], 'image' => 'images/site/architecture.webp'],
+                ['name' => 'Decision Dashboard', 'title' => 'Decision Dashboard', 'text' => 'Experiment results surfaced as business decisions, not raw metrics.', 'points' => ['High Level Summary', 'AI Quality Metrics', 'Latency Metrics', 'Reliability & Robustness', 'Token Usage & Cost', 'Platform Comparison Matrix'], 'image' => 'images/site/trends-dashboard.webp'],
                 ['name' => 'Run Review', 'title' => 'Run Review — Governance & Human-in-the-Loop', 'text' => 'Drill into every query, response, and evaluation score. Support human review before deployment.', 'points' => ['Reviewers can inspect every query, AI response, ground truth, and per-platform score before a deployment decision is approved.', 'Full audit trail maintained for governance and compliance requirements.'], 'image' => 'images/site/run-review.webp'],
             ],
             'after' => 'This transforms enterprise AI decisions from intuition to evidence.',

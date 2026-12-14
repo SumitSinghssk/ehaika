@@ -309,7 +309,7 @@
 
         <div class="relative z-10 flex items-center gap-3">
             <a href="{{ url('/#contact') }}" class="btn !min-h-[44px] !px-5 max-md:!hidden">Schedule Demo</a>
-            <a href="{{ route('contact') }}" class="btn !min-h-[38px] !gap-0 !rounded-full !px-4 !text-[0.875rem] md:!hidden">Book demo</a>
+            <a href="{{ route('contact') }}" class="btn !min-h-[38px] !gap-0 !rounded-full !px-4 !text-[0.875rem] md:!hidden">Schedule Demo</a>
         </div>
     </div>
 
@@ -396,8 +396,7 @@
             @endif
 
             <div class="bg-accent-tint mt-4 shrink-0 rounded-[18px] p-4">
-                <p class="text-[1rem] font-semibold">Talk to our team</p>
-                <p class="text-soft mt-1 text-[0.875rem]">See how Ethaika fits your AI evaluation workflow.</p>
+                <p class="text-[1rem] font-semibold">Start Your First Experiment</p>
                 <a href="{{ route('contact') }}" x-on:click="open = false" class="btn mt-3 w-full !rounded-[12px]">Schedule Demo</a>
             </div>
         </div>
