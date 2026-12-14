@@ -1,5 +1,4 @@
 @import 'tailwindcss' source(none);
-@import './content-blocks.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

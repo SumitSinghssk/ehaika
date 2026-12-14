@@ -138,4 +138,24 @@ class SystemHealthController extends Controller
             $left ? "Applied some updates, but {$left} could not run. Check Application logs." : count($pending).' database '.str('update')->plural(count($pending)).' applied.'
         );
     }
+
+    /** Make the smaller AVIF/WebP copies phones use, for every image the website shows. */
+    public function optimiseImages()
+    {
+        Gate::authorize('admin.system-health.manage');
+        @set_time_limit(600);
+
+        $images = app(\App\Support\ResponsiveImage::class);
+        $made = 0;
+        foreach ($images->missing(\App\Support\ResponsiveImage::allSiteImages()) as [$location, $path]) {
+            $made += $images->generate($location, $path);
+        }
+
+        $left = count($images->missing(\App\Support\ResponsiveImage::allSiteImages()));
+
+        return back()->with(
+            $left ? 'error' : 'success',
+            $left ? "Made {$made} image versions; {$left} image(s) could not be processed (check they are JPG, PNG or WebP)." : "Images optimised: {$made} smaller versions created for phones and tablets."
+        );
+    }
 }

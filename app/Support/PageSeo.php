@@ -7,9 +7,15 @@ use Illuminate\Support\Facades\Cache;
 
 class PageSeo
 {
+    /** All SEO records, read once per request. */
+    private static function all()
+    {
+        return once(fn () => rescue(fn () => Cache::remember('seo_all', now()->addHours(24), fn () => Seo::all()->keyBy('slug')), collect(), report: false));
+    }
+
     public static function current(?string $key = null): ?Seo
     {
-        $all = rescue(fn () => Cache::remember('seo_all', now()->addHours(24), fn () => Seo::all()->keyBy('slug')), collect(), report: false);
+        $all = self::all();
         $path = trim(request()->path(), '/') ?: '/';
 
         return $all[$path] ?? $all['/'.$path] ?? ($key ? $all[$key] ?? null : null);
@@ -17,7 +23,7 @@ class PageSeo
 
     public static function fallback(): ?Seo
     {
-        $all = rescue(fn () => Cache::remember('seo_all', now()->addHours(24), fn () => Seo::all()->keyBy('slug')), collect(), report: false);
+        $all = self::all();
 
         return $all['default-seo'] ?? null;
     }

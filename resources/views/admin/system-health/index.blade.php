@@ -81,6 +81,7 @@
         $pendingUpdates = \App\Http\Controllers\Admin\SystemHealthController::pendingMigrations();
         $storageLinked = is_link(public_path('storage')) || (file_exists(public_path('storage')) && realpath(public_path('storage')) === realpath(storage_path('app/public')));
         $canClearCache = auth()->user()->can('admin.settings.clear-cache');
+        $unoptimised = $canManage ? count(app(\App\Support\ResponsiveImage::class)->missing(\App\Support\ResponsiveImage::allSiteImages())) : 0;
     @endphp
 
     @if ($canManage || $canClearCache)
@@ -89,7 +90,7 @@
                 <h2 id="server-tools-title" class="text-sm font-semibold text-slate-900 dark:text-white">Server tools</h2>
                 <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">The jobs you would normally run in a terminal. Safe to use at any time.</p>
             </div>
-            <div class="grid divide-y divide-slate-100 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-slate-800">
+            <div class="grid divide-y divide-slate-100 md:grid-cols-2 md:divide-x md:divide-y-0 xl:grid-cols-4 dark:divide-slate-800">
                 @if ($canManage)
                     <div class="flex flex-col gap-3 p-5">
                         <div>
@@ -144,6 +145,35 @@
                                 @csrf
                                 <x-admin.button type="submit" icon="link" size="md">Create image link</x-admin.button>
                             </form>
+                        @endif
+                    </div>
+                @endif
+
+                @if ($canManage)
+                    <div class="flex flex-col gap-3 p-5">
+                        <div>
+                            <p class="text-sm font-medium text-slate-900 dark:text-white">Image sizes for phones</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                @if ($unoptimised)
+                                    {{ $unoptimised }} {{ str('image')->plural($unoptimised) }} {{ $unoptimised === 1 ? 'has' : 'have' }} no smaller copies yet, so phones download the full-size file.
+                                @else
+                                    Every image has small, fast copies for phones and tablets.
+                                @endif
+                            </p>
+                        </div>
+                        @if ($unoptimised)
+                            <form method="POST" action="{{ route('admin.system-health.optimise-images') }}" x-data="{ busy: false }" x-on:submit="busy = true">
+                                @csrf
+                                <x-admin.button type="submit" icon="image" size="md" x-bind:disabled="busy">
+                                    <span x-show="! busy">Optimise {{ $unoptimised }} {{ str('image')->plural($unoptimised) }}</span>
+                                    <span x-show="busy" x-cloak>Optimising, this can take a minute…</span>
+                                </x-admin.button>
+                            </form>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                <x-admin.icon name="check-circle" class="h-4 w-4" />
+                                Images optimised
+                            </span>
                         @endif
                     </div>
                 @endif

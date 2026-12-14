@@ -9,7 +9,7 @@
     $appName = rescue(fn () => Settings::appName(), config('app.name', 'Ethaika'), report: false);
     $logoSetting = rescue(fn () => Settings::logoLight(), null, report: false);
     $favicon = rescue(fn () => Settings::favicon(), null, report: false);
-    $logo = $logoSetting ?: asset('images/site/ethaika-logo.webp');
+    $logo = $logoSetting ?: media_url('images/site/ethaika-logo.webp', 'public');
 @endphp
 
 <!DOCTYPE html>

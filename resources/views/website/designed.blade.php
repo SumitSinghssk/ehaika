@@ -13,6 +13,12 @@
     $schema = $system && isset($system['schema']) ? ($system['schema'])($sections) : [];
 @endphp
 
+@if (collect(PageContent::segments($page->content))->contains(fn ($part) => $part[0] === 'html'))
+    @push('content-styles')
+        @vite('resources/css/content-blocks.css')
+    @endpush
+@endif
+
 <x-website
     :title="$system['meta_title'] ?? $page->title . ' · ' . \App\Helpers\Settings::appName()"
     :description="$system['description'] ?? \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $page->content))), 160)"

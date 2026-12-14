@@ -11,9 +11,21 @@ class Settings
 
     const CACHE_TTL = 60 * 60 * 24;
 
+    /** Kept for the rest of the request (pages ask for settings dozens of times). */
+    private static ?array $memo = null;
+
+    private static float $memoAt = 0;
+
     protected static function all(): array
     {
-        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
+        // Short expiry so long-running processes (queue workers) still see changes.
+        if (self::$memo !== null && microtime(true) - self::$memoAt < 5) {
+            return self::$memo;
+        }
+
+        self::$memoAt = microtime(true);
+
+        return self::$memo = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
             return Setting::all()
                 ->mapWithKeys(fn ($row) => [$row->key => $row->value])
                 ->toArray();
@@ -25,8 +37,15 @@ class Settings
         return data_get(self::all(), $key, $default);
     }
 
+    /** Forget the in-request copy only (tests, long-running processes). */
+    public static function forgetMemo(): void
+    {
+        self::$memo = null;
+    }
+
     public static function flush(): void
     {
+        self::$memo = null;
         Cache::forget(self::CACHE_KEY);
     }
 

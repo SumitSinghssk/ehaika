@@ -10,10 +10,11 @@
             <p class="text-soft px-6 pt-5 text-[0.875rem] font-medium">{{ $group['label'] }}</p>
             <ul class="grid grid-cols-3">
                 @foreach ($group['logos'] as $logo)
-                    @php([$logoUrl, $logoDims] = \App\Support\Sections::plainImage($logo['src']))
+                    @php([$logoUrl, $logoDims, $logoSet] = \App\Support\Sections::plainImage($logo['src']))
                     <li class="logo will-rise group flex flex-col items-center justify-start gap-3 px-3 pt-4 pb-6 text-center">
                         <img
                             src="{{ $logoUrl }}"
+                            @if ($logoSet) srcset="{{ $logoSet }}" sizes="96px" @endif
                             alt=""
                             {!! $logoDims !!}
                             loading="lazy"

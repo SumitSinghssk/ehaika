@@ -54,6 +54,7 @@ class Page extends Model
     protected static function booted(): void
     {
         static::saved(fn (Page $page) => ResponsiveImage::refreshFor($page));
+        static::saved(fn ($model) => ResponsiveImage::refreshContent($model));
 
         static::saving(fn (Page $page) => DefaultSeo::remember($page));
         static::saved(fn (Page $page) => DefaultSeo::sync($page));
