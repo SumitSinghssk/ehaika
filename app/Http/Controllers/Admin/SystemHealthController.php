@@ -66,7 +66,7 @@ class SystemHealthController extends Controller
 
         return $failed === []
             ? back()->with('success', 'Storage link created. Uploaded files are now publicly reachable.')
-            : back()->with('error', 'The link could not be created. Run php artisan storage:link on the server (on Windows, as administrator).');
+            : back()->with('error', 'Your hosting doesn\'t allow the link. Uploaded images still show, because the website serves them itself; it is just a little slower. Your hosting support can enable symbolic links if you want the faster setup.');
     }
 
     public function retryFailed(Request $request)
@@ -93,5 +93,46 @@ class SystemHealthController extends Controller
 
         return redirect()->to(route('admin.system-health.index').'#queue')
             ->with('success', $validated['id'] === 'all' ? 'All failed jobs were deleted.' : 'The failed job was deleted.');
+    }
+
+    /** Names of migrations that haven't run yet (database updates waiting to be applied). */
+    public static function pendingMigrations(): array
+    {
+        return rescue(function () {
+            $migrator = app('migrator');
+            if (! $migrator->repositoryExists()) {
+                return ['(database not set up)'];
+            }
+            $files = $migrator->getMigrationFiles(array_merge([database_path('migrations')], $migrator->paths()));
+
+            return array_values(array_diff(array_keys($files), $migrator->getRepository()->getRan()));
+        }, [], report: false);
+    }
+
+    /** Apply waiting database updates: for hosts where there is no terminal to run "php artisan migrate". */
+    public function migrate()
+    {
+        Gate::authorize('admin.system-health.manage');
+
+        $pending = self::pendingMigrations();
+        if ($pending === []) {
+            return back()->with('success', 'The database is already up to date.');
+        }
+
+        try {
+            Artisan::call('migrate', ['--force' => true]);
+            Artisan::call('view:clear');
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'The database update stopped: '.$e->getMessage().' Nothing after that step was changed. Make a backup and contact your developer.');
+        }
+
+        $left = count(self::pendingMigrations());
+
+        return back()->with(
+            $left ? 'error' : 'success',
+            $left ? "Applied some updates, but {$left} could not run. Check Application logs." : count($pending).' database '.str('update')->plural(count($pending)).' applied.'
+        );
     }
 }

@@ -78,7 +78,7 @@
                             location="storage"
                             sizes="(min-width: 1280px) 1180px, 94vw"
                             priority
-                            class="aspect-[16/9] object-cover"
+                            class="aspect-[16/10] object-cover"
                         />
                     </figure>
                 @endif

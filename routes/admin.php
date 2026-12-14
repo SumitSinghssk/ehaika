@@ -248,6 +248,7 @@ Route::middleware('log.admin.activity')->prefix('admin')->name('admin.')->group(
             Route::get('sizes', 'sizes')->name('sizes');
             Route::post('mail-check', 'mailCheck')->middleware('throttle:6,1')->name('mail-check');
             Route::post('storage-link', 'storageLink')->name('storage-link');
+            Route::post('migrate', 'migrate')->middleware('throttle:6,1')->name('migrate');
             Route::post('failed-jobs/retry', 'retryFailed')->name('failed-jobs.retry');
             Route::delete('failed-jobs', 'deleteFailed')->name('failed-jobs.delete');
         });

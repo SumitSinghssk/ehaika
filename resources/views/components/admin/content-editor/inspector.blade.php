@@ -13,7 +13,7 @@
 <template x-if="block.type === 'banner'">
     <div>
         <x-admin.content-editor.section title="Image">
-            <x-admin.content-editor.image model="block.image" focus="block.focus" />
+            <x-admin.content-editor.image model="block.image" focus="block.focus" hint="Shown 4:3. Use 1200 × 900 px; the focus setting picks which part stays in view." />
             <x-admin.content-editor.segmented
                 label="Image position"
                 get="block.reverse ? 'right' : 'left'"
@@ -69,7 +69,7 @@
             >
                 <x-admin.content-editor.text label="Title" model="item.title" />
                 <x-admin.content-editor.rich label="Text" model="item.text" rows="3" />
-                <x-admin.content-editor.image label="Image" model="item.image" optional />
+                <x-admin.content-editor.image label="Image" model="item.image" optional hint="Shown 16:10. Use 1200 × 750 px." />
             </x-admin.content-editor.items>
         </x-admin.content-editor.section>
         <x-admin.content-editor.layout noun="cards" />
@@ -90,7 +90,7 @@
                 min="1"
                 max="4"
             >
-                <x-admin.content-editor.image model="item.image" />
+                <x-admin.content-editor.image model="item.image" hint="Shown tall, 4:5. Use 960 × 1200 px (portrait)." />
                 <x-admin.content-editor.text label="Caption" model="item.caption" placeholder="Optional, shown on the image" />
             </x-admin.content-editor.items>
         </x-admin.content-editor.section>
@@ -101,7 +101,7 @@
 <template x-if="block.type === 'wide'">
     <div>
         <x-admin.content-editor.section title="Image">
-            <x-admin.content-editor.image model="block.image" focus="block.focus" />
+            <x-admin.content-editor.image model="block.image" focus="block.focus" hint="Shown 16:9, full width. Use 1920 × 1080 px." />
         </x-admin.content-editor.section>
         <x-admin.content-editor.section title="Text over the image">
             <x-admin.content-editor.text label="Headline" model="block.heading" placeholder="Optional" />
@@ -392,7 +392,7 @@
             />
         </x-admin.content-editor.section>
         <x-admin.content-editor.section title="Cover image">
-            <x-admin.content-editor.image label="Cover" model="block.image" optional />
+            <x-admin.content-editor.image label="Cover" model="block.image" optional hint="Use the same shape as the video, e.g. 1920 × 1080 px for 16:9." />
             <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
                 Shown until someone presses play. YouTube videos use their own thumbnail when this is empty.
             </p>
@@ -427,7 +427,7 @@
                 max="24"
             >
                 <x-admin.content-editor.text label="Name" model="item.name" hint="Shown as text if there is no image." />
-                <x-admin.content-editor.image label="Logo image" model="item.image" optional />
+                <x-admin.content-editor.image label="Logo image" model="item.image" optional hint="Never cropped. A transparent PNG, about 400 × 160 px." />
                 <x-admin.content-editor.text label="Link" model="item.url" placeholder="Optional, https://…" />
             </x-admin.content-editor.items>
             <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">PNG or SVG logos on a transparent background look best.</p>
@@ -441,9 +441,9 @@
 <template x-if="block.type === 'beforeafter'">
     <div>
         <x-admin.content-editor.section title="Images">
-            <x-admin.content-editor.image label="Before" model="block.before" />
+            <x-admin.content-editor.image label="Before" model="block.before" hint="Use the same size for both images, matching the shape chosen below." />
             <x-admin.content-editor.text label="Before label" model="block.beforeLabel" placeholder="Before" />
-            <x-admin.content-editor.image label="After" model="block.after" />
+            <x-admin.content-editor.image label="After" model="block.after" hint="Use the same size for both images, matching the shape chosen below." />
             <x-admin.content-editor.text label="After label" model="block.afterLabel" placeholder="After" />
             <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">Use two images of the same size for the cleanest result.</p>
         </x-admin.content-editor.section>

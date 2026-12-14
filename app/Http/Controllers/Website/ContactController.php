@@ -37,6 +37,10 @@ class ContactController extends Controller
             'subject' => ['required', Rule::in(array_keys(self::SUBJECTS))],
             'message' => ['required', 'string', 'min:10', 'max:5000'],
         ], [
+            'name.required' => 'Please enter your name.',
+            'email.required' => 'Please enter your email address.',
+            'email.email' => 'Please enter a valid email address, like name@company.com.',
+            'message.required' => 'Please tell us how we can help.',
             'phone.regex' => 'Enter a phone number using digits, spaces and + ( ) - only.',
             'message.min' => 'Tell us a little more about your AI use case (at least 10 characters).',
         ]);

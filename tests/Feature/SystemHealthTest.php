@@ -244,3 +244,17 @@ test('the copyable report and the artisan command list every group', function ()
 
     $this->artisan('health:check')->expectsOutputToContain('Scheduler')->expectsOutputToContain('checks passed');
 });
+
+test('database updates can be applied from the admin by people who manage system health only', function () {
+    $viewer = tap(\App\Models\User::factory()->create())->givePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate('admin.system-health.view', 'web'));
+    $this->actingAs($viewer)->post(route('admin.system-health.migrate'))->assertForbidden();
+
+    $manager = tap(\App\Models\User::factory()->create())->givePermissionTo([
+        \Spatie\Permission\Models\Permission::findOrCreate('admin.system-health.view', 'web'),
+        \Spatie\Permission\Models\Permission::findOrCreate('admin.system-health.manage', 'web'),
+    ]);
+
+    expect(\App\Http\Controllers\Admin\SystemHealthController::pendingMigrations())->toBe([]);
+    $this->actingAs($manager)->post(route('admin.system-health.migrate'))->assertSessionHas('success', 'The database is already up to date.');
+    $this->actingAs($manager)->get(route('admin.system-health.index'))->assertOk()->assertSee('Server tools')->assertSee('Database is current');
+});
