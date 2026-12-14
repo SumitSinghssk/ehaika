@@ -15,5 +15,7 @@ abstract class TestCase extends BaseTestCase
         }
 
         parent::setUp();
+
+        \App\Helpers\Settings::forgetMemo();
     }
 }

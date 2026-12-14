@@ -3,6 +3,10 @@
 
 @endphp
 
+@push('content-styles')
+    @vite('resources/css/content-blocks.css')
+@endpush
+
 <x-website
     title="Gallery · Ethaika"
     description="Explore moments, people and milestones from the Ethaika community."

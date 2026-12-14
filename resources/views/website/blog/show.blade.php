@@ -24,6 +24,10 @@
     );
 @endphp
 
+@push('content-styles')
+    @vite('resources/css/content-blocks.css')
+@endpush
+
 <x-website
     :title="$blog->title . ' · Ethaika'"
     :description="$blog->summary(160)"

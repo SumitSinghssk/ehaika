@@ -51,7 +51,7 @@
 
     $name = Settings::appName();
     $logoSetting = Settings::logoLight();
-    $logo = $logoSetting ?: asset('images/site/ethaika-logo.webp');
+    $logo = $logoSetting ?: media_url('images/site/ethaika-logo.webp', 'public');
     $logoInk = $logoSetting ? '' : 'brightness-0';
     $isCurrent = fn (?string $url) => filled($url) && rtrim($url, '/') === rtrim(url()->current(), '/');
 

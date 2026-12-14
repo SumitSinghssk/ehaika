@@ -212,13 +212,7 @@ Schedule::command('health:check')->hourly();
 
 Artisan::command('images:responsive {--force : Rebuild versions that already exist}', function () {
     $images = app(ResponsiveImage::class);
-    $jobs = collect(glob(public_path('images/site/*.{webp,jpg,jpeg,png}'), GLOB_BRACE))
-        ->map(fn ($file) => ['public', 'images/site/'.basename($file)])
-        ->merge(Blog::withTrashed()->whereNotNull('featured_image')->pluck('featured_image')->map(fn ($p) => ['storage', $p]))
-        ->merge(Page::withTrashed()->whereNotNull('featured_image')->pluck('featured_image')->map(fn ($p) => ['storage', $p]))
-        ->merge(Blog::withTrashed()->pluck('content')->merge(Page::withTrashed()->pluck('content'))
-            ->flatMap(fn ($html) => ResponsiveImage::contentPaths($html))->map(fn ($p) => ['storage', $p]))
-        ->unique(fn ($job) => implode(':', $job));
+    $jobs = collect(ResponsiveImage::allSiteImages());
 
     $made = 0;
     foreach ($jobs as [$location, $path]) {

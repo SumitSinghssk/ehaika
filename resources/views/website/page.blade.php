@@ -6,6 +6,10 @@
     [$body, $closingCta] = $sections ? PageContent::splitClosingCta($page->content) : [$page->content, null];
 @endphp
 
+@push('content-styles')
+    @vite('resources/css/content-blocks.css')
+@endpush
+
 <x-website
     :title="$page->title . ' · Ethaika'"
     :description="\Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $page->content))), 160)"

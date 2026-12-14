@@ -106,6 +106,78 @@ class ResponsiveImage
         return array_map('rawurldecode', $m[1]);
     }
 
+    /**
+     * Every [location, path] image used in a page or post body: <img> tags in builder
+     * content and the image fields of designed sections.
+     */
+    public static function imagesIn(?string $html): array
+    {
+        $html = PageContent::localizeStorageUrls($html);
+        $found = array_map(fn ($p) => ['storage', $p], self::contentPaths($html));
+
+        foreach (PageContent::segments($html) as $part) {
+            if ($part[0] !== 'section') {
+                continue;
+            }
+            array_walk_recursive($part[2], function ($value) use (&$found) {
+                if (is_string($value) && preg_match('~\.(jpe?g|png|webp)(\?.*)?$~i', $value)) {
+                    [$location, $path] = Sections::image($value);
+                    if ($location) {
+                        $found[] = [$location, strtok($path, '?')];
+                    }
+                }
+            });
+        }
+
+        return collect($found)->unique(fn ($job) => implode(':', $job))->values()->all();
+    }
+
+    /** Every image the website shows: theme images, featured images and images in content. */
+    public static function allSiteImages(): array
+    {
+        $images = collect(glob(public_path('images/site/*.{webp,jpg,jpeg,png}'), GLOB_BRACE) ?: [])
+            ->map(fn ($file) => ['public', 'images/site/'.basename($file)]);
+
+        foreach ([\App\Models\Blog::class, \App\Models\Page::class] as $model) {
+            $images = $images
+                ->merge($model::query()->whereNotNull('featured_image')->pluck('featured_image')->map(fn ($p) => ['storage', $p]))
+                ->merge($model::query()->pluck('content')->flatMap(fn ($html) => self::imagesIn($html)));
+        }
+
+        return $images->unique(fn ($job) => implode(':', $job))->values()->all();
+    }
+
+    /** Images that still have no smaller copies (phones then download the full-size file). */
+    public function missing(array $images): array
+    {
+        return array_values(array_filter($images, function ($job) {
+            [$location, $path] = $job;
+            $source = rescue(fn () => $this->library->absolutePath($location, $path), null, report: false);
+            $size = $source && is_file($source) && $this->supported($path) ? @getimagesize($source) : false;
+            if (! $size || $size[0] <= self::WIDTHS[0]) {
+                return false;
+            }
+
+            return ! Storage::disk('public')->exists($this->variantPath($location, $path, self::WIDTHS[0], 'webp'));
+        }));
+    }
+
+    /** Make the copies for a page or post body right after the response is sent. */
+    public static function refreshContent(Model $model): void
+    {
+        if (! $model->wasRecentlyCreated && ! $model->wasChanged('content')) {
+            return;
+        }
+
+        $html = (string) $model->getAttribute('content');
+        dispatch(function () use ($html) {
+            $images = app(self::class);
+            foreach (self::imagesIn($html) as [$location, $path]) {
+                $images->generate($location, $path);
+            }
+        })->afterResponse();
+    }
+
     public function generate(string $location, string $path, bool $force = false): int
     {
         $path = ltrim(str_replace('\\', '/', $path), '/');

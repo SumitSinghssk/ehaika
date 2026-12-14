@@ -194,11 +194,14 @@ class Sections
     {
         [$location, $path] = self::image($value);
 
-        if ($location === 'public') {
-            return [asset($path), ResponsiveImage::dimensions($path)];
+        if (! $location) {
+            return [$path, '', ''];
         }
 
-        return [$location ? (string) media_url($path, $location) : $path, $location ? ResponsiveImage::dimensions($path, $location) : ''];
+        // Versioned URL (cached for a year) plus the small WebP copies, so a 48px logo isn't a full-size file.
+        $info = app(ResponsiveImage::class)->sources($location, $path);
+
+        return [(string) media_url($path, $location), ResponsiveImage::dimensions($path, $location), $info['sets']['webp'] ?? ''];
     }
 
     public static function imageUrl(?string $value): string

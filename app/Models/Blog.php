@@ -77,6 +77,7 @@ class Blog extends Model
     protected static function booted(): void
     {
         static::saved(fn (Blog $blog) => ResponsiveImage::refreshFor($blog));
+        static::saved(fn ($model) => ResponsiveImage::refreshContent($model));
 
         static::saving(fn (Blog $blog) => DefaultSeo::remember($blog));
         static::saved(fn (Blog $blog) => DefaultSeo::sync($blog));
