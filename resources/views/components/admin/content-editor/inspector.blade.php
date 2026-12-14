@@ -338,9 +338,12 @@
             <x-admin.content-editor.toggle label="Phone numbers" model="block.show.phone" />
             <x-admin.content-editor.toggle label="Addresses" model="block.show.address" />
             <x-admin.content-editor.toggle label="Social links" model="block.show.social" />
+            <x-admin.content-editor.toggle label="Map" model="block.show.map" hint="From the first address that has a Google Maps embed." />
             <x-admin.content-editor.segmented label="Look" model="block.design" :options="['cards' => 'Cards', 'inline' => 'Simple list']" />
             <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
-                Always shows the latest details from Settings → Basic info, so you only update them in one place.
+                Always shows the latest details from
+                <a href="{{ route('admin.settings.index', ['tab' => 'basic']) }}" target="_blank" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Settings → Business profile</a>,
+                so you only update them in one place.
             </p>
         </x-admin.content-editor.section>
     </div>

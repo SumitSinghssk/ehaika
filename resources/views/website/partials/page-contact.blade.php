@@ -5,6 +5,7 @@
     $phones = in_array('phone', $show, true) ? SiteContact::phones() : collect();
     $addresses = in_array('address', $show, true) ? SiteContact::addresses() : collect();
     $socials = in_array('social', $show, true) ? SiteContact::socials() : collect();
+    $map = in_array('map', $show, true) ? SiteContact::addresses()->firstWhere('map') : null;
     $icon = [
         'mail' => '<rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" />',
         'phone' => '<path d="M5 4.5h3.2l1.6 4-2 1.3a10.5 10.5 0 0 0 6.4 6.4l1.3-2 4 1.6V19a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5Z" />',
@@ -16,8 +17,11 @@
         ->concat($addresses->map(fn ($a) => ['icon' => 'pin', 'label' => $a['label'] ?: 'Address', 'value' => $a['text'], 'href' => $a['directions'], 'external' => true]));
 @endphp
 
-@if ($items->isNotEmpty() || $socials->isNotEmpty())
+@if ($items->isNotEmpty() || $socials->isNotEmpty() || $map)
     <div class="ps-contactinfo-mount" data-show="{{ implode(',', $show) }}">
+        <div @class(['ps-contact-layout', 'ps-contact-layout--map' => $map && ($items->isNotEmpty() || $socials->isNotEmpty())])>
+        @if ($items->isNotEmpty() || $socials->isNotEmpty())
+        <div class="ps-contact-details">
         @if ($items->isNotEmpty())
             <ul class="ps-contact-grid">
                 @foreach ($items as $item)
@@ -41,6 +45,21 @@
         @if ($socials->isNotEmpty())
             <x-website.social-icons :socials="$socials" class="ps-contact-social" />
         @endif
+        </div>
+        @endif
+
+        @if ($map)
+            <figure class="ps-contact-map">
+                <iframe
+                    src="{{ $map['map'] }}"
+                    title="Map: {{ $map['label'] ?: $map['text'] }}"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen
+                ></iframe>
+            </figure>
+        @endif
+        </div>
     </div>
 @else
     <div class="ps-contactinfo-mount ps-contactinfo-empty" data-show="{{ implode(',', $show) }}"></div>

@@ -72,7 +72,7 @@ export const BLOCK_INFO = {
     beforeafter: { name: 'Before / after', description: 'Drag a slider to compare two images.' },
     gallery: { name: 'Gallery', description: 'Shows one of your admin galleries, with a full-screen viewer.' },
     form: { name: 'Form', description: 'Contact or custom form. Answers arrive in Enquiries.' },
-    contactinfo: { name: 'Contact details', description: 'Email, phone, address and social links from Settings.' },
+    contactinfo: { name: 'Location & contact details', description: 'Address with a map, email, phone and social links, always taken from Settings.' },
     announce: { name: 'Announcement bar', description: 'A slim coloured strip with a short message and link.' },
     section: { name: 'Page section', description: 'A designed section from the site’s own pages.' },
 };
@@ -114,7 +114,8 @@ export const BLOCK_GROUPS = [
     { id: 'media', label: 'Images & media', types: ['banner', 'wide', 'tiles', 'video', 'beforeafter', 'logos'] },
     { id: 'cards', label: 'Cards & grids', types: ['features'] },
     { id: 'tables', label: 'Pricing & tables', types: ['pricing', 'table'] },
-    { id: 'actions', label: 'Calls to action', types: ['cta', 'form', 'contactinfo', 'announce'] },
+    { id: 'actions', label: 'Calls to action', types: ['cta', 'form', 'announce'] },
+    { id: 'contact', label: 'Contact & location', types: ['contactinfo'] },
 ];
 
 export const BLOCK_ORDER = BLOCK_GROUPS.flatMap((group) => group.types);
@@ -373,7 +374,7 @@ export function createBlock(type, ctx, n = 0) {
                 type,
                 heading: 'Contact us',
                 intro: '',
-                show: { email: true, phone: true, address: true, social: true },
+                show: { email: true, phone: true, address: true, social: true, map: true },
                 design: 'cards',
             };
         case 'announce':
@@ -1078,24 +1079,50 @@ function formPreview(def) {
     return `<div class="ps-form-grid">${fields}</div><p class="ps-form-actions"><span class="ps-btn">${esc(def.submit)}</span></p>`;
 }
 
+const CONTACT_ICONS = {
+    Email: '<rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" />',
+    Phone: '<path d="M5 4.5h3.2l1.6 4-2 1.3a10.5 10.5 0 0 0 6.4 6.4l1.3-2 4 1.6V19a1.5 1.5 0 0 1-1.6 1.5A15.5 15.5 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5Z" />',
+    Address: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.4" />',
+};
+
+// Builder preview with the real values from Settings, so people see the finished block.
 function contactPreview(show, contact) {
     const rows = [];
-    const card = (label, value) =>
-        `<div class="ps-contact-item"><span class="ps-contact-label">${esc(label)}</span><span class="ps-contact-value">${esc(value)}</span></div>`;
-    if (show.includes('email'))
-        (contact.emails?.length ? contact.emails : ['Add an email in Settings → Contact']).forEach((email) => rows.push(card('Email', email)));
-    if (show.includes('phone'))
-        (contact.phones?.length ? contact.phones : ['Add a phone in Settings → Contact']).forEach((phone) => rows.push(card('Phone', phone)));
-    if (show.includes('address'))
-        (contact.addresses?.length ? contact.addresses : ['Add an address in Settings → Addresses']).forEach((address) =>
-            rows.push(card('Address', address)),
-        );
+    const card = (kind, label, value, missing = false) =>
+        `<li><div class="ps-contact-item"${missing ? ' style="border-style:dashed"' : ''}><span class="ps-contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${CONTACT_ICONS[kind]}</svg></span><span class="ps-contact-text"><span class="ps-contact-label">${esc(label)}</span><span class="ps-contact-value"${missing ? ' style="font-weight:500;color:var(--ps-muted)"' : ''}>${esc(value)}</span></span></div></li>`;
+
+    if (show.includes('email')) {
+        contact.emails?.length
+            ? contact.emails.forEach((email) => rows.push(card('Email', 'Email', email)))
+            : rows.push(card('Email', 'Email', 'Add an email in Settings → Business profile', true));
+    }
+    if (show.includes('phone')) {
+        contact.phones?.length
+            ? contact.phones.forEach((phone) => rows.push(card('Phone', 'Phone', phone)))
+            : rows.push(card('Phone', 'Phone', 'Add a phone number in Settings → Business profile', true));
+    }
+    if (show.includes('address')) {
+        contact.addressList?.length
+            ? contact.addressList.forEach((address) => rows.push(card('Address', address.label || 'Address', address.text)))
+            : contact.addresses?.length
+              ? contact.addresses.forEach((address) => rows.push(card('Address', 'Address', address)))
+              : rows.push(card('Address', 'Address', 'Add an address in Settings → Business profile', true));
+    }
+
     const social =
         show.includes('social') && contact.socials?.length
             ? `<p class="ps-contact-social">${contact.socials.map((item) => `<span class="ps-contact-chip">${esc(item)}</span>`).join('')}</p>`
             : '';
+    const details = rows.length || social ? `<div class="ps-contact-details"><ul class="ps-contact-grid">${rows.join('')}</ul>${social}</div>` : '';
 
-    return `<div class="ps-contact-grid">${rows.join('')}</div>${social}`;
+    let map = '';
+    if (show.includes('map')) {
+        map = contact.map
+            ? `<figure class="ps-contact-map"><iframe src="${esc(contact.map)}" title="Map" loading="lazy" tabindex="-1"></iframe></figure>`
+            : '<figure class="ps-contact-map ps-contact-map-empty">Add a Google Maps embed to an address in Settings → Business profile to show a map here.</figure>';
+    }
+
+    return `<div class="ps-contact-layout${map && details ? ' ps-contact-layout--map' : ''}">${details}${map}</div>`;
 }
 
 export const TABLE_DESIGNS = { clean: 'Clean', striped: 'Striped', bordered: 'Bordered', compare: 'Compare', dark: 'Dark head' };
@@ -1314,7 +1341,7 @@ function renderInner(block, opts) {
             const show = Object.entries(block.show ?? {})
                 .filter(([, on]) => on)
                 .map(([part]) => part)
-                .filter((part) => ['email', 'phone', 'address', 'social'].includes(part));
+                .filter((part) => ['email', 'phone', 'address', 'social', 'map'].includes(part));
             const design = block.design === 'inline' ? 'inline' : 'cards';
             const mount = `<div class="ps-contactinfo-mount" data-show="${show.join(',')}">`;
 
@@ -1896,7 +1923,7 @@ function parseBlock(el) {
             type: 'contactinfo',
             heading: text(el.querySelector(':scope > .ps-heading')),
             intro: inlineOf(el.querySelector('.ps-contactinfo-intro')),
-            show: Object.fromEntries(['email', 'phone', 'address', 'social'].map((part) => [part, show.includes(part)])),
+            show: Object.fromEntries(['email', 'phone', 'address', 'social', 'map'].map((part) => [part, show.includes(part)])),
             design: has('ps-contactinfo--inline') ? 'inline' : 'cards',
         };
     }

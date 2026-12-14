@@ -10,7 +10,7 @@
 @php
     use App\Support\FormField;
 
-    $html = (string) FormField::old($name, $value);
+    $html = \App\Support\PageContent::localizeStorageUrls((string) FormField::old($name, $value));
     $message = $errors->first($name);
     $noun = $kind === 'blog' ? 'post' : 'page';
     $config = [
@@ -59,6 +59,11 @@
                 'socials' => \App\Support\SiteContact::socials()
                     ->pluck('label')
                     ->all(),
+                'addressList' => \App\Support\SiteContact::addresses()
+                    ->map(fn ($a) => ['label' => $a['label'], 'text' => $a['text']])
+                    ->values()
+                    ->all(),
+                'map' => \App\Support\SiteContact::addresses()->firstWhere('map')['map'] ?? null,
             ],
             [],
             report: false,

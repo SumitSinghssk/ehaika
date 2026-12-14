@@ -96,9 +96,41 @@ class PageContent
         return $out;
     }
 
+    /**
+     * Uploads are saved in content as absolute URLs (…/storage/…). When the site moves
+     * (temporary domain → ethaika.com, or another folder), point them at this site again,
+     * but only for files that really exist in this site's storage.
+     */
+    public static function localizeStorageUrls(?string $html): string
+    {
+        $html = (string) $html;
+        if (! str_contains($html, '/storage/')) {
+            return $html;
+        }
+
+        $base = rtrim(asset('storage'), '/');
+
+        return preg_replace_callback(
+            '~(?:https?:)?//[^\s"\'<>()]+?/storage/([^\s"\'<>()?#]+)(\?[^\s"\'<>()#]*)?~i',
+            function (array $m) use ($base) {
+                if (str_starts_with($m[0], $base.'/')) {
+                    return $m[0];
+                }
+                $path = rawurldecode($m[1]);
+                if (str_contains($path, '..') || ! \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+                    return $m[0];
+                }
+
+                return $base.'/'.$m[1].($m[2] ?? '');
+            },
+            $html,
+        );
+    }
+
     public static function render(?string $html, bool $introAsTitle = false, string $sizes = '(min-width: 1024px) 720px, 92vw', ?Model $owner = null): string
     {
-        $html = self::withoutPlaceholders((string) $html);
+        $html = self::localizeStorageUrls((string) $html);
+        $html = self::withoutPlaceholders($html);
         $html = self::withGalleries($html);
 
         if ($introAsTitle && self::opensWithIntro($html)) {
@@ -137,7 +169,7 @@ class PageContent
         }
 
         return preg_replace_callback('~<div class="ps-contactinfo-mount" data-show="([a-z,]*)"></div>~', function (array $m) {
-            $show = array_values(array_intersect(['email', 'phone', 'address', 'social'], explode(',', $m[1])));
+            $show = array_values(array_intersect(['email', 'phone', 'address', 'social', 'map'], explode(',', $m[1])));
 
             return view('website.partials.page-contact', ['show' => $show])->render();
         }, $html);

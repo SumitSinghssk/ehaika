@@ -350,7 +350,7 @@ export default function registerContentEditor(Alpine) {
         },
 
         get summaryHtml() {
-            if (!this.html.includes('ps-section-mount')) return this.html;
+            if (!/ps-section-mount|ps-contactinfo-mount|ps-form-mount|data-gallery-items/.test(this.html)) return this.html;
 
             return parse(this.html)
                 .map((block) => renderBlock(block, { preview: true, galleries: config.galleries || [], contact: config.contact || {} }))
