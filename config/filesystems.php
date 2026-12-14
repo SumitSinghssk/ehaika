@@ -17,7 +17,7 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            'root' => uploads_path(), // public/storage: no symlink needed
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
@@ -39,8 +39,7 @@ return [
 
     ],
 
-    'links' => [
-        public_path('storage') => storage_path('app/public'),
-    ],
+    // Uploads live in public/storage itself (see uploads_path()), so no symlink is needed.
+    'links' => [],
 
 ];

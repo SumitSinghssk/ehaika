@@ -3,7 +3,7 @@
 return [
 
     'roots' => [
-        'storage' => storage_path('app/public'),
+        'storage' => uploads_path(),
         'public' => public_path(),
     ],
 

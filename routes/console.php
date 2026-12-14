@@ -25,6 +25,13 @@ use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
+/*
+ * Scheduled commands run inside the scheduler's own process. Laravel would normally
+ * start a new process for each one (proc_open), which shared hosting such as
+ * Hostinger disables, so they silently never ran there.
+ */
+$inProcess = fn (string $command): \Illuminate\Console\Scheduling\CallbackEvent => Schedule::call(fn () => Artisan::call($command))->name($command);
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
@@ -33,13 +40,13 @@ Artisan::command('gallery:prune-uploads', function () {
     $this->info(GalleryUpload::pruneStale().' unfinished upload(s) removed.');
 })->purpose('Delete abandoned chunked gallery uploads');
 
-Schedule::command('gallery:prune-uploads')->hourly();
+$inProcess('gallery:prune-uploads')->hourly();
 
 Artisan::command('trash:purge', function () {
     $this->info(app(TrashManager::class)->purge().' item(s) permanently deleted from the trash.');
 })->purpose('Permanently delete old items from the admin trash');
 
-Schedule::command('trash:purge')->daily();
+$inProcess('trash:purge')->daily();
 
 Artisan::command('backup:run {--scheduled : Only run when the admin schedule says a backup is due} {--database-only} {--files-only}', function () {
     $runner = app(BackupRunner::class);
@@ -74,7 +81,7 @@ Artisan::command('backup:run {--scheduled : Only run when the admin schedule say
         : $this->error('Backup failed: '.$backup->error);
 })->purpose('Make a backup (database + uploaded files), or the scheduled one when it is due');
 
-Schedule::command('backup:run --scheduled')->everyMinute()->withoutOverlapping(720);
+$inProcess('backup:run --scheduled')->everyMinute()->withoutOverlapping(720);
 
 Schedule::call(fn () => NotFoundController::prune())->daily()->name('not-found:prune');
 
@@ -205,10 +212,10 @@ Artisan::command('security:purge', function (Firewall $firewall) {
     $this->info($firewall->purge().' old blocked request(s) removed from the log.');
 })->purpose('Delete old entries from the blocked-requests log and expired IP blocks');
 
-Schedule::command('security:purge')->daily();
+$inProcess('security:purge')->daily();
 
 Schedule::call(fn () => SystemHealth::recordScheduler())->everyMinute()->name('health:heartbeat');
-Schedule::command('health:check')->hourly();
+$inProcess('health:check')->hourly();
 
 Artisan::command('images:responsive {--force : Rebuild versions that already exist}', function () {
     $images = app(ResponsiveImage::class);

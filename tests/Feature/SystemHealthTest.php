@@ -258,3 +258,26 @@ test('database updates can be applied from the admin by people who manage system
     $this->actingAs($manager)->post(route('admin.system-health.migrate'))->assertSessionHas('success', 'The database is already up to date.');
     $this->actingAs($manager)->get(route('admin.system-health.index'))->assertOk()->assertSee('Server tools')->assertSee('Database is current');
 });
+
+test('uploads still in the old folder are listed and moved into public/storage, keeping the originals', function () {
+    $tmp = sys_get_temp_dir().'/uploads-move-'.uniqid();
+    @mkdir("{$tmp}/public/storage", 0777, true);
+    @mkdir("{$tmp}/storage/app/public/blogs", 0777, true);
+    file_put_contents("{$tmp}/storage/app/public/blogs/cover.jpg", 'img');
+    file_put_contents("{$tmp}/storage/app/public/.gitignore", '*');
+    app()->usePublicPath("{$tmp}/public");
+    app()->useStoragePath("{$tmp}/storage");
+
+    expect(str_replace("\\", "/", uploads_path()))->toBe(str_replace("\\", "/", "{$tmp}/public/storage"))
+        ->and(\App\Services\Health\SystemHealth::uploadsToMove())->toBe(['blogs/cover.jpg']);
+
+    $manager = tap(\App\Models\User::factory()->create())->givePermissionTo([
+        \Spatie\Permission\Models\Permission::findOrCreate('admin.system-health.view', 'web'),
+        \Spatie\Permission\Models\Permission::findOrCreate('admin.system-health.manage', 'web'),
+    ]);
+    $this->actingAs($manager)->post(route('admin.system-health.move-uploads'))->assertSessionHas('success');
+
+    expect(file_get_contents("{$tmp}/public/storage/blogs/cover.jpg"))->toBe('img')
+        ->and(is_file("{$tmp}/storage/app/public/blogs/cover.jpg"))->toBeTrue()
+        ->and(\App\Services\Health\SystemHealth::uploadsToMove())->toBe([]);
+});

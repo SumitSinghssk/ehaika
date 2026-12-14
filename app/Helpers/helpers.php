@@ -5,6 +5,19 @@ use App\Models\Notification;
 use App\Services\Media\MediaLibrary;
 use App\Support\LocalTime;
 
+if (! function_exists('uploads_path')) {
+    /**
+     * Where uploaded files are stored: public/storage, served directly by the web server.
+     * (Hosting such as Hostinger can't create the usual storage symlink.)
+     */
+    function uploads_path(string $path = ''): string
+    {
+        $root = public_path('storage');
+
+        return $path === '' ? $root : $root.DIRECTORY_SEPARATOR.ltrim($path, '/\\');
+    }
+}
+
 if (! function_exists('settings')) {
     function settings(?string $key = null, mixed $default = null): mixed
     {

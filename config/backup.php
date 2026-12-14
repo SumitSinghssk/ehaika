@@ -2,7 +2,7 @@
 
 return [
 
-    'files_root' => storage_path('app/public'),
+    'files_root' => uploads_path(),
 
     'disk' => 'local',
     'directory' => 'backups',
