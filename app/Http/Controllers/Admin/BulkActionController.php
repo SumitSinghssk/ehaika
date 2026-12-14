@@ -72,7 +72,7 @@ class BulkActionController extends Controller
         $skipped = [];
 
         foreach ($modelClass::whereKey(array_unique($data['ids']))->get() as $model) {
-            if ($reason = $this->refuse($type, $model, $request->user())) {
+            if ($reason = $this->refuse($type, $model, $request->user(), $data['action'])) {
                 $skipped[] = $reason;
 
                 continue;
@@ -99,8 +99,12 @@ class BulkActionController extends Controller
         return back()->with($done ? 'success' : 'error', $message);
     }
 
-    private function refuse(string $type, Model $model, User $actor): ?string
+    private function refuse(string $type, Model $model, User $actor, string $action = ''): ?string
     {
+        if ($type === 'pages' && $action === 'delete' && $model instanceof Page && $model->isSystem()) {
+            return 'built-in pages (home, about, …) can be edited or turned off, but not deleted.';
+        }
+
         if ($type !== 'users') {
             return null;
         }

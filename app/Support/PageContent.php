@@ -18,6 +18,84 @@ class PageContent
         return (bool) preg_match('/^\s*<div class="ps-intro[\s"]/', (string) $html);
     }
 
+    public static function hasDesignedSections(?string $html): bool
+    {
+        return str_contains((string) $html, 'ps-section-mount');
+    }
+
+    /**
+     * Split content into designed sections and runs of ordinary builder blocks.
+     *
+     * @return list<array{0: 'section', 1: string, 2: array}|array{0: 'html', 1: string}>
+     */
+    public static function segments(?string $html): array
+    {
+        $html = (string) $html;
+        $parts = [];
+        $offset = 0;
+
+        preg_match_all(Sections::MOUNT, $html, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        foreach ($matches as $m) {
+            $before = trim(substr($html, $offset, $m[0][1] - $offset));
+            if ($before !== '') {
+                $parts[] = ['html', $before];
+            }
+            if (Sections::get($m[1][0])) {
+                $parts[] = ['section', $m[1][0], Sections::decode($m[2][0])];
+            }
+            $offset = $m[0][1] + strlen($m[0][0]);
+        }
+
+        $rest = trim(substr($html, $offset));
+        if ($rest !== '') {
+            $parts[] = ['html', $rest];
+        }
+
+        return $parts;
+    }
+
+    /** Normalised data of every designed section on the page, keyed by section type (first of each). */
+    public static function sectionData(?string $html): array
+    {
+        $out = [];
+        foreach (self::segments($html) as $part) {
+            if ($part[0] === 'section' && ! isset($out[$part[1]])) {
+                $out[$part[1]] = Sections::normalize($part[1], $part[2]);
+            }
+        }
+
+        return $out;
+    }
+
+    /** Render a page made of designed sections (plus any ordinary builder blocks between them). */
+    public static function renderDesigned(?string $html, ?Model $owner = null, array $ctx = []): string
+    {
+        $seen = [];
+        $out = '';
+
+        foreach (self::segments($html) as $part) {
+            if ($part[0] === 'html') {
+                $out .= '<div class="wrap pb-[var(--sec-gap)]"><div class="ps-content mx-auto max-w-[1180px]">'
+                    .self::render($part[1], sizes: '(min-width: 1240px) 1180px, 92vw', owner: $owner)
+                    .'</div></div>';
+
+                continue;
+            }
+
+            [, $key, $data] = $part;
+            $seen[$key] = ($seen[$key] ?? 0) + 1;
+
+            $out .= view(Sections::get($key)['view'], [
+                'd' => Sections::normalize($key, $data),
+                'n' => $seen[$key],
+                'ctx' => $ctx,
+            ])->render();
+        }
+
+        return $out;
+    }
+
     public static function render(?string $html, bool $introAsTitle = false, string $sizes = '(min-width: 1024px) 720px, 92vw', ?Model $owner = null): string
     {
         $html = self::withoutPlaceholders((string) $html);

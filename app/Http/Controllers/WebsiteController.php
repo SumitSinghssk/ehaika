@@ -3,37 +3,57 @@
 namespace App\Http\Controllers;
 
 use App\Models\Blog;
-use App\Models\Testimonial;
+use App\Support\SystemPages;
 
 class WebsiteController extends Controller
 {
     public function index()
     {
-        return view('website.home.index', ['posts' => $this->latestPosts(3)]);
+        return $this->system('home', ['posts' => $this->latestPosts(3)]);
     }
 
     public function platform()
     {
-        return view('website.platform');
+        return $this->system('platform');
     }
 
     public function features()
     {
-        return view('website.features');
+        return $this->system('features');
     }
 
     public function about()
     {
-        return view('website.about', ['posts' => $this->latestPosts(2)]);
+        return $this->system('about', ['posts' => $this->latestPosts(2)]);
     }
 
     public function stories()
     {
-        $stories = Testimonial::active()->ordered()->get();
+        $stories = SystemPages::stories();
 
         abort_if($stories->isEmpty(), 404);
 
-        return view('website.stories', ['stories' => $stories]);
+        return $this->system('stories', ['stories' => $stories]);
+    }
+
+    /**
+     * Render a built-in page from its editable page record; fall back to the
+     * original hard-coded view when there is no published record.
+     */
+    public static function system(string $key, array $data = [])
+    {
+        $def = SystemPages::get($key);
+        $page = SystemPages::page($key);
+
+        if (! $page) {
+            return view($def['fallback'], $data);
+        }
+
+        return view('website.designed', [
+            'page' => $page,
+            'system' => $def,
+            'ctx' => $data + ['from' => $key === 'home' ? 'home' : 'contact'],
+        ]);
     }
 
     private function latestPosts(int $count)

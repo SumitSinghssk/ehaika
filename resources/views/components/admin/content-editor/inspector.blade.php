@@ -616,6 +616,7 @@
     </div>
 </template>
 
+<div x-show="block.type !== 'section'">
 <x-admin.content-editor.section title="Style">
     <div x-show="hasStyle('align')">
         <x-admin.content-editor.segmented label="Alignment" get="styleValue('align')" set="setStyle({ align: VALUE })" :options="$align" />
@@ -657,3 +658,51 @@
         />
     </div>
 </x-admin.content-editor.section>
+</div>
+
+<template x-if="block.type === 'section'">
+    <div>
+        <x-admin.content-editor.section title="Content">
+            <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400" x-text="sectionDef(block).description"></p>
+            <p x-show="sectionError" x-cloak x-text="sectionError" class="text-[12px] text-red-600"></p>
+            <template x-for="f in sectionDef(block).fields.filter((f) => f.type !== 'list' && ! f.advanced)" :key="f.key">
+                <x-admin.content-editor.section-field target="block.data" field="f" />
+            </template>
+        </x-admin.content-editor.section>
+
+        <template x-for="f in sectionDef(block).fields.filter((f) => f.type === 'list')" :key="f.key">
+            <section class="space-y-3.5 border-b border-slate-200 px-4 py-4 last:border-b-0 dark:border-slate-800">
+                <h3 class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400" x-text="f.label"></h3>
+                <template x-if="Array.isArray(block.data[f.key])">
+                    <x-admin.content-editor.items
+                        list="block.data[f.key]"
+                        create="newSectionItem(f)"
+                        title="sectionItemTitle(item, f)"
+                        add-label="Add another"
+                        max="40"
+                    >
+                        <template x-for="sf in f.fields" :key="sf.key">
+                            <x-admin.content-editor.section-field target="item" field="sf" />
+                        </template>
+                    </x-admin.content-editor.items>
+                </template>
+                <button
+                    type="button"
+                    x-show="! Array.isArray(block.data[f.key])"
+                    x-on:click="block.data[f.key] = []"
+                    class="text-[12.5px] font-medium text-blue-600"
+                >
+                    Start a list
+                </button>
+            </section>
+        </template>
+
+        <template x-if="sectionDef(block).fields.some((f) => f.advanced)">
+            <x-admin.content-editor.section title="Advanced">
+                <template x-for="f in sectionDef(block).fields.filter((f) => f.advanced)" :key="f.key">
+                    <x-admin.content-editor.section-field target="block.data" field="f" />
+                </template>
+            </x-admin.content-editor.section>
+        </template>
+    </div>
+</template>

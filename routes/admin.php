@@ -191,6 +191,8 @@ Route::middleware('log.admin.activity')->prefix('admin')->name('admin.')->group(
         Route::patch('blogs/{blog}/toggle-status', [BlogController::class, 'toggleStatus'])->name('blogs.toggle-status');
         Route::resource('blogs', BlogController::class);
 
+        Route::post('pages/section-preview', \App\Http\Controllers\Admin\SectionPreviewController::class)->middleware('throttle:120,1')->name('pages.section-preview');
+        Route::post('pages/{page}/restore-original', [PageController::class, 'restoreOriginal'])->name('pages.restore-original');
         Route::patch('pages/{page}/toggle-status', [PageController::class, 'toggleStatus'])->name('pages.toggle-status');
         Route::resource('pages', PageController::class)->except(['show']);
 

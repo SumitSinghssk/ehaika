@@ -70,9 +70,14 @@
                                 @else
                                     <span class="line-clamp-1 font-medium text-slate-900 dark:text-white">{{ $page->title }}</span>
                                 @endif
-                                <span class="mt-0.5 flex items-center gap-1 text-xs text-slate-400">
+                                <span class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
                                     <x-admin.icon name="link" class="h-3 w-3 shrink-0" />
-                                    <span class="truncate">/{{ $page->slug }}</span>
+                                    @if ($page->isSystem() && \App\Support\SystemPages::get($page->system_key))
+                                        <span class="truncate">{{ '/' . ltrim(\Illuminate\Support\Str::after(\App\Support\SystemPages::url($page->system_key), url('/')), '/') }}</span>
+                                        <span class="rounded-full bg-blue-50 px-1.5 py-px text-[10.5px] font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">Built-in</span>
+                                    @else
+                                        <span class="truncate">/{{ $page->slug }}</span>
+                                    @endif
                                 </span>
                             </div>
                         </div>
@@ -113,7 +118,7 @@
                                 :canEdit="$canEdit"
                                 :deleteRoute="route('admin.pages.destroy', $page)"
                                 :deleteId="$page->id"
-                                :canDelete="$canDelete"
+                                :canDelete="$canDelete && ! $page->isSystem()"
                             />
                         </td>
                     @endif

@@ -24,7 +24,7 @@ class ContactController extends Controller
     {
         $subject = array_key_exists($request->query('subject'), self::SUBJECTS) ? $request->query('subject') : 'demo';
 
-        return view('website.contact', ['subjects' => self::SUBJECTS, 'subject' => $subject]);
+        return \App\Http\Controllers\WebsiteController::system('contact', ['subjects' => self::SUBJECTS, 'subject' => $subject]);
     }
 
     public function store(Request $request)

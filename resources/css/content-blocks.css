@@ -2673,3 +2673,34 @@
 .ps-content .ps-announce-link::after {
     content: ' →';
 }
+
+/* Designed page sections (palette and outline previews in the admin builder). */
+.ps-content .ps-section-card {
+    border: 1px dashed #c7d2fe;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f5f7ff, #ffffff);
+    padding: 22px 24px;
+}
+.ps-content .ps-section-card .ps-section-tag {
+    display: inline-block;
+    border-radius: 999px;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 2px 10px;
+}
+.ps-content .ps-section-card h2 {
+    margin-top: 10px;
+    font-size: 22px;
+    line-height: 1.2;
+}
+.ps-content .ps-section-card p {
+    margin-top: 6px;
+    color: #64748b;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}

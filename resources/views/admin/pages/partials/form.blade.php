@@ -13,6 +13,20 @@
                     </x-slot>
                 </x-admin.form.input>
 
+                @if (isset($page) && $page->isSystem())
+                    <div class="rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3 text-sm text-slate-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-slate-200">
+                        <p class="flex items-center gap-1.5 font-medium">
+                            <x-admin.icon name="globe" class="h-4 w-4 text-blue-600" />
+                            Built-in page at
+                            <a href="{{ \App\Support\SystemPages::url($page->system_key) }}" target="_blank" class="font-mono text-blue-700 underline-offset-2 hover:underline dark:text-blue-300">
+                                {{ \App\Support\SystemPages::url($page->system_key) }}
+                            </a>
+                        </p>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            Its address is fixed. Edit, add, reorder or remove sections in the builder below. Turning the page off shows the original version of the page.
+                        </p>
+                    </div>
+                @else
                 <div>
                     <x-admin.form.input
                         name="slug"
@@ -36,6 +50,7 @@
                         </span>
                     </p>
                 </div>
+                @endif
             </div>
         </x-admin.card>
 
