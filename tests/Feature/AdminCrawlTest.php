@@ -60,6 +60,7 @@ function crawlableRoutes(array $records): array
         'admin.backups.download', 'admin.settings.download-db', 'admin.gallery-media.stream',
         'admin.media-library.show', 'admin.media-library.thumb', 'admin.media-library.versions.preview',
         'admin.transfer.imports.show', 'admin.notifications.view', 'admin.settings.logs.show',
+        'admin.settings.clear-cache', // changes things; covered separately
     ];
 
     return collect(Route::getRoutes()->getRoutes())

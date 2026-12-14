@@ -122,6 +122,9 @@ class SystemHealthController extends Controller
         try {
             Artisan::call('migrate', ['--force' => true]);
             Artisan::call('view:clear');
+            if (! app()->runningUnitTests()) {
+                rescue(fn () => Artisan::call('view:cache'), report: false);
+            }
         } catch (\Throwable $e) {
             report($e);
 

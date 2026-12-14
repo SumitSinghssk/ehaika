@@ -19,30 +19,44 @@
             {{ json_encode(old("social_links", $settings["social_links"] ?? [])) }},
         addresses:
             {{ json_encode(old("addresses", $settings["addresses"] ?? [])) }},
+        focusLast(selector) {
+            this.$nextTick(() => {
+                const field = [...document.querySelectorAll(selector)].pop()
+                field?.focus()
+                field?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+            })
+        },
         addPhone() {
-            if (this.canUpdate) this.phones.push('')
+            if (! this.canUpdate) return
+            this.phones.push('')
+            this.focusLast('input[name=\'phones[]\']')
         },
         removePhone(i) {
             if (this.canUpdate) this.phones.splice(i, 1)
         },
 
         addEmail() {
-            if (this.canUpdate) this.emails.push('')
+            if (! this.canUpdate) return
+            this.emails.push('')
+            this.focusLast('input[name=\'emails[]\']')
         },
         removeEmail(i) {
             if (this.canUpdate) this.emails.splice(i, 1)
         },
 
         addSocial() {
-            if (this.canUpdate) this.social_links.push({ platform: '', url: '' })
+            if (! this.canUpdate) return
+            this.social_links.push({ platform: '', url: '' })
+            this.focusLast('input[name$=\'[url]\'][name^=\'social_links\']')
         },
         removeSocial(i) {
             if (this.canUpdate) this.social_links.splice(i, 1)
         },
 
         addAddress() {
-            if (this.canUpdate)
-                this.addresses.push({ label: '', text: '', map_iframe: '' })
+            if (! this.canUpdate) return
+            this.addresses.push({ label: '', text: '', map_iframe: '' })
+            this.focusLast('input[name$=\'[label]\'][name^=\'addresses\']')
         },
         removeAddress(i) {
             if (this.canUpdate) this.addresses.splice(i, 1)

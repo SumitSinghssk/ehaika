@@ -172,3 +172,29 @@ test('a built-in page can be restored to its original design', function () {
     $custom = Page::create(['title' => 'Custom', 'slug' => 'custom', 'content' => '<p>x</p>', 'status' => 'active']);
     $this->actingAs(pagesAdmin(['view', 'edit']))->post(route('admin.pages.restore-original', $custom))->assertNotFound();
 });
+
+test('the location & contact block shows the details and map from Settings', function () {
+    \App\Models\Setting::updateOrCreate(['key' => 'basic_settings'], ['value' => [
+        'emails' => ['hello@example.test'],
+        'phones' => ['+64 22 637 4655'],
+        'addresses' => [['label' => 'Head office', 'text' => '29 B Monowai Road, Wellington', 'map_iframe' => '<iframe src="https://www.google.com/maps?q=Wellington&output=embed"></iframe>']],
+    ]]);
+    \App\Helpers\Settings::flush();
+
+    $with = PageContent::render('<div class="ps-contactinfo ps-contactinfo--cards"><div class="ps-contactinfo-mount" data-show="email,phone,address,map"></div></div>');
+    expect($with)->toContain('hello@example.test')->toContain('Head office')->toContain('ps-contact-map')
+        ->toContain('https://www.google.com/maps?q=Wellington&amp;output=embed')->toContain('loading="lazy"');
+
+    $without = PageContent::render('<div class="ps-contactinfo ps-contactinfo--cards"><div class="ps-contactinfo-mount" data-show="email,phone"></div></div>');
+    expect($without)->toContain('hello@example.test')->not->toContain('ps-contact-map');
+});
+
+test('links to uploads on an old domain or folder point at this site when the file exists here', function () {
+    \Illuminate\Support\Facades\Storage::fake('public');
+    \Illuminate\Support\Facades\Storage::disk('public')->put('uploads/team.jpg', 'x');
+
+    $html = PageContent::localizeStorageUrls('<img src="https://temp-host.example/storage/uploads/team.jpg?v=2"><img src="https://cdn.example.com/storage/uploads/gone.jpg">');
+
+    expect($html)->toContain('src="'.asset('storage/uploads/team.jpg').'?v=2"')
+        ->toContain('https://cdn.example.com/storage/uploads/gone.jpg');
+});
