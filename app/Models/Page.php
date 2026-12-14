@@ -29,6 +29,12 @@ class Page extends Model
         'status' => CommonStatusEnum::class,
     ];
 
+    /** Built-in page (home, about, …) — see App\Support\SystemPages. */
+    public function isSystem(): bool
+    {
+        return filled($this->system_key);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

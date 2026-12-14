@@ -20,7 +20,7 @@ class PageUpdateRequest extends FormRequest
 
         return [
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', Rule::unique('pages', 'slug')->ignore($pageId)->whereNull('deleted_at')],
+            'slug' => [$this->route('page')?->isSystem() ? 'exclude' : 'nullable', 'string', 'max:255', Rule::unique('pages', 'slug')->ignore($pageId)->whereNull('deleted_at')],
             'content' => ['required', 'string'],
             'featured_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:2048'],
             'featured_image_alt' => ['nullable', 'string', 'max:255'],

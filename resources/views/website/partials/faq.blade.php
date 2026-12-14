@@ -1,15 +1,17 @@
 @php
-    $faq = config('ethaika.faq');
+    $faq ??= config('ethaika.faq');
+    $anchor ??= 'faq';
+    $headingId ??= 'faq-title';
     $check = '<svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
     $tone ??= false;
     $faqText ??= $faq['text'];
 @endphp
 
-<section id="faq" @class(['bg-tone' => $tone]) aria-labelledby="faq-title">
+<section @if ($anchor !== '') id="{{ $anchor }}" @endif @class(['bg-tone' => $tone]) aria-labelledby="{{ $headingId }}">
     <div class="sec wrap grid gap-10 md:grid-cols-12">
         <div class="md:col-span-4">
             <div class="md:sticky md:top-28">
-                <h2 id="faq-title" class="t-head">
+                <h2 id="{{ $headingId }}" class="t-head">
                     <span class="line"><span>{{ $faq['title'] }}</span></span>
                 </h2>
                 <p class="faq-in will-rise text-soft mt-4 max-w-[30ch]">{{ $faqText }}</p>
@@ -36,7 +38,7 @@
                             <p @class(['mt-2' => ! $loop->first])>{{ $p }}</p>
                         @endforeach
 
-                        @isset($q['list'])
+                        @if (! empty($q['list']))
                             <ul class="mt-3 grid gap-1.5">
                                 @foreach ($q['list'] as $li)
                                     <li class="flex items-start gap-2">
@@ -45,8 +47,10 @@
                                     </li>
                                 @endforeach
                             </ul>
-                            <p class="mt-3">{{ $q['after'] }}</p>
-                        @endisset
+                            @if (($q['after'] ?? '') !== '')
+                                <p class="mt-3">{{ $q['after'] }}</p>
+                            @endif
+                        @endif
                     </div>
                 </details>
             @endforeach

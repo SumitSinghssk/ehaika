@@ -5,12 +5,13 @@
     $facts ??= [];
     $tagline ??= null;
     $href ??= route('contact');
+    $headingId ??= 'cta-title';
 @endphp
 
-<section class="wrap pb-[var(--sec-gap)]" aria-labelledby="cta-title">
+<section class="wrap pb-[var(--sec-gap)]" aria-labelledby="{{ $headingId }}">
     <div class="cta-panel panel will-rise bg-accent-tint grid gap-10 rounded-[28px] p-8 md:grid-cols-12 md:items-end md:p-14">
         <div class="md:col-span-7">
-            <h2 id="cta-title" class="t-head max-w-[20ch]">
+            <h2 id="{{ $headingId }}" class="t-head max-w-[20ch]">
                 <span class="line"><span>{{ $title }}</span></span>
             </h2>
             <p class="text-soft mt-5 max-w-[52ch]">{{ $text }}</p>

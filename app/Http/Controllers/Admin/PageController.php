@@ -31,7 +31,7 @@ class PageController extends Controller
             $query->where('status', $request->status);
         }
 
-        $pages = $query->latest()
+        $pages = $query->orderByRaw('system_key is null')->orderByRaw('case when system_key is null then 0 else id end')->latest()
             ->paginate(20)
             ->withQueryString();
 
@@ -96,14 +96,33 @@ class PageController extends Controller
 
         unset($data['remove_image']);
 
+        if ($page->isSystem()) {
+            unset($data['slug']); // built-in pages keep their address (/, /about, …)
+        }
+
         $page->update($data);
 
         return back()->with('success', 'Page Updated');
     }
 
+    /** Put a built-in page back to its original sections and wording. */
+    public function restoreOriginal(Page $page)
+    {
+        Gate::authorize('admin.pages.edit');
+        abort_unless($page->isSystem() && \App\Support\SystemPages::get($page->system_key), 404);
+
+        $page->update(['content' => \App\Support\SystemPages::defaultContent($page->system_key)]);
+
+        return back()->with('success', 'The page was restored to its original design and text.');
+    }
+
     public function destroy(Page $page)
     {
         Gate::authorize('admin.pages.delete');
+
+        if ($page->isSystem()) {
+            return back()->with('error', 'Built-in pages can’t be deleted. Edit their sections, or turn the page off to show the original version.');
+        }
 
         $page->delete();
 

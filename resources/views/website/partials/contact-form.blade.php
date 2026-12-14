@@ -2,6 +2,8 @@
     $c = config('ethaika.contact');
     $from ??= 'contact';
     $subject ??= 'demo';
+    $formTitle ??= $c['form_title'];
+    $formText ??= $c['form_text'];
     $arrow = '<svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 8h11m-4.5-4.5L13.5 8 9 12.5"/></svg>';
 @endphp
 
@@ -18,8 +20,8 @@
             <p class="text-soft mt-3">A member of the team will get back to you with practical next steps.</p>
         </div>
     @else
-        <h3 class="text-[1.25rem] font-semibold tracking-[-0.02em] sm:text-[1.375rem]">{{ $c['form_title'] }}</h3>
-        <p class="text-soft mt-2">{{ $c['form_text'] }}</p>
+        <h3 class="text-[1.25rem] font-semibold tracking-[-0.02em] sm:text-[1.375rem]">{{ $formTitle }}</h3>
+        <p class="text-soft mt-2">{{ $formText }}</p>
         <form method="POST" action="{{ route('contact.store') }}" class="mt-6 grid gap-5 sm:mt-8 sm:gap-6" novalidate data-ajax>
             @csrf
             <input type="hidden" name="_from" value="{{ $from }}" />

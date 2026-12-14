@@ -19,8 +19,10 @@ import {
     parseVideo,
     plainText,
     RATIOS,
+    registerSections,
     renderBlock,
     SECTION_COLOURS,
+    SECTIONS,
     serialize,
     STYLE_DEFAULTS,
     STYLE_OPTIONS,
@@ -79,8 +81,10 @@ const ICONS = {
     edit: '<path d="M12 22h6a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v10"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10.4 12.6a2 2 0 1 1 3 3L8 21l-4 1 1-4Z"/>',
 };
 
+ICONS.section = '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>';
+
 export const icon = (name, cls = 'h-4 w-4') =>
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${ICONS[name] ?? (String(name).startsWith('s:') ? ICONS.section : '')}</svg>`;
 
 const DEVICES = [
     { id: 'desktop', label: 'Desktop', icon: 'monitor', width: 'w-full max-w-[1280px]' },
@@ -95,6 +99,10 @@ const isTyping = (target) => target instanceof HTMLElement && (target.isContentE
 const keyItems = (block) => {
     if (!block) return block;
     block.style ??= {};
+    if (block.type === 'section') {
+        block.data ??= {};
+        Object.values(block.data).forEach((value) => Array.isArray(value) && value.forEach((item) => item && typeof item === 'object' && (item._k ??= uid())));
+    }
     if (LAYOUT_TYPES.includes(block.type)) block.layout = { ...defaultLayout(), ...(block.layout ?? {}) };
     if (Array.isArray(block.items)) block.items.forEach((item) => (item._k ??= uid()));
     if (Array.isArray(block.columns)) {
@@ -118,8 +126,75 @@ const withCurrentPlaceholder = (html, placeholder) => {
 };
 
 export default function registerContentEditor(Alpine) {
-    Alpine.data('contentEditor', (config) => ({
+    Alpine.data('contentEditor', (config) => {
+        if (config.kind !== 'blog') registerSections(config.sections || []);
+
+        return {
         kind: config.kind === 'blog' ? 'blog' : 'page',
+        sectionPreviewUrl: config.sectionPreviewUrl || '',
+
+        blockInfo(block) {
+            if (block?.type === 'section') {
+                const def = SECTIONS[block.key];
+
+                return { name: def?.label ?? 'Page section', description: def?.description ?? '' };
+            }
+
+            return BLOCK_INFO[block?.type] ?? { name: 'Block', description: '' };
+        },
+
+        sectionDef(block) {
+            return SECTIONS[block?.key] ?? { label: 'Unknown section', fields: [] };
+        },
+
+        newSectionItem(field) {
+            const item = { _k: uid() };
+            field.fields.forEach((sub) => (item[sub.key] = sub.type === 'toggle' ? false : ['lines', 'paragraphs'].includes(sub.type) ? [] : ''));
+
+            return item;
+        },
+
+        sectionItemTitle(item, field) {
+            const value = item?.[field.summary] ?? item?.[field.fields[0]?.key];
+
+            return String(Array.isArray(value) ? (value[0] ?? '') : (value ?? '')).trim();
+        },
+
+        joinText(value, type) {
+            return (Array.isArray(value) ? value : [value ?? '']).join(type === 'paragraphs' ? '\n\n' : '\n');
+        },
+
+        splitText(text, type) {
+            return String(text ?? '')
+                .split(type === 'paragraphs' ? /\n\s*\n/ : /\n/)
+                .map((line) => line.trim())
+                .filter(Boolean);
+        },
+
+        sectionImageUrl(value) {
+            const src = String(value ?? '').trim();
+            if (!src || /^(https?:)?\/\//i.test(src) || src.startsWith('data:')) return src;
+
+            return `${(config.siteUrl || '').replace(/\/$/, '')}/${src.replace(/^\//, '')}`;
+        },
+
+        async uploadSectionImage(event, target, key) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            this.sectionUploading = key;
+            this.sectionError = '';
+            try {
+                target[key] = await this.upload(file);
+            } catch (message) {
+                this.sectionError = String(message);
+            } finally {
+                this.sectionUploading = null;
+                event.target.value = '';
+            }
+        },
+
+        sectionUploading: null,
+        sectionError: '',
         label: config.label || 'Content',
         html: withCurrentPlaceholder(config.html, config.placeholder),
         initialHtml: withCurrentPlaceholder(config.html, config.placeholder),
@@ -274,8 +349,16 @@ export default function registerContentEditor(Alpine) {
             return this.selected ? this.blocks.indexOf(this.selected) : -1;
         },
 
+        get summaryHtml() {
+            if (!this.html.includes('ps-section-mount')) return this.html;
+
+            return parse(this.html)
+                .map((block) => renderBlock(block, { preview: true, galleries: config.galleries || [], contact: config.contact || {} }))
+                .join('\n');
+        },
+
         get isEmpty() {
-            return !plainText(this.html) && !/<img/i.test(this.html);
+            return !plainText(this.html) && !/<img|ps-section-mount|ps-form-mount|ps-contactinfo-mount|data-gallery-items/i.test(this.html);
         },
 
         get changed() {
@@ -283,7 +366,7 @@ export default function registerContentEditor(Alpine) {
         },
 
         get outline() {
-            return parse(this.html).map((block) => ({ name: BLOCK_INFO[block.type].name, summary: blockSummary(block), type: block.type }));
+            return parse(this.html).map((block) => ({ name: this.blockInfo(block).name, summary: blockSummary(block), type: block.type }));
         },
 
         get deviceWidth() {
@@ -715,6 +798,54 @@ export default function registerContentEditor(Alpine) {
                 else if (this.selectedId) this.select(null);
                 else this.closeEditor();
             }
+        },
+    };
+    });
+
+    /*
+     * Live preview of a designed section in the builder canvas: the server renders
+     * the real section with the website's CSS into an iframe that sizes to fit.
+     */
+    Alpine.data('sectionFrame', (block, url) => ({
+        srcdoc: '',
+        height: 240,
+        loading: false,
+        timer: null,
+        last: '',
+
+        init() {
+            this.$watch(() => JSON.stringify([block.key, block.data]), () => this.queue());
+            this.load();
+        },
+
+        queue() {
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.load(), 450);
+        },
+
+        async load() {
+            if (!url) return;
+            const payload = JSON.stringify([block.key, block.data]);
+            if (payload === this.last) return;
+            this.last = payload;
+            this.loading = true;
+            try {
+                const { data } = await window.axios.post(url, { key: block.key, data: block.data }, { responseType: 'text' });
+                this.srcdoc = data;
+            } catch {
+                this.srcdoc = '<p style="font:14px system-ui;padding:24px;color:#b91c1c">Preview unavailable. Save the page and view it on the site.</p>';
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        fit(frame) {
+            const doc = frame.contentDocument;
+            if (!doc?.documentElement) return;
+            const measure = () => (this.height = Math.max(120, doc.documentElement.scrollHeight));
+            measure();
+            doc.querySelectorAll('img').forEach((img) => img.complete || img.addEventListener('load', measure, { once: true }));
+            if (window.ResizeObserver) new ResizeObserver(measure).observe(doc.body);
         },
     }));
 

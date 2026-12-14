@@ -19,6 +19,7 @@ export const STYLE_OPTIONS = {
     form: ['align', 'width', 'bg', 'space'],
     contactinfo: ['align', 'bg', 'space'],
     announce: ['space'],
+    section: [],
 };
 
 export const STYLE_DEFAULTS = {
@@ -42,6 +43,7 @@ export const STYLE_DEFAULTS = {
     form: { align: 'left', width: 'narrow', space: 'normal', size: 'md' },
     contactinfo: { align: 'left', width: 'full', space: 'normal', size: 'md' },
     announce: { align: 'center', width: 'full', space: 'normal', size: 'md' },
+    section: { align: 'left', width: 'full', space: 'normal', size: 'md' },
 };
 
 export const SECTION_COLOURS = ['#ffffff', '#f6f7fb', '#eef3ff', '#1e40af', '#0b1220'];
@@ -72,7 +74,40 @@ export const BLOCK_INFO = {
     form: { name: 'Form', description: 'Contact or custom form. Answers arrive in Enquiries.' },
     contactinfo: { name: 'Contact details', description: 'Email, phone, address and social links from Settings.' },
     announce: { name: 'Announcement bar', description: 'A slim coloured strip with a short message and link.' },
+    section: { name: 'Page section', description: 'A designed section from the site’s own pages.' },
 };
+
+/*
+ * Designed sections (App\Support\Sections): the original hand-built page sections,
+ * editable through a schema. Each shows in the palette as type "s:<key>" and is
+ * stored as { type: 'section', key, data }.
+ */
+export const SECTIONS = {};
+
+export function registerSections(list = []) {
+    if (!list.length || BLOCK_GROUPS.some((group) => group.id === 'sections')) return;
+
+    const types = [];
+    list.forEach((def) => {
+        SECTIONS[def.key] = def;
+        const type = `s:${def.key}`;
+        BLOCK_INFO[type] = { name: def.label, description: def.description || '' };
+        types.push(type);
+    });
+
+    BLOCK_GROUPS.unshift({ id: 'sections', label: 'Page sections', types });
+    BLOCK_ORDER.unshift(...types);
+}
+
+const cloneData = (value) => JSON.parse(JSON.stringify(value ?? {}));
+
+export function sectionSummary(block) {
+    const def = SECTIONS[block.key];
+    const value = block.data?.[def?.summary ?? 'title'];
+    const text = Array.isArray(value) ? value[0] : value;
+
+    return String(text ?? '').trim() || def?.label || 'Page section';
+}
 
 export const BLOCK_GROUPS = [
     { id: 'text', label: 'Headings & text', types: ['intro', 'text', 'rich', 'note', 'quote'] },
@@ -195,6 +230,12 @@ const url = (ctx, path) => `${(ctx.siteUrl || '').replace(/\/$/, '')}${path}`;
 
 export function createBlock(type, ctx, n = 0) {
     const id = uid();
+
+    if (String(type).startsWith('s:')) {
+        const key = type.slice(2);
+
+        return { id, type: 'section', key, data: cloneData(SECTIONS[key]?.defaults) };
+    }
 
     switch (type) {
         case 'intro':
@@ -1471,11 +1512,29 @@ function renderInner(block, opts) {
     return '';
 }
 
+function sectionPreview(block) {
+    const def = SECTIONS[block.key];
+    const d = block.data ?? {};
+    const lines = [d.title, d.line1, d.note, d.label].filter((v) => typeof v === 'string' && v.trim());
+    const text = [d.text, d.intro].map((v) => (Array.isArray(v) ? v[0] : v)).find((v) => typeof v === 'string' && v.trim());
+
+    return `<div class="ps-section-card"><span class="ps-section-tag">${esc(def?.label ?? 'Page section')}</span>${
+        lines[0] ? `<h2>${esc(lines[0])}</h2>` : ''
+    }${text ? `<p>${esc(text)}</p>` : ''}</div>`;
+}
+
 export function renderBlock(block, opts = {}) {
+    if (block.type === 'section') {
+        if (opts.preview) return sectionPreview(block);
+
+        return `<div class="ps-section-mount" data-section="${esc(block.key)}" data-props="${esc(JSON.stringify(block.data ?? {}, (key, value) => (key === '_k' ? undefined : value)))}"></div>`;
+    }
+
     return decorate(renderInner(block, opts), block);
 }
 
 export function isEmptyBlock(block) {
+    if (block.type === 'section') return !block.key;
     if (block.type === 'gallery' && /^\d+$/.test(String(block.galleryId ?? ''))) return false;
     if (block.type === 'form' && (block.items ?? []).some((field) => String(field.label ?? '').trim())) return false;
     if (block.type === 'contactinfo' && Object.values(block.show ?? {}).some(Boolean)) return false;
@@ -1618,6 +1677,15 @@ function styleFrom(el) {
 function parseBlock(el) {
     const has = (cls) => el.classList.contains(cls);
     const id = uid();
+
+    if (has('ps-section-mount')) {
+        let data = {};
+        try {
+            data = JSON.parse(el.getAttribute('data-props') || '{}');
+        } catch {}
+
+        return { id, type: 'section', key: el.getAttribute('data-section') || '', data };
+    }
 
     if (has('ps-intro')) {
         return {
@@ -1996,6 +2064,8 @@ export function parse(html) {
 
 export function blockSummary(block) {
     switch (block.type) {
+        case 'section':
+            return sectionSummary(block);
         case 'announce':
             return block.text || 'Announcement bar';
         case 'form':

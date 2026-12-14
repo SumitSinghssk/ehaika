@@ -21,6 +21,8 @@
         'images' => array_values(array_filter($images)),
         'siteUrl' => url('/'),
         'uploadUrl' => route('admin.images.store'),
+        'sections' => $kind === 'blog' ? [] : \App\Support\Sections::forEditor(),
+        'sectionPreviewUrl' => $kind === 'blog' ? '' : route('admin.pages.section-preview'),
         'placeholder' => asset('images/placeholder.svg'),
         'galleries' => rescue(
             fn () => \App\Models\Gallery::query()
@@ -154,7 +156,7 @@
             title="Open the content builder"
             class="group relative mt-4 block max-h-96 w-full cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white p-5 text-left dark:border-slate-700"
         >
-            <div class="ps-content pointer-events-none" x-html="html"></div>
+            <div class="ps-content pointer-events-none" x-html="summaryHtml"></div>
             <span class="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-white to-transparent"></span>
             <span class="absolute inset-0 grid place-items-center bg-slate-900/0 transition group-hover:bg-slate-900/5">
                 <span
@@ -478,7 +480,7 @@
                                                         ></span>
                                                         <span
                                                             class="block text-[11px] text-slate-500 dark:text-slate-400"
-                                                            x-text="BLOCK_INFO[block.type].name"
+                                                            x-text="blockInfo(block).name"
                                                         ></span>
                                                     </span>
                                                 </button>
@@ -563,12 +565,34 @@
                                                     <div :data-rich="block.id"></div>
                                                 </div>
                                             </template>
-                                            <div x-show="! (block.type === 'rich' && selectedId === block.id)" x-html="render(block)"></div>
+                                            <template x-if="block.type === 'section'">
+                                                <div class="relative -mx-[var(--ps-canvas-pad,0px)]" x-data="sectionFrame(block, sectionPreviewUrl)">
+                                                    <iframe
+                                                        :srcdoc="srcdoc"
+                                                        x-on:load="fit($el)"
+                                                        :style="'height:' + height + 'px'"
+                                                        class="pointer-events-none block w-full border-0 bg-white"
+                                                        title="Section preview"
+                                                        loading="lazy"
+                                                    ></iframe>
+                                                    <span
+                                                        x-show="loading"
+                                                        x-cloak
+                                                        class="absolute top-2 right-2 rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-medium text-slate-500 shadow-sm ring-1 ring-slate-900/10"
+                                                    >
+                                                        Updating…
+                                                    </span>
+                                                </div>
+                                            </template>
+                                            <div
+                                                x-show="block.type !== 'section' && ! (block.type === 'rich' && selectedId === block.id)"
+                                                x-html="block.type === 'section' ? '' : render(block)"
+                                            ></div>
 
                                             <span
                                                 class="pointer-events-none absolute -top-3 left-3 z-10 rounded-md px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm transition-opacity"
                                                 :class="selectedId === block.id ? 'bg-blue-600 opacity-100' : 'bg-blue-400 opacity-0 group-hover/block:opacity-100'"
-                                                x-text="BLOCK_INFO[block.type].name"
+                                                x-text="blockInfo(block).name"
                                             ></span>
 
                                             <div
@@ -692,11 +716,11 @@
                                         <div class="min-w-0 flex-1">
                                             <p
                                                 class="text-[13.5px] font-semibold text-slate-900 dark:text-white"
-                                                x-text="BLOCK_INFO[block.type].name"
+                                                x-text="blockInfo(block).name"
                                             ></p>
                                             <p
                                                 class="text-[12px] leading-4 text-slate-500 dark:text-slate-400"
-                                                x-text="BLOCK_INFO[block.type].description"
+                                                x-text="blockInfo(block).description"
                                             ></p>
                                         </div>
                                         <button
