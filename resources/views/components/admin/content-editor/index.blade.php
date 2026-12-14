@@ -533,7 +533,7 @@
 
                         <main
                             x-ref="canvas"
-                            class="min-w-0 flex-1 overflow-y-auto px-3 py-6 sm:px-6 sm:py-8"
+                            class="ps-canvas min-w-0 flex-1 overflow-y-auto px-3 py-6 sm:px-6 sm:py-8"
                             x-on:click="select(null)"
                             x-on:dragover="onCanvasDragOver($event)"
                             x-on:drop="onCanvasDrop($event)"
@@ -550,6 +550,7 @@
                                             :draggable="!(block.type === 'rich' && selectedId === block.id)"
                                             x-on:dragstart="startDrag($event, { kind: 'move', id: block.id })"
                                             x-on:dragend="endDrag()"
+                                            x-on:pointerdown="cardPointerDown($event, block)"
                                             x-on:click.stop="if ($event.target.closest('a')) $event.preventDefault(); select(block.id)"
                                             class="group/block relative cursor-pointer rounded-[18px] outline-2 outline-offset-[5px] transition-[outline-color,opacity] duration-150"
                                             :class="(movingId === block.id ? 'opacity-40 ' : '') + (selectedId === block.id ? 'outline outline-blue-500' : 'outline outline-transparent hover:outline-blue-300/80')"

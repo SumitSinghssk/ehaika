@@ -752,7 +752,7 @@
     padding-block: clamp(2rem, 6cqi, 4rem);
 }
 
-.ps-content .ps-features.ps-has-bg {
+.ps-content :is(.ps-features, .ps-team).ps-has-bg {
     padding-block: clamp(1.5rem, 5cqi, 3rem);
 }
 
@@ -888,7 +888,7 @@
     margin-block: -0.5rem;
 }
 
-.ps-content .ps-space-tight:is(.ps-intro, .ps-text, .ps-quote, .ps-features, .ps-tiles, .ps-faq, .ps-rich):not(.ps-has-bg) {
+.ps-content .ps-space-tight:is(.ps-intro, .ps-text, .ps-quote, .ps-features, .ps-team, .ps-tiles, .ps-faq, .ps-rich):not(.ps-has-bg) {
     padding-block: 0.25rem;
 }
 
@@ -900,7 +900,7 @@
     margin-block: clamp(2.5rem, 7cqi, 5rem);
 }
 
-.ps-content :is(.ps-lead, .ps-copy, .ps-feature, .ps-wide-copy, .ps-text, .ps-note, .ps-cta, .ps-faq) a:not(.ps-btn) {
+.ps-content :is(.ps-lead, .ps-copy, .ps-feature, .ps-member-bio, .ps-wide-copy, .ps-text, .ps-note, .ps-cta, .ps-faq) a:not(.ps-btn) {
     color: inherit;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -2758,4 +2758,117 @@
     .ps-content .ps-contact-layout--map .ps-contact-grid {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+/* Team: photo, name, role, short bio and a profile link per person. */
+.ps-content .ps-team {
+    padding-block: 1.25rem 0.5rem;
+}
+
+.ps-content .ps-team > .ps-team-intro {
+    max-width: 42rem;
+    margin-bottom: 1.5rem;
+    color: var(--ps-muted);
+}
+
+.ps-content .ps-team-grid {
+    row-gap: clamp(1.5rem, 3cqi, 2.25rem);
+}
+
+.ps-content .ps-member {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ps-content .ps-member-photo {
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border-radius: var(--ps-radius);
+    background: var(--ps-soft);
+}
+
+.ps-content .ps-member-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 0;
+}
+
+.ps-content .ps-member .ps-member-name {
+    margin: 0;
+    font-size: clamp(17px, 1.9cqi, 20px);
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ps-ink);
+}
+
+.ps-content .ps-member .ps-member-role {
+    margin-top: 0.25rem;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--ps-accent);
+}
+
+.ps-content .ps-member-bio {
+    margin-top: 0.625rem;
+}
+
+.ps-content .ps-member-bio p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ps-muted);
+}
+
+.ps-content .ps-member-bio p + p {
+    margin-top: 0.5rem;
+}
+
+.ps-content .ps-member .ps-member-links {
+    margin-top: auto;
+    padding-top: 0.75rem;
+}
+
+.ps-content .ps-member-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ps-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--ps-line);
+    text-underline-offset: 4px;
+}
+
+.ps-content .ps-member-link:hover {
+    text-decoration-color: currentColor;
+}
+
+.ps-content .ps-light .ps-member .ps-member-role {
+    color: rgb(255 255 255 / 0.82);
+}
+
+/* Editor canvas only: cards can be dragged to a new place. */
+.ps-canvas .ps-content [data-ps-i] {
+    cursor: grab;
+}
+
+.ps-canvas .ps-content [data-ps-i].ps-card-dragging {
+    opacity: 0.4;
+}
+
+.ps-canvas .ps-content [data-ps-i].ps-card-drop {
+    outline: 2px dashed #2563eb;
+    outline-offset: 4px;
+}
+
+body.ps-card-drag-active,
+body.ps-card-drag-active * {
+    cursor: grabbing !important;
+    user-select: none;
 }

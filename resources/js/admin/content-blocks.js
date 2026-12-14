@@ -2,6 +2,7 @@ export const STYLE_OPTIONS = {
     intro: ['align', 'size', 'width', 'bg', 'space'],
     banner: ['align', 'space'],
     features: ['align', 'bg', 'space'],
+    team: ['align', 'bg', 'space'],
     tiles: ['align', 'space'],
     wide: ['align', 'space'],
     text: ['align', 'size', 'width', 'bg', 'space'],
@@ -26,6 +27,7 @@ export const STYLE_DEFAULTS = {
     intro: { align: 'center', width: 'narrow', space: 'normal', size: 'md' },
     banner: { align: 'left', width: 'full', space: 'normal', size: 'md' },
     features: { align: 'left', width: 'full', space: 'normal', size: 'md' },
+    team: { align: 'left', width: 'full', space: 'normal', size: 'md' },
     tiles: { align: 'left', width: 'full', space: 'normal', size: 'md' },
     wide: { align: 'left', width: 'full', space: 'normal', size: 'md' },
     text: { align: 'left', width: 'narrow', space: 'normal', size: 'md' },
@@ -57,6 +59,7 @@ export const BLOCK_INFO = {
     intro: { name: 'Intro', description: 'Centred headline with a short lead.' },
     banner: { name: 'Image + text banner', description: 'Big photo beside bold copy, on a colour.' },
     features: { name: 'Feature cards', description: 'Two to four short highlights.' },
+    team: { name: 'Team', description: 'Photo, name, role and a short bio for each person.' },
     tiles: { name: 'Image tiles', description: 'Two to four photos with captions.' },
     wide: { name: 'Wide image', description: 'Full-width photo with text over it.' },
     text: { name: 'Text', description: 'Heading and paragraphs.' },
@@ -112,7 +115,7 @@ export function sectionSummary(block) {
 export const BLOCK_GROUPS = [
     { id: 'text', label: 'Headings & text', types: ['intro', 'text', 'rich', 'note', 'quote'] },
     { id: 'media', label: 'Images & media', types: ['banner', 'wide', 'tiles', 'video', 'beforeafter', 'logos'] },
-    { id: 'cards', label: 'Cards & grids', types: ['features'] },
+    { id: 'cards', label: 'Cards & grids', types: ['features', 'team'] },
     { id: 'tables', label: 'Pricing & tables', types: ['pricing', 'table'] },
     { id: 'actions', label: 'Calls to action', types: ['cta', 'form', 'announce'] },
     { id: 'contact', label: 'Contact & location', types: ['contactinfo'] },
@@ -120,7 +123,7 @@ export const BLOCK_GROUPS = [
 
 export const BLOCK_ORDER = BLOCK_GROUPS.flatMap((group) => group.types);
 
-export const LAYOUT_TYPES = ['features', 'tiles', 'pricing', 'logos'];
+export const LAYOUT_TYPES = ['features', 'team', 'tiles', 'pricing', 'logos'];
 
 const LAYOUT_AUTO = {
     logos: { desktop: 6, tablet: 4, mobile: 2 },
@@ -271,6 +274,19 @@ export function createBlock(type, ctx, n = 0) {
                     { title: 'First point', text: 'A short supporting line.', image: dummy(ctx) },
                     { title: 'Second point', text: 'A short supporting line.', image: dummy(ctx) },
                     { title: 'Third point', text: 'A short supporting line.', image: dummy(ctx) },
+                ],
+            };
+        case 'team':
+            return {
+                id,
+                type,
+                eyebrow: '',
+                heading: 'Meet the team',
+                intro: '',
+                items: [
+                    { image: dummy(ctx), name: 'Full name', role: 'Role or title', bio: 'One or two lines about their experience.', url: '' },
+                    { image: dummy(ctx), name: 'Full name', role: 'Role or title', bio: 'One or two lines about their experience.', url: '' },
+                    { image: dummy(ctx), name: 'Full name', role: 'Role or title', bio: 'One or two lines about their experience.', url: '' },
                 ],
             };
         case 'tiles':
@@ -716,6 +732,31 @@ export const TEMPLATES = {
                 with_(ctx, 'text', { heading: '5. Contact us', body: 'Tell people how to reach you with questions about this policy.' }),
             ],
         },
+        {
+            key: 'team',
+            name: 'Team page',
+            description: 'Headline, the core team with photos and roles, a short story and a call to action.',
+            build: (ctx) => [
+                with_(ctx, 'intro', {
+                    eyebrow: '',
+                    heading: 'The people behind Ethaika',
+                    lead: 'Engineers and practitioners who have shipped production AI systems, building the tools we wished existed.',
+                }),
+                with_(ctx, 'team', {
+                    heading: 'Core team',
+                    items: [1, 2, 3].map(() => ({ image: dummy(ctx), name: 'Full name', role: 'Role or title', bio: 'One or two lines about their experience.', url: '' })),
+                }),
+                with_(ctx, 'text', {
+                    heading: 'How we work',
+                    body: 'Tell visitors what drives the team and how you work with customers.\n\nStart a new paragraph with an empty line.',
+                }),
+                demo(
+                    ctx,
+                    'Ready to Optimize Your Enterprise AI Decisions?',
+                    'See how Ethaika helps you choose the best models, architectures, and workflows before committing spend.',
+                ),
+            ],
+        },
     ],
     blog: [
         {
@@ -890,6 +931,17 @@ const listHtml = (style, items) => {
 
 const cols = (count) => `ps-grid ps-cols-${Math.min(4, Math.max(2, count))}`;
 
+/** Editor preview only: tags each card with its place in block.items so it can be dragged on the canvas. Never saved. */
+const mark = (opts, i) => (opts?.preview ? ` data-ps-i="${i}"` : '');
+
+const memberLink = (url, name) => {
+    const href = String(url ?? '').trim();
+    if (!href) return '';
+    const label = /linkedin\.com/i.test(href) ? 'LinkedIn' : /^mailto:/i.test(href) ? 'Email' : 'Profile';
+
+    return `<p class="ps-member-links"><a class="ps-member-link" href="${esc(href)}" target="_blank" rel="noopener" aria-label="${esc(`${name || 'Team member'} on ${label}`)}">${label}</a></p>`;
+};
+
 const isCustomLayout = (layout) =>
     !!layout && (['desktop', 'tablet', 'mobile'].some((key) => (layout[key] ?? 'auto') !== 'auto') || !!layout.swipeDesktop || !!layout.swipeMobile);
 
@@ -988,14 +1040,14 @@ const PLAY_ICON =
 const sectionHead = (block, introClass) =>
     join([optional('p', block.eyebrow, 'ps-eyebrow'), optional('h2', block.heading, 'ps-heading'), optionalHtml('p', block.intro, introClass)]);
 
-function logoItem(item, hidden) {
+function logoItem(item, hidden, attrs = '') {
     const name = String(item.name ?? '').trim();
     const src = String(item.image?.src ?? '').trim();
     const inner = src ? `<img src="${esc(src)}" alt="${esc(item.image?.alt || name)}" />` : `<span class="ps-logo-name">${esc(name)}</span>`;
     const link = String(item.url ?? '').trim();
     const body = link ? `<a href="${esc(link)}" target="_blank" rel="noopener"${hidden ? ' tabindex="-1"' : ''}>${inner}</a>` : inner;
 
-    return `<div class="ps-logo"${src && name ? ` data-name="${esc(name)}"` : ''}>${body}</div>`;
+    return `<div class="ps-logo"${src && name ? ` data-name="${esc(name)}"` : ''}${attrs}>${body}</div>`;
 }
 
 function galleryPreview(block, opts) {
@@ -1196,9 +1248,9 @@ function renderInner(block, opts) {
 
         case 'features': {
             const items = block.items
-                .map((item) =>
+                .map((item, i) =>
                     join([
-                        `<div class="ps-feature">`,
+                        `<div class="ps-feature"${mark(opts, i)}>`,
                         img(item.image, { preview: false }),
                         optional('p', item.title, 'ps-feature-title'),
                         paragraphs(item.text),
@@ -1217,9 +1269,36 @@ function renderInner(block, opts) {
             ]);
         }
 
+        case 'team': {
+            const members = (block.items ?? [])
+                .map((member, i) => {
+                    const name = String(member.name ?? '').trim();
+                    const photo = img({ src: member.image?.src, alt: member.image?.alt || name }, opts);
+                    const bio = paragraphs(member.bio);
+
+                    return join([
+                        `<div class="ps-member"${mark(opts, i)}>`,
+                        photo ? `<div class="ps-member-photo">${photo}</div>` : '',
+                        optional('h3', member.name, 'ps-member-name'),
+                        optional('p', member.role, 'ps-member-role'),
+                        bio ? `<div class="ps-member-bio">\n${bio}\n</div>` : '',
+                        memberLink(member.url, name),
+                        `</div>`,
+                    ]);
+                })
+                .join('\n');
+
+            return join([
+                `<div class="ps-team">`,
+                sectionHead(block, 'ps-team-intro'),
+                members ? `<div class="${gridClasses(block, (block.items ?? []).length, `ps-grid ps-cols-${Math.min(4, Math.max(2, (block.items ?? []).length))} ps-team-grid`)}">\n${members}\n</div>` : '',
+                `</div>`,
+            ]);
+        }
+
         case 'tiles': {
             const items = block.items
-                .map((item) => join([`<div class="ps-tile">`, img(item.image, opts), optional('p', item.caption, 'ps-caption'), `</div>`]))
+                .map((item, i) => join([`<div class="ps-tile"${mark(opts, i)}>`, img(item.image, opts), optional('p', item.caption, 'ps-caption'), `</div>`]))
                 .join('\n');
 
             return join([
@@ -1278,7 +1357,7 @@ function renderInner(block, opts) {
         case 'pricing': {
             const toggle = !!block.toggle;
             const plans = (block.items ?? [])
-                .map((plan) => {
+                .map((plan, i) => {
                     const features = String(plan.features ?? '')
                         .split('\n')
                         .map((line) => line.trim())
@@ -1288,7 +1367,7 @@ function renderInner(block, opts) {
                     const action = linkHtml(plan.button, plan.featured ? 'ps-btn' : 'ps-btn ps-btn--outline');
 
                     return join([
-                        `<div class="ps-plan${plan.featured ? ' ps-plan--featured' : ''}">`,
+                        `<div class="ps-plan${plan.featured ? ' ps-plan--featured' : ''}"${mark(opts, i)}>`,
                         optional('p', plan.badge, 'ps-plan-badge'),
                         optional('h3', plan.name, 'ps-plan-name'),
                         optional('p', plan.text, 'ps-plan-desc'),
@@ -1400,7 +1479,7 @@ function renderInner(block, opts) {
         case 'logos': {
             const items = block.items ?? [];
             const marquee = block.display === 'marquee';
-            const list = (hidden) => items.map((item) => logoItem(item, hidden)).join('\n');
+            const list = (hidden) => items.map((item, i) => logoItem(item, hidden, hidden ? '' : mark(opts, i))).join('\n');
             const classes = [
                 'ps-logos',
                 `ps-logos--${marquee ? 'marquee' : 'grid'}`,
@@ -1479,8 +1558,9 @@ function renderInner(block, opts) {
             };
             const head = columns.map((column) => `<th scope="col"${cellClass(column)}>${esc(column.label)}</th>`).join('');
             const rows = (block.items ?? [])
-                .filter((row) => columns.some((column) => String(row.cells?.[column.key] ?? '').trim()))
-                .map((row) => {
+                .map((row, i) => ({ row, i }))
+                .filter(({ row }) => columns.some((column) => String(row.cells?.[column.key] ?? '').trim()))
+                .map(({ row, i }) => {
                     const cells = columns
                         .map((column, i) => {
                             const tag = i === 0 && block.rowHeads ? 'th' : 'td';
@@ -1490,7 +1570,7 @@ function renderInner(block, opts) {
                         })
                         .join('');
 
-                    return `<tr>${cells}</tr>`;
+                    return `<tr${mark(opts, i)}>${cells}</tr>`;
                 })
                 .join('\n');
             const label = String(block.heading ?? '').trim() || 'Table';
@@ -1513,10 +1593,11 @@ function renderInner(block, opts) {
 
         case 'faq': {
             const items = block.items
-                .filter((item) => item.q.trim())
-                .map((item) =>
+                .map((item, i) => ({ item, i }))
+                .filter(({ item }) => item.q.trim())
+                .map(({ item, i }) =>
                     join([
-                        `<div class="ps-faq-item">`,
+                        `<div class="ps-faq-item"${mark(opts, i)}>`,
                         optional('p', item.q, 'ps-faq-q'),
                         `<div class="ps-faq-a"><div>`,
                         paragraphs(item.a),
@@ -1755,6 +1836,30 @@ function parseBlock(el) {
                 text: bodyParagraphs(directChildren(item, 'p:not(.ps-feature-title)')),
                 image: imgOf(item),
             })),
+        };
+    }
+
+    if (has('ps-team')) {
+        return {
+            id,
+            type: 'team',
+            eyebrow: text(el.querySelector(':scope > .ps-eyebrow')),
+            heading: text(el.querySelector(':scope > .ps-heading')),
+            intro: inlineOf(el.querySelector(':scope > .ps-team-intro')),
+            layout: layoutFrom(el.querySelector('.ps-grid')),
+            items: Array.from(el.querySelectorAll('.ps-member')).map((member) => {
+                const name = text(member.querySelector('.ps-member-name'));
+                const image = imgOf(member);
+
+                // The photo's alt text falls back to the name when saved; keep it empty so it follows name changes.
+                return {
+                    image: image.alt === name ? { ...image, alt: '' } : image,
+                    name,
+                    role: text(member.querySelector('.ps-member-role')),
+                    bio: bodyParagraphs(Array.from(member.querySelectorAll('.ps-member-bio > p'))),
+                    url: member.querySelector('.ps-member-link')?.getAttribute('href') ?? '',
+                };
+            }),
         };
     }
 
