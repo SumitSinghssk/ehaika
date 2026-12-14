@@ -61,7 +61,7 @@
                 <span class="text-xs text-slate-500 dark:text-slate-400">
                     Images: JPG, PNG, WebP up to {{ $maxImage }} · Videos: MP4, WebM, MOV up to {{ $maxVideo }}
                 </span>
-                <span class="text-[11px] text-slate-400">Images are resized to at most 2000 px and saved as WebP automatically.</span>
+                <span class="text-[11px] text-slate-400">Grid thumbnails are shown 4:3 (the full image opens when clicked), so landscape photos around 2000 × 1500 px fit best. Images are resized to at most 2000 px and saved as WebP automatically.</span>
             </button>
         </x-admin.card>
 

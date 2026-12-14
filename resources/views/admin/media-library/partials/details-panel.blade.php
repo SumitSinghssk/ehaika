@@ -190,6 +190,11 @@
                                         or drop it on this panel. It keeps the name
                                         <span class="font-mono" x-text="details.filename"></span>
                                         , so every page using it updates.
+                                        <span x-show="details.dimensions" class="mt-1 block">
+                                            Best result: upload an image of the same size,
+                                            <strong class="font-semibold text-slate-700 dark:text-slate-200" x-text="details.dimensions + ' px'"></strong>
+                                            .
+                                        </span>
                                     </span>
                                 </button>
                             </template>

@@ -99,7 +99,7 @@ class UserController extends Controller
         ]);
 
         $user->syncRoles($this->resolveRoles((array) $request->roles));
-        $user->syncPermissions($this->resolvePermissions((array) $request->permissions));
+        $user->syncPermissions($this->withoutRolePermissions($user, $this->resolvePermissions((array) $request->permissions)));
 
         if (Gate::allows('admin.users.edit')) {
             return to_route('admin.users.edit', $user)->with('success', 'User Created');
@@ -168,7 +168,7 @@ class UserController extends Controller
 
         $user->update($data);
         $user->syncRoles($this->resolveRoles((array) ($request->roles ?? []), $user));
-        $user->syncPermissions($this->resolvePermissions((array) ($request->permissions ?? []), $user));
+        $user->syncPermissions($this->withoutRolePermissions($user, $this->resolvePermissions((array) ($request->permissions ?? []), $user)));
 
         return back()->with('success', "User \"{$user->name}\" updated successfully.");
     }
@@ -239,6 +239,18 @@ class UserController extends Controller
         $lockout->unlock($user, $request, $request->user());
 
         return back()->with('success', "{$user->name}'s account is unlocked. They can sign in again.");
+    }
+
+    /**
+     * Keep only permissions the user's roles don't already give. Storing role
+     * permissions on the user as well would keep them after they are removed
+     * from the role.
+     */
+    private function withoutRolePermissions(User $user, array $permissions): array
+    {
+        $fromRoles = $user->load('roles.permissions')->roles->flatMap->permissions->pluck('name')->all();
+
+        return array_values(array_diff($permissions, $fromRoles));
     }
 
     private function resolvePermissions(array $requested, ?User $target = null): array

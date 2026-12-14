@@ -26,7 +26,7 @@ class EmailTemplates
 
     public const DESIGN_DEFAULTS = [
         'accent' => '#2563eb',
-        'footer' => 'This is an automatic message.',
+        'footer' => 'You received this email because of activity on our website. Replies come straight to our team.',
         'show_logo' => true,
     ];
 

@@ -119,7 +119,7 @@ describe('scanning', function () {
         Storage::disk('public')->put('uploads/inline.png', mediaImage(80, 80, 'png'));
         Storage::disk('public')->put('settings/logos/logo.png', mediaImage(200, 60, 'png'));
         Storage::disk('public')->put('orphan.jpg', mediaImage(50, 50));
-        Storage::disk('web-root')->put('favicon.ico', "\x00\x00\x01\x00".str_repeat("\x00", 60));
+        Storage::disk('web-root')->put('images/site/favicon.png', mediaImage(32, 32, 'png'));
 
         Blog::create(['title' => 'Launch post', 'slug' => 'launch', 'content' => '<p>x</p>', 'featured_image' => 'blogs/cover.jpg', 'status' => 'active', 'user_id' => $user->id]);
         Page::create(['title' => 'About us', 'slug' => 'about', 'content' => '<p><img src="'.url('storage/uploads/inline.png').'?v=3" alt=""></p>', 'status' => 'active', 'user_id' => $user->id]);
@@ -130,7 +130,7 @@ describe('scanning', function () {
         expect(mediaFile('blogs/cover.jpg')->usages->pluck('source', 'title')->all())->toBe(['Launch post' => 'Blog post']);
         expect(mediaFile('uploads/inline.png')->usages->first())->source->toBe('Page')->title->toBe('About us')->detail->toBe('Content');
         expect(mediaFile('settings/logos/logo.png')->usages->first())->source->toBe('Site settings')->title->toBe('Logo (light)');
-        expect(mediaFile('favicon.ico', 'public')->usages->pluck('title')->all())->toContain('layouts/partials/website/seo.blade.php');
+        expect(mediaFile('images/site/favicon.png', 'public')->usages->pluck('title')->all())->toContain('layouts/partials/website/seo.blade.php');
         expect(mediaFile('orphan.jpg'))->usage_count->toBe(0);
     });
 

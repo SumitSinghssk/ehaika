@@ -77,6 +77,92 @@
         </x-slot>
     </x-admin.page-header>
 
+    @php
+        $pendingUpdates = \App\Http\Controllers\Admin\SystemHealthController::pendingMigrations();
+        $storageLinked = is_link(public_path('storage')) || (file_exists(public_path('storage')) && realpath(public_path('storage')) === realpath(storage_path('app/public')));
+        $canClearCache = auth()->user()->can('admin.settings.clear-cache');
+    @endphp
+
+    @if ($canManage || $canClearCache)
+        <section class="mb-6 rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900" aria-labelledby="server-tools-title">
+            <div class="border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+                <h2 id="server-tools-title" class="text-sm font-semibold text-slate-900 dark:text-white">Server tools</h2>
+                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">The jobs you would normally run in a terminal. Safe to use at any time.</p>
+            </div>
+            <div class="grid divide-y divide-slate-100 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-slate-800">
+                @if ($canManage)
+                    <div class="flex flex-col gap-3 p-5">
+                        <div>
+                            <p class="text-sm font-medium text-slate-900 dark:text-white">Database updates</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                @if ($pendingUpdates)
+                                    {{ count($pendingUpdates) }} {{ str('update')->plural(count($pendingUpdates)) }} from the latest version {{ count($pendingUpdates) === 1 ? 'is' : 'are' }} waiting. Apply them after uploading new code.
+                                @else
+                                    Up to date. Nothing to apply.
+                                @endif
+                            </p>
+                        </div>
+                        @if ($pendingUpdates)
+                            <x-admin.confirm-button
+                                :action="route('admin.system-health.migrate')"
+                                title="Apply database updates?"
+                                message="This updates the database for the latest version of the site. It usually takes a few seconds. Make a backup first if you haven't recently."
+                                confirm="Apply updates"
+                                tone="warning"
+                                icon="database"
+                                size="md"
+                                variant="primary"
+                            >
+                                Apply {{ count($pendingUpdates) }} {{ str('update')->plural(count($pendingUpdates)) }}
+                            </x-admin.confirm-button>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                <x-admin.icon name="check-circle" class="h-4 w-4" />
+                                Database is current
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="flex flex-col gap-3 p-5">
+                        <div>
+                            <p class="text-sm font-medium text-slate-900 dark:text-white">Image links</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                @if ($storageLinked)
+                                    Uploaded images are served directly. Nothing to do.
+                                @else
+                                    The fast link for uploaded images is missing. Images still show, a little slower. Create it once after moving the site.
+                                @endif
+                            </p>
+                        </div>
+                        @if ($storageLinked)
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                <x-admin.icon name="check-circle" class="h-4 w-4" />
+                                Link in place
+                            </span>
+                        @else
+                            <form method="POST" action="{{ route('admin.system-health.storage-link') }}">
+                                @csrf
+                                <x-admin.button type="submit" icon="link" size="md">Create image link</x-admin.button>
+                            </form>
+                        @endif
+                    </div>
+                @endif
+
+                @if ($canClearCache)
+                    <div class="flex flex-col gap-3 p-5">
+                        <div>
+                            <p class="text-sm font-medium text-slate-900 dark:text-white">Cache</p>
+                            <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                                Clear it if a change doesn't show on the site, or after uploading new code.
+                            </p>
+                        </div>
+                        <x-admin.button :href="route('admin.settings.clear-cache')" variant="secondary" icon="refresh" size="md">Clear cache</x-admin.button>
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
+
     <section
         @class([
             'mb-6 overflow-hidden rounded-xl border shadow-xs',

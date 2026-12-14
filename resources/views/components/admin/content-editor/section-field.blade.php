@@ -102,7 +102,7 @@
                     x-on:change="uploadSectionImage($event, {{ $target }}, {{ $field }}.key)"
                 />
             </div>
-            <p class="text-[11.5px] leading-4 text-slate-400">JPG, PNG or WebP. Large photos are resized automatically.</p>
+            <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400" x-text="({{ $field }}.hint ? {{ $field }}.hint + ' ' : '') + 'JPG, PNG or WebP; large photos are resized automatically.'"></p>
         </div>
     </template>
 

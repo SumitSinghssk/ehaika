@@ -497,7 +497,7 @@
                                                                     x-bind:for="'image-' + row.uid"
                                                                 >
                                                                     Card image
-                                                                    <span class="font-normal text-slate-400">· upload, or paste an image URL</span>
+                                                                    <span class="font-normal text-slate-400">square, shown 1:1. Use 600 × 600 px, or paste an image URL</span>
                                                                 </label>
                                                                 <input
                                                                     type="text"
