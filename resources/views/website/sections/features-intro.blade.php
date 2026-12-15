@@ -17,7 +17,7 @@
     @if ($d['stats'])
         <dl class="mt-4 grid gap-4 sm:grid-cols-3">
             @foreach ($d['stats'] as $s)
-                <div class="stat card will-rise flex items-baseline gap-4 p-6">
+                <div {!! \App\Support\Sections::card('stats', $loop->index) !!} class="stat card will-rise flex items-baseline gap-4 p-6">
                     <dd class="flex items-baseline text-[clamp(2rem,4vw,3.5rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
                         @if (ctype_digit($s['value']))
                             <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>

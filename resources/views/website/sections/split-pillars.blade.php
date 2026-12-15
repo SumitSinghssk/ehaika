@@ -11,7 +11,7 @@
             <p class="will-rise text-soft t-lead mt-5">{{ $d['text'] }}</p>
             <div class="mt-8 grid gap-3">
                 @foreach ($d['pillars'] as $pl)
-                    <div class="tile card will-rise p-6">
+                    <div {!! \App\Support\Sections::card('pillars', $loop->index) !!} class="tile card will-rise p-6">
                         <h3 class="feat-h">{{ $pl['name'] }}</h3>
                         <p class="text-soft mt-2">{{ $pl['text'] }}</p>
                     </div>

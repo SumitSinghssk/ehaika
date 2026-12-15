@@ -68,7 +68,15 @@
         <div class="space-y-2" data-image-field>
             <p class="text-[12.5px] font-medium text-slate-700 dark:text-slate-200" x-text="{{ $field }}.label"></p>
             <div class="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60">
-                <img x-show="{{ $v }}" :src="sectionImageUrl({{ $v }})" alt="" class="aspect-[16/9] w-full object-contain" />
+                <img x-show="{{ $v }} && ! {{ $field }}.crop" :src="sectionImageUrl({{ $v }})" alt="" class="aspect-[16/9] w-full object-contain" />
+                <template x-if="{{ $v }} && {{ $field }}.crop">
+                    <x-admin.content-editor.crop
+                        read="sectionImagePosition({{ $v }}, {{ $field }})"
+                        write="(pos) => { {{ $v }} = placeSectionImage({{ $v }}, pos) }"
+                        ratio="{{ $field }}.crop"
+                        :zoomable="false"
+                    />
+                </template>
                 <p x-show="! {{ $v }}" class="grid aspect-[16/9] place-items-center text-[12px] text-slate-400">No image</p>
                 <div
                     x-show="sectionUploading === {{ $field }}.key"

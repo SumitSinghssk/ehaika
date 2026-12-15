@@ -255,7 +255,6 @@ export function createBlock(type, ctx, n = 0) {
                 id,
                 type,
                 image: dummy(ctx),
-                focus: '',
                 eyebrow: '',
                 heading: 'A bold headline',
                 text: 'Describe the main idea in a sentence or two. Keep it short: the picture does most of the talking.',
@@ -300,7 +299,7 @@ export function createBlock(type, ctx, n = 0) {
                 ],
             };
         case 'wide':
-            return { id, type, image: dummy(ctx), focus: '', heading: 'A moment worth sharing', text: 'A line or two over the photo.' };
+            return { id, type, image: dummy(ctx), heading: 'A moment worth sharing', text: 'A line or two over the photo.' };
         case 'text':
             return {
                 id,
@@ -901,12 +900,43 @@ const PLACEHOLDER_IMG =
         '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000"><rect width="800" height="1000" fill="#e9e7e3"/><g fill="none" stroke="#a8a49d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" transform="translate(320 420)"><rect x="0" y="0" width="160" height="130" rx="18"/><circle cx="52" cy="46" r="16"/><path d="M0 110l50-46 40 34 30-24 40 36"/></g><text x="400" y="640" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#8a867f">Add an image</text></svg>',
     );
 
-const img = (image, opts, focus = '') => {
+export const MAX_ZOOM = 3;
+
+const between = (value, min, max, fallback, digits) => {
+    const n = value === '' || value === null || value === undefined ? NaN : Number(value);
+
+    return Number.isFinite(n) ? Number(Math.min(max, Math.max(min, n)).toFixed(digits)) : fallback;
+};
+
+/**
+ * Inline style for the part of a cropped photo the editor chose: x and y in percent, zoom from 1 to 3.
+ * The clip keeps a zoomed photo inside its own frame, so no extra wrapper element is needed.
+ */
+export function cropStyle(image) {
+    const zoom = between(image?.zoom, 1, MAX_ZOOM, 1, 2);
+    const placed = [image?.x, image?.y].some((v) => v !== undefined && v !== null && v !== '');
+    if (!placed && zoom === 1) return '';
+
+    const x = between(image.x, 0, 100, 50, 1);
+    const y = between(image.y, 0, 100, 50, 1);
+    if (zoom === 1) return `object-position:${x}% ${y}%`;
+
+    const inset = (side) => `${Number((side * (1 - 1 / zoom)).toFixed(3))}%`;
+
+    return [
+        `object-position:${x}% ${y}%`,
+        `transform:scale(${zoom})`,
+        `transform-origin:${x}% ${y}%`,
+        `clip-path:inset(${inset(y)} ${inset(100 - x)} ${inset(100 - y)} ${inset(x)} round calc(var(--ps-crop-radius, 0px) / ${zoom}))`,
+    ].join(';');
+}
+
+const img = (image, opts) => {
     const src = image?.src || (opts.preview ? PLACEHOLDER_IMG : '');
     if (!src) return '';
-    const cls = focus ? ` class="ps-focus-${focus}"` : '';
+    const style = image?.src ? cropStyle(image) : '';
 
-    return `<img src="${esc(src)}" alt="${esc(image?.alt ?? '')}"${cls} />`;
+    return `<img src="${esc(src)}" alt="${esc(image?.alt ?? '')}"${style ? ` style="${style}"` : ''} />`;
 };
 
 const optional = (tag, text, cls = '') =>
@@ -1231,7 +1261,7 @@ function renderInner(block, opts) {
 
         case 'banner': {
             const style = [`background-color:${block.background || '#f4f3f1'}`, block.light ? 'color:#ffffff' : ''].filter(Boolean).join(';');
-            const media = img(block.image, opts, block.focus);
+            const media = img(block.image, opts);
 
             return join([
                 `<div class="ps-banner${block.reverse ? ' ps-banner--reverse' : ''}" style="${esc(style)};">`,
@@ -1273,7 +1303,7 @@ function renderInner(block, opts) {
             const members = (block.items ?? [])
                 .map((member, i) => {
                     const name = String(member.name ?? '').trim();
-                    const photo = img({ src: member.image?.src, alt: member.image?.alt || name }, opts);
+                    const photo = img({ ...member.image, alt: member.image?.alt || name }, opts);
                     const bio = paragraphs(member.bio);
 
                     return join([
@@ -1317,7 +1347,7 @@ function renderInner(block, opts) {
                     ? join([`<div class="ps-wide-copy">`, optional('h2', block.heading), paragraphs(block.text), `</div>`])
                     : '';
 
-            return join([`<div class="ps-wide">`, img(block.image, opts, block.focus), copy, `</div>`]);
+            return join([`<div class="ps-wide">`, img(block.image, opts), copy, `</div>`]);
         }
 
         case 'text':
@@ -1719,13 +1749,25 @@ const text = (el) => {
     return (clone.textContent ?? '').replace(/[ \t]+\n/g, '\n').trim();
 };
 
-const imgOf = (el) => {
-    const image = el?.querySelector('img');
+/** Pages saved before photos could be dragged into place used a top / middle / bottom class instead. */
+const OLD_FOCUS = { top: 0, center: 50, bottom: 100 };
 
-    return { src: image?.getAttribute('src') ?? '', alt: image?.getAttribute('alt') ?? '' };
+const imageFrom = (node) => {
+    const image = { src: node?.getAttribute('src') ?? '', alt: node?.getAttribute('alt') ?? '' };
+    const style = node?.getAttribute('style') ?? '';
+    const position = style.match(/object-position\s*:\s*([\d.]+)%\s+([\d.]+)%/i);
+    const focus = (node?.getAttribute('class') ?? '').match(/ps-focus-(top|center|bottom)/)?.[1];
+
+    if (position) {
+        const zoom = Number(style.match(/scale\(([\d.]+)\)/i)?.[1] ?? 1);
+
+        return { ...image, x: Number(position[1]), y: Number(position[2]), zoom };
+    }
+
+    return focus ? { ...image, x: 50, y: OLD_FOCUS[focus], zoom: 1 } : image;
 };
 
-const focusOf = (el) => (el?.querySelector('img')?.className ?? '').match(/ps-focus-(top|center|bottom)/)?.[1] ?? '';
+const imgOf = (el) => imageFrom(el?.querySelector('img'));
 
 const styleValue = (el, prop) => (el.getAttribute('style') ?? '').match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`, 'i'))?.[1]?.trim() ?? '';
 
@@ -1813,7 +1855,6 @@ function parseBlock(el) {
             id,
             type: 'banner',
             image: imgOf(el.querySelector('.ps-media')),
-            focus: focusOf(el.querySelector('.ps-media')),
             eyebrow: text(copy.querySelector('.ps-eyebrow')),
             heading: text(copy.querySelector('h2, h3')),
             text: bodyParagraphs(directChildren(copy, 'p:not(.ps-eyebrow)')),
@@ -1883,7 +1924,6 @@ function parseBlock(el) {
             id,
             type: 'wide',
             image: imgOf(el),
-            focus: focusOf(el),
             heading: text(copy?.querySelector('h2, h3')),
             text: copy ? bodyParagraphs(directChildren(copy, 'p')) : '',
         };
@@ -2059,7 +2099,7 @@ function parseBlock(el) {
             intro: inlineOf(el.querySelector('.ps-video-intro')),
             caption: text(el.querySelector('.ps-video-caption')),
             url: frame?.dataset.videoUrl ?? '',
-            image: { src: cover?.getAttribute('src') ?? '', alt: cover?.getAttribute('alt') ?? '' },
+            image: imageFrom(cover),
             ratio: ratioFrom(frame),
             autoplay: !!frame?.classList.contains('ps-video--autoplay'),
         };
@@ -2094,7 +2134,6 @@ function parseBlock(el) {
 
     if (has('ps-ba')) {
         const frame = el.querySelector('.ps-ba-frame');
-        const imageOf = (node) => ({ src: node?.getAttribute('src') ?? '', alt: node?.getAttribute('alt') ?? '' });
 
         return {
             id,
@@ -2103,8 +2142,8 @@ function parseBlock(el) {
             heading: text(el.querySelector(':scope > .ps-heading')),
             intro: inlineOf(el.querySelector('.ps-ba-intro')),
             caption: text(el.querySelector('.ps-ba-caption')),
-            before: imageOf(frame?.querySelector('.ps-ba-before img')),
-            after: imageOf(frame?.querySelector('img.ps-ba-after')),
+            before: imageFrom(frame?.querySelector('.ps-ba-before img')),
+            after: imageFrom(frame?.querySelector('img.ps-ba-after')),
             beforeLabel: text(frame?.querySelector('.ps-ba-label--before')),
             afterLabel: text(frame?.querySelector('.ps-ba-label--after')),
             start: Number(frame?.querySelector('.ps-ba-range')?.getAttribute('value') ?? 50),

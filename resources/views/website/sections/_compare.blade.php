@@ -23,7 +23,7 @@
             </thead>
             <tbody>
                 @foreach ($d['compare_rows'] as $row)
-                    <tr class="cmp-row border-line border-t">
+                    <tr {!! \App\Support\Sections::card('compare_rows', $loop->index) !!} class="cmp-row border-line border-t">
                         <th scope="row" class="bg-white px-6 py-4 font-semibold sm:sticky sm:left-0 sm:z-10">{{ $row['name'] }}</th>
                         @foreach ($row['cells'] as $raw)
                             @php([$mark, $text] = Sections::cell($raw))

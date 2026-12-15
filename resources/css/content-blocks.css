@@ -256,6 +256,16 @@
     padding: 1.125rem;
 }
 
+.ps-content .ps-feature {
+    --ps-crop-radius: var(--ps-radius-sm);
+}
+
+/* A zoomed photo is larger than its frame; without this the hidden part would let the page scroll sideways. */
+.ps-content .ps-feature:has(img[style*='scale(']) {
+    overflow: hidden;
+    overflow: clip;
+}
+
 .ps-content .ps-feature img {
     width: 100%;
     aspect-ratio: 1;
@@ -2858,13 +2868,8 @@
     cursor: grab;
 }
 
-.ps-canvas .ps-content [data-ps-i].ps-card-dragging {
-    opacity: 0.4;
-}
-
-.ps-canvas .ps-content [data-ps-i].ps-card-drop {
-    outline: 2px dashed #2563eb;
-    outline-offset: 4px;
+.ps-canvas .ps-content :is(.ps-feature, .ps-member, .ps-tile, .ps-media, .ps-wide, .ps-video-frame) img {
+    cursor: move;
 }
 
 body.ps-card-drag-active,

@@ -15,6 +15,7 @@
                 <figure class="contact-in will-rise mt-8 hidden overflow-hidden rounded-[var(--radius)] md:block">
                     <x-section-picture
                         :src="$d['image']"
+                    :data-ps-photo="\App\Support\Sections::photo('image')"
                         :alt="$d['image_alt']"
                         sizes="(min-width: 768px) 36vw, 92vw"
                         class="aspect-[4/3] w-full object-cover"

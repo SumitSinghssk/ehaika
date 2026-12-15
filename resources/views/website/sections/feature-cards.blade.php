@@ -10,7 +10,7 @@
     </div>
     <div class="mt-12 grid gap-4 md:grid-cols-2">
         @foreach ($d['items'] as $item)
-            <article class="feat card will-rise p-8 md:p-10">
+            <article {!! \App\Support\Sections::card('items', $loop->index) !!} class="feat card will-rise p-8 md:p-10">
                 <span class="bg-accent block h-[3px] w-10" aria-hidden="true"></span>
                 <h3 class="feat-h mt-6">{{ $item['name'] }}</h3>
                 @foreach ($item['body'] as $p)

@@ -13,7 +13,7 @@
         @if ($d['stats'])
             <dl class="card will-rise mt-12 grid overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($d['stats'] as $s)
-                    <div @class(['p-8', 'border-line border-t sm:border-t-0 sm:border-l' => ! $loop->first])>
+                    <div {!! \App\Support\Sections::card('stats', $loop->index) !!} @class(['p-8', 'border-line border-t sm:border-t-0 sm:border-l' => ! $loop->first])>
                         <dd class="text-accent text-[clamp(2.25rem,4.5vw,4rem)] leading-none font-semibold tracking-[-0.045em]">
                             {{ $s['value'] }}
                         </dd>

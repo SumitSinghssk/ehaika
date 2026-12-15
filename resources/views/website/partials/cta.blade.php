@@ -29,7 +29,7 @@
         @if (count($facts))
             <dl class="card grid md:col-span-5">
                 @foreach ($facts as [$label, $value])
-                    <div @class(['px-6 py-5', 'border-line border-t' => ! $loop->first])>
+                    <div {!! \App\Support\Sections::card('facts', $loop->index) !!} @class(['px-6 py-5', 'border-line border-t' => ! $loop->first])>
                         <dt class="text-soft text-[0.875rem] font-medium">{{ $label }}</dt>
                         <dd class="mt-1 font-semibold">{{ $value }}</dd>
                     </div>

@@ -120,6 +120,7 @@ class ResponsiveImage
                 continue;
             }
             array_walk_recursive($part[2], function ($value) use (&$found) {
+                $value = is_string($value) ? Sections::withoutPosition($value) : $value;
                 if (is_string($value) && preg_match('~\.(jpe?g|png|webp)(\?.*)?$~i', $value)) {
                     [$location, $path] = Sections::image($value);
                     if ($location) {

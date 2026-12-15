@@ -14,7 +14,7 @@
         </div>
         <div class="mt-12 grid gap-4 md:grid-cols-3">
             @foreach ($d['items'] as $item)
-                <article class="tile card will-rise p-8">
+                <article {!! \App\Support\Sections::card('items', $loop->index) !!} class="tile card will-rise p-8">
                     <h3 class="feat-h">{{ $item['name'] }}</h3>
                     <ul class="text-soft mt-4 grid gap-2">
                         @foreach ($item['lines'] as $line)

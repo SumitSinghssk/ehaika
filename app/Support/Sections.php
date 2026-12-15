@@ -30,6 +30,8 @@ class Sections
         'no' => ['<svg class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7"/></svg>', 'No'],
     ];
 
+    private const POSITION = '~#pos=(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$~';
+
     public const MOUNT = '~<div class="ps-section-mount" data-section="([a-z0-9-]+)" data-props="([^"]*)"></div>~';
 
     public static function all(): array
@@ -144,7 +146,7 @@ class Sections
      */
     public static function image(?string $value): array
     {
-        $value = trim((string) $value);
+        $value = trim(self::withoutPosition($value));
 
         if ($value === '') {
             return [null, ''];
@@ -159,6 +161,20 @@ class Sections
         }
 
         return [null, $value];
+    }
+
+    /** The image without the "#pos=30,20" the editor adds when a cropped photo is dragged into place. */
+    public static function withoutPosition(?string $value): string
+    {
+        return (string) preg_replace(self::POSITION, '', (string) $value);
+    }
+
+    /** CSS for the part of a cropped photo the editor chose to show, or null for the design's default. */
+    public static function imagePosition(?string $value): ?string
+    {
+        return preg_match(self::POSITION, (string) $value, $m)
+            ? 'object-position:'.min(100, (float) $m[1]).'% '.min(100, (float) $m[2]).'%'
+            : null;
     }
 
     /** Parse "yes | text" comparison cells into [mark, text]. */
@@ -176,14 +192,42 @@ class Sections
         return $n > 1 ? "{$base}-{$n}" : $base;
     }
 
+    /** True only while the page builder renders a section for its live preview. */
+    private static bool $preview = false;
+
+    public static function preview(callable $render): mixed
+    {
+        self::$preview = true;
+
+        try {
+            return $render();
+        } finally {
+            self::$preview = false;
+        }
+    }
+
+    /** Tags a card with its list and place so it can be dragged in the page builder. Empty on the website. */
+    public static function card(string $list, int $index): string
+    {
+        return self::$preview ? 'data-ps-item="'.$list.':'.$index.'"' : '';
+    }
+
+    /** The image field a cropped photo comes from, for dragging it in the page builder. Null on the website. */
+    public static function photo(string $field): ?string
+    {
+        return self::$preview ? $field : null;
+    }
+
     /** Rebuild config-shaped logo groups from a section's flat groups + logos lists. */
     public static function logoGroups(array $d): array
     {
+        $logos = array_map(fn ($l, $i) => $l + ['i' => $i], $d['logos'], array_keys($d['logos']));
+
         return array_map(fn ($g) => array_filter([
             'label' => $g['label'],
             'logos' => array_values(array_map(
-                fn ($l) => ['name' => $l['name'], 'src' => $l['image'], 'invert' => $l['invert'], 'crop' => $l['crop']],
-                array_filter($d['logos'], fn ($l) => strcasecmp($l['group'], $g['label']) === 0),
+                fn ($l) => ['name' => $l['name'], 'src' => $l['image'], 'invert' => $l['invert'], 'crop' => $l['crop'], 'i' => $l['i']],
+                array_filter($logos, fn ($l) => strcasecmp($l['group'], $g['label']) === 0),
             )),
             'more' => $g['more'] !== '' ? $g['more'] : null,
         ], fn ($v) => $v !== null), $d['groups']);
@@ -488,7 +532,7 @@ class Sections
                     self::f('text', 'Text', 'textarea'),
                     self::items('screens', 'Screens', 'Screen', [
                         self::f('name', 'Tab name'),
-                        self::f('image', 'Screenshot', 'image', ['hint' => 'Shown 16:9, top aligned. Use 1920 × 1080 px.']),
+                        self::f('image', 'Screenshot', 'image', ['hint' => 'Shown 16:9, top aligned. Use 1920 × 1080 px.', 'crop' => '16 / 9', 'cropY' => 0]),
                         self::f('alt', 'Screenshot description'),
                     ]),
                     self::f('action', 'Button text'),
@@ -529,7 +573,7 @@ class Sections
                 'view' => 'website.sections.home-features',
                 'fields' => [
                     self::f('title', 'Title'),
-                    self::f('image', 'Photo in the first card', 'image', ['hint' => 'Fills half the card, cropped to fit. Use 1200 × 900 px with the subject in the centre.']),
+                    self::f('image', 'Photo in the first card', 'image', ['hint' => 'Fills half the card, cropped to fit. Use 1200 × 900 px.', 'crop' => '4 / 3']),
                     self::f('image_alt', 'Photo description'),
                     self::items('items', 'Features', 'Feature', [self::f('name', 'Name'), self::f('body', 'Text', 'paragraphs')]),
                     ...self::compareFields(),
@@ -551,7 +595,7 @@ class Sections
                 'fields' => [
                     self::f('title', 'Title'),
                     self::f('text', 'Text', 'textarea'),
-                    self::f('image', 'Photo', 'image', ['hint' => 'Shown 4:3. Use 1200 × 900 px.']),
+                    self::f('image', 'Photo', 'image', ['hint' => 'Shown 4:3. Use 1200 × 900 px.', 'crop' => '4 / 3']),
                     self::f('image_alt', 'Photo description'),
                     self::f('form_title', 'Form title'),
                     self::f('form_text', 'Form text', 'textarea'),
@@ -573,9 +617,9 @@ class Sections
                 'view' => 'website.sections.photo-pair',
                 'fields' => [
                     self::f('label', 'Description for screen readers'),
-                    self::f('image1', 'Left photo', 'image', ['hint' => 'Shown 16:11. Use 1600 × 1100 px.']),
+                    self::f('image1', 'Left photo', 'image', ['hint' => 'Shown 16:11. Use 1600 × 1100 px.', 'crop' => '16 / 11']),
                     self::f('alt1', 'Left photo description'),
-                    self::f('image2', 'Right photo', 'image', ['hint' => 'Matches the left photo\'s height on computers, 16:11 on phones. Use 1200 × 1100 px with the subject in the centre.']),
+                    self::f('image2', 'Right photo', 'image', ['hint' => 'Matches the left photo\'s height on computers, 16:11 on phones. Use 1200 × 1100 px.', 'crop' => '16 / 11']),
                     self::f('alt2', 'Right photo description'),
                 ],
                 'summary' => 'label',
@@ -867,7 +911,7 @@ class Sections
                 'fields' => [
                     self::f('title', 'Title'),
                     self::f('text', 'Text', 'textarea'),
-                    self::f('image', 'Photo (shown when no map is set)', 'image', ['hint' => 'Shown 4:3. Use 1200 × 900 px.']),
+                    self::f('image', 'Photo (shown when no map is set)', 'image', ['hint' => 'Shown 4:3. Use 1200 × 900 px.', 'crop' => '4 / 3']),
                     self::f('image_alt', 'Photo description'),
                     self::f('form_title', 'Form title'),
                     self::f('form_text', 'Form text', 'textarea'),

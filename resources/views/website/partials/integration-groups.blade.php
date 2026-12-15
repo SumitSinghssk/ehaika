@@ -11,7 +11,7 @@
             <ul class="grid grid-cols-3">
                 @foreach ($group['logos'] as $logo)
                     @php([$logoUrl, $logoDims, $logoSet] = \App\Support\Sections::plainImage($logo['src']))
-                    <li class="logo will-rise group flex flex-col items-center justify-start gap-3 px-3 pt-4 pb-6 text-center">
+                    <li {!! isset($logo['i']) ? \App\Support\Sections::card('logos', $logo['i']) : '' !!} class="logo will-rise group flex flex-col items-center justify-start gap-3 px-3 pt-4 pb-6 text-center">
                         <img
                             src="{{ $logoUrl }}"
                             @if ($logoSet) srcset="{{ $logoSet }}" sizes="96px" @endif

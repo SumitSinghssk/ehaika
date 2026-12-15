@@ -1,19 +1,16 @@
 @php
     $appName = \App\Helpers\Settings::appName();
-    $logo = \App\Helpers\Settings::logoLight();
 @endphp
 
 <x-admin>
     <div class="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10 dark:bg-slate-950">
         <div class="w-full max-w-sm">
             <div class="mb-8 flex flex-col items-center text-center">
-                @if ($logo)
-                    <img src="{{ $logo }}" alt="{{ $appName }}" class="h-11 w-auto max-w-40 object-contain" />
-                @else
+                <x-admin.brand-logo :alt="$appName" class="h-11 w-auto max-w-40 object-contain">
                     <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-lg font-bold text-white shadow-sm">
                         {{ strtoupper(mb_substr($appName, 0, 1)) }}
                     </span>
-                @endif
+                </x-admin.brand-logo>
                 <h1 class="mt-5 text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Sign in to {{ $appName }}</h1>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Enter your email and password to continue.</p>
             </div>

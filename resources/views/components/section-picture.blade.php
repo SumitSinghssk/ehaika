@@ -8,6 +8,9 @@
 {{-- Images in designed sections: theme files (images/site/…), uploads (…/storage/…) or external URLs. --}}
 @php
     [$location, $path] = \App\Support\Sections::image($src);
+    if ($position = \App\Support\Sections::imagePosition($src)) {
+        $attributes = $attributes->merge(['style' => $position]);
+    }
 @endphp
 
 @if ($location)

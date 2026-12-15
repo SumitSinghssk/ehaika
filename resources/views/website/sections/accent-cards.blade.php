@@ -11,7 +11,7 @@
     </div>
     <div class="mt-12 grid gap-4 md:grid-cols-3">
         @foreach ($d['items'] as $item)
-            <article class="tile card will-rise p-8">
+            <article {!! \App\Support\Sections::card('items', $loop->index) !!} class="tile card will-rise p-8">
                 <span class="bg-accent block h-[3px] w-10" aria-hidden="true"></span>
                 <h3 class="feat-h mt-5">{{ $item['name'] }}</h3>
                 <p class="text-soft mt-3">{{ $item['text'] }}</p>
