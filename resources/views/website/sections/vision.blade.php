@@ -27,7 +27,7 @@
             @endif
             <ol class="mt-8 grid gap-3 sm:grid-cols-3">
                 @foreach ($d['steps'] as $step)
-                    <li class="tile card will-rise p-5">
+                    <li {!! \App\Support\Sections::card('steps', $loop->index) !!} class="tile card will-rise p-5">
                         <span class="block font-semibold">{{ $step['name'] }}</span>
                         <span class="text-soft text-[0.9375rem]">{{ $step['text'] }}</span>
                     </li>

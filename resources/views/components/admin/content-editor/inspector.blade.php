@@ -13,7 +13,7 @@
 <template x-if="block.type === 'banner'">
     <div>
         <x-admin.content-editor.section title="Image">
-            <x-admin.content-editor.image model="block.image" focus="block.focus" hint="Shown 4:3. Use 1200 × 900 px; the focus setting picks which part stays in view." />
+            <x-admin.content-editor.image model="block.image" ratio="'4 / 3'" y="30" hint="Shown about 4:3, taller beside long text. Use 1200 × 900 px." />
             <x-admin.content-editor.segmented
                 label="Image position"
                 get="block.reverse ? 'right' : 'left'"
@@ -59,6 +59,9 @@
             <x-admin.content-editor.text label="Heading" model="block.heading" placeholder="Optional" />
         </x-admin.content-editor.section>
         <x-admin.content-editor.section title="Cards">
+            <p class="-mt-1 mb-2 text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
+                On the page, use a card’s “Move” handle (or its text) to move the whole card. Drag its photo to position it, or drop the photo on another card to swap them.
+            </p>
             <x-admin.content-editor.items
                 list="block.items"
                 create="{ title: '', text: '', image: { src: '', alt: '' } }"
@@ -69,7 +72,7 @@
             >
                 <x-admin.content-editor.text label="Title" model="item.title" />
                 <x-admin.content-editor.rich label="Text" model="item.text" rows="3" />
-                <x-admin.content-editor.image label="Image" model="item.image" optional hint="Shown 16:10. Use 1200 × 750 px." />
+                <x-admin.content-editor.image label="Image" model="item.image" ratio="'16 / 10'" optional hint="Shown 16:10. Use 1200 × 750 px." />
             </x-admin.content-editor.items>
         </x-admin.content-editor.section>
         <x-admin.content-editor.layout noun="cards" />
@@ -85,7 +88,7 @@
         </x-admin.content-editor.section>
         <x-admin.content-editor.section title="People">
             <p class="-mt-1 mb-2 text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
-                Drag the grip here, or drag a card on the page itself, to change the order.
+                On the page, use a card’s “Move” handle (or its text) to move the whole card. Drag its photo to position it, or drop the photo on another card to swap them.
             </p>
             <x-admin.content-editor.items
                 list="block.items"
@@ -98,8 +101,10 @@
                 <x-admin.content-editor.image
                     label="Photo"
                     model="item.image"
+                    ratio="'1 / 1'"
+                    y="0"
                     optional
-                    hint="Shown square (1:1), cropped from the centre. Use 800 × 800 px with the face in the middle."
+                    hint="Shown square (1:1). Use 800 × 800 px or larger."
                 />
                 <x-admin.content-editor.text label="Name" model="item.name" />
                 <x-admin.content-editor.text label="Role" model="item.role" placeholder="e.g. Technical Architect" />
@@ -130,7 +135,7 @@
                 min="1"
                 max="4"
             >
-                <x-admin.content-editor.image model="item.image" hint="Shown tall, 4:5. Use 960 × 1200 px (portrait)." />
+                <x-admin.content-editor.image model="item.image" ratio="'4 / 5'" hint="Shown tall, 4:5. Use 960 × 1200 px (portrait)." />
                 <x-admin.content-editor.text label="Caption" model="item.caption" placeholder="Optional, shown on the image" />
             </x-admin.content-editor.items>
         </x-admin.content-editor.section>
@@ -141,7 +146,7 @@
 <template x-if="block.type === 'wide'">
     <div>
         <x-admin.content-editor.section title="Image">
-            <x-admin.content-editor.image model="block.image" focus="block.focus" hint="Shown 16:9, full width. Use 1920 × 1080 px." />
+            <x-admin.content-editor.image model="block.image" ratio="'16 / 9'" hint="Shown 16:9, full width. Use 1920 × 1080 px." />
         </x-admin.content-editor.section>
         <x-admin.content-editor.section title="Text over the image">
             <x-admin.content-editor.text label="Headline" model="block.heading" placeholder="Optional" />
@@ -435,7 +440,7 @@
             />
         </x-admin.content-editor.section>
         <x-admin.content-editor.section title="Cover image">
-            <x-admin.content-editor.image label="Cover" model="block.image" optional hint="Use the same shape as the video, e.g. 1920 × 1080 px for 16:9." />
+            <x-admin.content-editor.image label="Cover" model="block.image" ratio="block.ratio.replace('x', ' / ')" optional hint="Use the same shape as the video, e.g. 1920 × 1080 px for 16:9." />
             <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">
                 Shown until someone presses play. YouTube videos use their own thumbnail when this is empty.
             </p>
@@ -484,9 +489,9 @@
 <template x-if="block.type === 'beforeafter'">
     <div>
         <x-admin.content-editor.section title="Images">
-            <x-admin.content-editor.image label="Before" model="block.before" hint="Use the same size for both images, matching the shape chosen below." />
+            <x-admin.content-editor.image label="Before" model="block.before" ratio="block.ratio.replace('x', ' / ')" hint="Use the same size for both images, matching the shape chosen below." />
             <x-admin.content-editor.text label="Before label" model="block.beforeLabel" placeholder="Before" />
-            <x-admin.content-editor.image label="After" model="block.after" hint="Use the same size for both images, matching the shape chosen below." />
+            <x-admin.content-editor.image label="After" model="block.after" ratio="block.ratio.replace('x', ' / ')" hint="Use the same size for both images, matching the shape chosen below." />
             <x-admin.content-editor.text label="After label" model="block.afterLabel" placeholder="After" />
             <p class="text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">Use two images of the same size for the cleanest result.</p>
         </x-admin.content-editor.section>

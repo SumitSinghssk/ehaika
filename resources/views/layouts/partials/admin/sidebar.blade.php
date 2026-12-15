@@ -1,6 +1,5 @@
 @php
     $appName = \App\Helpers\Settings::appName();
-    $logo = \App\Helpers\Settings::logoLight();
     $user = auth('web')->user();
     $role = $user->getRoleNames()->first();
 @endphp
@@ -38,15 +37,13 @@
     <div class="lg:collapsed:justify-center lg:collapsed:px-0 flex h-15 shrink-0 items-center gap-2 px-3.5">
         <div class="group/logo lg:collapsed:flex-none relative flex min-w-0 flex-1">
             <a href="{{ route('admin.dashboard') }}" class="flex min-w-0 flex-1 items-center gap-2.5" title="{{ $appName }}">
-                @if ($logo)
-                    <img src="{{ $logo }}" alt="" class="h-8 w-8 shrink-0 rounded-lg object-contain" />
-                @else
+                <x-admin.brand-logo class="h-8 w-8 shrink-0 rounded-lg object-contain">
                     <span
                         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-blue-500 to-blue-700 text-sm font-bold text-white shadow-sm ring-1 shadow-blue-600/30 ring-white/20 ring-inset"
                     >
                         {{ strtoupper(mb_substr($appName, 0, 1)) }}
                     </span>
-                @endif
+                </x-admin.brand-logo>
                 <span class="lg:collapsed:hidden min-w-0">
                     <span class="block truncate text-sm leading-tight font-semibold text-slate-900 dark:text-white">{{ $appName }}</span>
                     <span

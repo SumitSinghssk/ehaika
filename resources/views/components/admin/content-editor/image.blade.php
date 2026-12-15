@@ -1,7 +1,10 @@
+{{-- ratio: JS expression of the shape the website crops the image to; leave it out for images that are never cropped. --}}
 @props([
     'label' => 'Image',
     'model',
-    'focus' => null,
+    'ratio' => null,
+    'x' => 50,
+    'y' => 50,
     'optional' => false,
     'hint' => 'Best at 1200 × 900 px (4:3).',
 ])
@@ -15,7 +18,19 @@
     </p>
 
     <div class="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60">
-        <img x-show="{{ $model }}.src" :src="{{ $model }}.src" alt="" class="aspect-[4/3] w-full object-cover" />
+        @if ($ratio)
+            <template x-if="{{ $model }}.src">
+                <x-admin.content-editor.crop
+                    :read="$model"
+                    write="(pos) => placeImage({{ $model }}, pos)"
+                    :ratio="$ratio"
+                    :x="$x"
+                    :y="$y"
+                />
+            </template>
+        @else
+            <img x-show="{{ $model }}.src" :src="{{ $model }}.src" alt="" class="aspect-[4/3] w-full object-contain p-3" />
+        @endif
         <button
             type="button"
             x-show="! {{ $model }}.src"
@@ -31,7 +46,10 @@
         <button
             type="button"
             x-show="{{ $model }}.src"
-            x-on:click="{{ $model }}.src = ''"
+            x-on:click="
+                {{ $model }}.src = ''
+                placeImage({{ $model }}, null)
+            "
             aria-label="Remove image"
             class="absolute top-2 right-2 grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-white/90 text-slate-700 shadow ring-1 ring-slate-900/10 transition hover:text-red-600"
             x-html="icon('x', 'h-3.5 w-3.5')"
@@ -69,6 +87,7 @@
                 x-on:click="
                     {{ $model }}.src = pic.src
                     {{ $model }}.alt = {{ $model }}.alt || pic.alt
+                    placeImage({{ $model }}, null)
                     picking = false
                 "
                 class="cursor-pointer overflow-hidden rounded-md ring-1 ring-slate-200 transition hover:ring-2 hover:ring-blue-500 dark:ring-slate-700"
@@ -89,12 +108,5 @@
             placeholder="Describe the image"
             hint="Read out by screen readers and used by search engines."
         />
-        @if ($focus)
-            <x-admin.content-editor.segmented
-                label="Keep in view when cropped"
-                :model="$focus"
-                :options="['top' => 'Top', '' => 'Auto', 'center' => 'Middle', 'bottom' => 'Bottom']"
-            />
-        @endif
     </div>
 </div>

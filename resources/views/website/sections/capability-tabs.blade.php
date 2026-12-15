@@ -15,7 +15,7 @@
     <div class="viewer mt-12" data-viewer>
         <div class="v-tabs flex gap-2 sm:flex-wrap sm:justify-center" role="tablist" aria-label="{{ \App\Helpers\Settings::appName() }} capabilities">
             @foreach ($d['tabs'] as $i => $t)
-                <button
+                <button {!! \App\Support\Sections::card('tabs', $loop->index) !!}
                     type="button"
                     role="tab"
                     id="{{ $p }}vt-{{ $i }}"

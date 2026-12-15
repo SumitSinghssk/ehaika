@@ -22,11 +22,11 @@ class SectionPreviewController extends Controller
         $def = Sections::get($data['key']);
         abort_unless($def, 404);
 
-        $html = view($def['view'], [
+        $html = Sections::preview(fn () => view($def['view'], [
             'd' => Sections::normalize($data['key'], $data['data'] ?? []),
             'n' => 1,
             'ctx' => ['preview' => true],
-        ])->render();
+        ])->render());
 
         return response()
             ->view('admin.pages.section-preview', ['html' => $html])

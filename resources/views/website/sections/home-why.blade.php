@@ -13,7 +13,7 @@
     @if ($d['stats'])
         <dl class="card why-card will-rise mt-12 grid overflow-hidden md:grid-cols-3">
             @foreach ($d['stats'] as $s)
-                <div @class(['stat p-8 md:p-10', 'border-line border-t md:border-t-0 md:border-l' => ! $loop->first])>
+                <div {!! \App\Support\Sections::card('stats', $loop->index) !!} @class(['stat p-8 md:p-10', 'border-line border-t md:border-t-0 md:border-l' => ! $loop->first])>
                     <dd class="flex items-baseline text-[clamp(2.25rem,5vw,4.25rem)] leading-none font-semibold tracking-[-0.045em] tabular-nums">
                         @if (ctype_digit($s['value']))
                             <span class="count" data-to="{{ $s['value'] }}">{{ $s['value'] }}</span>

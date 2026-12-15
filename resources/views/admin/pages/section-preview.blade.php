@@ -13,6 +13,8 @@
             *, *::before, *::after { animation: none !important; transition: none !important; }
             .will-rise, .line > span { opacity: 1 !important; transform: none !important; }
             a, button, input, select, textarea, summary { pointer-events: none; }
+            /* Cards and photos can be dragged from the page builder, which looks them up by their place on screen. */
+            [data-ps-item], [data-ps-item] *, [data-ps-photo] { pointer-events: auto; }
         </style>
     </head>
     <body class="site-light">

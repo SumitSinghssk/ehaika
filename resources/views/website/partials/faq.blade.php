@@ -19,7 +19,7 @@
         </div>
         <div class="card md:col-span-8">
             @foreach ($faq['items'] as $i => $q)
-                <details class="faq will-rise group border-line {{ $loop->first ? '' : 'border-t' }} px-6 md:px-8" @if ($i === 0) open @endif>
+                <details {!! \App\Support\Sections::card('items', $loop->index) !!} class="faq will-rise group border-line {{ $loop->first ? '' : 'border-t' }} px-6 md:px-8" @if ($i === 0) open @endif>
                     <summary
                         class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[1.125rem] font-semibold tracking-[-0.01em] [&::-webkit-details-marker]:hidden"
                     >

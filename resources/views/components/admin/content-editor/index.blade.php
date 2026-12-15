@@ -537,6 +537,7 @@
                             x-on:click="select(null)"
                             x-on:dragover="onCanvasDragOver($event)"
                             x-on:drop="onCanvasDrop($event)"
+                            x-on:scroll.passive="leaveCard()"
                             x-on:dragleave="if (!$el.contains($event.relatedTarget)) dropIndex = null"
                         >
                             <div
@@ -551,7 +552,10 @@
                                             x-on:dragstart="startDrag($event, { kind: 'move', id: block.id })"
                                             x-on:dragend="endDrag()"
                                             x-on:pointerdown="cardPointerDown($event, block)"
-                                            x-on:click.stop="if ($event.target.closest('a')) $event.preventDefault(); select(block.id)"
+                                            x-on:pointerover="hoverCard($event, block)"
+                                            x-on:pointermove="block.type === 'section' && hoverCard($event, block)"
+                                            x-on:pointerleave="leaveCard()"
+                                            x-on:click.stop="if ($event.target.closest('a')) $event.preventDefault(); select(block.id); openCard($event, block)"
                                             class="group/block relative cursor-pointer rounded-[18px] outline-2 outline-offset-[5px] transition-[outline-color,opacity] duration-150"
                                             :class="(movingId === block.id ? 'opacity-40 ' : '') + (selectedId === block.id ? 'outline outline-blue-500' : 'outline outline-transparent hover:outline-blue-300/80')"
                                         >
@@ -594,6 +598,16 @@
                                                 x-show="block.type !== 'section' && ! (block.type === 'rich' && selectedId === block.id)"
                                                 x-html="block.type === 'section' ? '' : render(block)"
                                             ></div>
+
+                                            <span
+                                                data-card-grip
+                                                title="Drag to move the whole card"
+                                                :style="cardHover?.blockId === block.id && ! outlines.chip ? cardHover.style : 'display:none'"
+                                                class="absolute z-20 flex h-7 cursor-grab touch-none items-center gap-1 rounded-md bg-blue-600 px-2 text-[11px] font-semibold text-white shadow-md"
+                                            >
+                                                <span x-html="icon('grip', 'h-3.5 w-3.5')"></span>
+                                                Move
+                                            </span>
 
                                             <span
                                                 class="pointer-events-none absolute -top-3 left-3 z-10 rounded-md px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm transition-opacity"
@@ -707,6 +721,37 @@
                                 Ctrl+Z undoes, Esc closes.
                             </p>
                         </main>
+
+                        {{-- Borders that show what is being dragged (blue: card, green: photo) and where it will land. --}}
+                        <div x-ref="outlineLayer" class="pointer-events-none fixed inset-0 z-30" aria-hidden="true">
+                            <div class="absolute inset-0" :style="outlines.clip">
+                                <template x-for="part in ['source', 'target']" :key="part">
+                                    <div
+                                        :style="outlines[part]?.style ?? 'display:none'"
+                                        class="absolute rounded-xl border-[3px]"
+                                        :class="[
+                                            outlines[part]?.kind === 'photo' ? 'border-emerald-500' : 'border-blue-600',
+                                            part === 'target' ? (outlines[part]?.kind === 'photo' ? 'border-dashed bg-emerald-500/15' : 'border-dashed bg-blue-600/15') : '',
+                                        ]"
+                                    >
+                                        <span
+                                            x-show="outlines[part]?.label"
+                                            x-text="outlines[part]?.label"
+                                            class="absolute top-2 left-2 rounded-md px-2 py-1 text-[11px] leading-none font-semibold whitespace-nowrap text-white shadow"
+                                            :class="outlines[part]?.kind === 'photo' ? 'bg-emerald-600' : 'bg-blue-600'"
+                                        ></span>
+                                    </div>
+                                </template>
+                            </div>
+                            <div
+                                :style="outlines.chip?.style ?? 'display:none'"
+                                class="absolute flex max-w-64 items-center gap-2 rounded-lg p-1.5 pr-3 text-[12px] font-semibold text-white shadow-lg"
+                                :class="outlines.chip?.kind === 'photo' ? 'bg-emerald-600' : 'bg-blue-600 pl-3'"
+                            >
+                                <img x-show="outlines.chip?.src" :src="outlines.chip?.src" alt="" class="h-9 w-9 shrink-0 rounded object-cover" />
+                                <span class="truncate" x-text="outlines.chip?.text"></span>
+                            </div>
+                        </div>
 
                         <aside
                             class="w-80 shrink-0 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"

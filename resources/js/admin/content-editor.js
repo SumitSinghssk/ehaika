@@ -7,6 +7,7 @@ import {
     blockSummary,
     cleanInline,
     createBlock,
+    cropStyle,
     defaultLayout,
     FIELD_ROLES,
     FIELD_TYPES,
@@ -97,6 +98,53 @@ const PREVIEW_WIDTHS = { intro: 520, text: 520, quote: 520, note: 460, rich: 460
 
 const isTyping = (target) => target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
+const SECTION_POSITION = /#pos=([\d.]+),([\d.]+)$/;
+
+/** How far a photo reaches past the frame it is cropped to, in pixels. */
+const cropSpare = (natural, frame, zoom = 1) => {
+    if (!natural?.w || !frame?.w) return { x: 0, y: 0 };
+    const scale = Math.max(frame.w / natural.w, frame.h / natural.h) * zoom;
+    const room = (size) => (size > 1 ? size : 0);
+
+    return { x: room(natural.w * scale - frame.w), y: room(natural.h * scale - frame.h) };
+};
+
+/** The position a photo has after being dragged by dx, dy pixels. */
+const dragCrop = (from, spare, dx, dy) => {
+    const percent = (n) => Math.round(Math.min(100, Math.max(0, n)) * 10) / 10;
+
+    return {
+        x: percent(spare.x ? from.x - (dx / spare.x) * 100 : from.x),
+        y: percent(spare.y ? from.y - (dy / spare.y) * 100 : from.y),
+        zoom: from.zoom,
+    };
+};
+
+const PHOTO_BLOCKS = ['features', 'team', 'tiles', 'banner', 'wide', 'video'];
+
+const cardName = (item) =>
+    plainText(String(item?.title || item?.name || item?.caption || item?.label || item?.q || ''))
+        .trim()
+        .slice(0, 40);
+
+/** An element's place on screen, also when it is inside a section preview's frame. */
+const boxOf = (el) => {
+    const box = el.getBoundingClientRect();
+    const frame = el.ownerDocument.defaultView?.frameElement?.getBoundingClientRect();
+
+    return { left: box.left + (frame?.left ?? 0), top: box.top + (frame?.top ?? 0), width: box.width, height: box.height };
+};
+
+/** The frame a photo is shown in. A zoomed photo's own box is bigger than that, so it is worked back from the zoom. */
+const photoFrame = (photo, zoom = 1) => {
+    const box = photo.getBoundingClientRect();
+    const [x, y] = getComputedStyle(photo)
+        .transformOrigin.split(' ')
+        .map((n) => parseFloat(n) || 0);
+
+    return { left: box.left + x * (zoom - 1), top: box.top + y * (zoom - 1), width: box.width / zoom, height: box.height / zoom };
+};
+
 const keyItems = (block) => {
     if (!block) return block;
     block.style ??= {};
@@ -173,10 +221,31 @@ export default function registerContentEditor(Alpine) {
         },
 
         sectionImageUrl(value) {
-            const src = String(value ?? '').trim();
+            const src = String(value ?? '')
+                .replace(SECTION_POSITION, '')
+                .trim();
             if (!src || /^(https?:)?\/\//i.test(src) || src.startsWith('data:')) return src;
 
             return `${(config.siteUrl || '').replace(/\/$/, '')}/${src.replace(/^\//, '')}`;
+        },
+
+        /** Designed sections keep an image as one string, so its position is stored on the end: photo.webp#pos=30,20 */
+        sectionImagePosition(value, field) {
+            const found = String(value ?? '').match(SECTION_POSITION);
+            const src = this.sectionImageUrl(value);
+
+            return found ? { src, x: Number(found[1]), y: Number(found[2]), zoom: 1 } : { src, defaultX: 50, defaultY: field.cropY ?? 50 };
+        },
+
+        placeSectionImage(value, pos) {
+            const src = String(value ?? '').replace(SECTION_POSITION, '');
+
+            return pos ? `${src}#pos=${pos.x},${pos.y}` : src;
+        },
+
+        placeImage(image, pos) {
+            if (pos) Object.assign(image, pos);
+            else ['x', 'y', 'zoom'].forEach((key) => delete image[key]);
         },
 
         async uploadSectionImage(event, target, key) {
@@ -210,6 +279,9 @@ export default function registerContentEditor(Alpine) {
         movingId: null,
         drag: null,
         cardDrag: null,
+        cardMoved: false,
+        cardHover: null,
+        outlines: { clip: '', source: null, target: null, chip: null },
         past: [],
         future: [],
         snapshot: '[]',
@@ -388,7 +460,7 @@ export default function registerContentEditor(Alpine) {
             this.missing = false;
             document.documentElement.style.overflow = 'hidden';
 
-            if (template) this.html = serialize(blocks);
+            if (template) this.html = this.starterHtml = serialize(blocks);
 
             const url = new URL(window.location.href);
             url.searchParams.set('editor', 'content');
@@ -471,6 +543,7 @@ export default function registerContentEditor(Alpine) {
             this.checkpoint();
             this.unmountRich();
             this.blocks = this.buildTemplate(key);
+            this.starterHtml = serialize(this.blocks);
             this.selectedId = null;
             this.panel = null;
             this.$refs.canvas?.scrollTo({ top: 0, behavior: 'smooth' });
@@ -671,73 +744,350 @@ export default function registerContentEditor(Alpine) {
             return i === -1 ? els.length : i;
         },
 
-        /**
-         * Drag a card (team member, feature card, plan, logo, FAQ, table row) to a new place right on the canvas.
-         * Cards carry data-ps-i (their index in block.items) in the editor preview only.
-         */
-        cardPointerDown(event, block) {
-            if (event.button > 0 || !Array.isArray(block.items) || block.items.length < 2) return;
-            const card = event.target.closest('[data-ps-i]');
-            if (!card || event.target.closest('input, select, textarea')) return;
+        /** A click on a card opens it in the panel on the right, where its photo can be dragged into place. */
+        openCard(event, block) {
+            if (this.cardMoved) return;
+            const card = this.findCard(event, block);
+            if (card) this.openItemPanel(card.list, card.index);
+        },
 
-            const siblings = Array.from(card.parentElement.children).filter((el) => el.hasAttribute('data-ps-i'));
-            if (siblings.length < 2) return;
+        openItemPanel(list, index) {
+            const detail = { list, index };
+            this.$nextTick(() => setTimeout(() => window.dispatchEvent(new CustomEvent('ps-open-item', { detail })), 0));
+        },
 
-            const from = Number(card.getAttribute('data-ps-i'));
-            const startX = event.clientX;
-            const startY = event.clientY;
-            const drag = { blockId: block.id, from, to: from, started: false };
-            let target = null;
-            this.cardDrag = drag;
+        /** What is under the pointer. Designed sections are drawn in a frame, so look inside that. */
+        elementUnder(event, block) {
+            if (block.type !== 'section') return event.target;
+            const frame = event.currentTarget?.querySelector?.('iframe') ?? document.querySelector(`[data-block="${block.id}"] iframe`);
+            const box = frame?.getBoundingClientRect();
 
-            const mark = (el) => {
-                if (target === el) return;
-                target?.classList.remove('ps-card-drop');
-                target = el;
-                target?.classList.add('ps-card-drop');
+            return (box && frame.contentDocument?.elementFromPoint(event.clientX - box.left, event.clientY - box.top)) || null;
+        },
+
+        /** A designed section's list, filled in from the defaults when the page never changed it. */
+        sectionList(block, key) {
+            if (!Array.isArray(block.data[key])) {
+                const list = SECTIONS[block.key]?.defaults?.[key];
+                if (!Array.isArray(list)) return null;
+                block.data[key] = clone(list).map((item) => ({ ...item, _k: uid() }));
+            }
+
+            return block.data[key];
+        },
+
+        /** The card under the pointer: its element, the list it belongs to and the other cards it can trade places with. */
+        findCard(event, block) {
+            const under = this.elementUnder(event, block);
+            if (block.type === 'section') {
+                const el = under?.closest('[data-ps-item]');
+                if (!el) return null;
+                const [key, index] = el.getAttribute('data-ps-item').split(':');
+                const list = this.sectionList(block, key);
+
+                return list && { el, key, list, index: Number(index), all: Array.from(el.ownerDocument.querySelectorAll(`[data-ps-item^="${key}:"]`)) };
+            }
+            const el = under?.closest('[data-ps-i]');
+            if (!el || !Array.isArray(block.items)) return null;
+
+            return {
+                el,
+                key: 'items',
+                list: block.items,
+                index: Number(el.getAttribute('data-ps-i')),
+                all: Array.from(el.parentElement.children).filter((sibling) => sibling.hasAttribute('data-ps-i')),
             };
+        },
 
-            const move = (e) => {
-                if (!drag.started) {
-                    if (Math.hypot(e.clientX - startX, e.clientY - startY) < 6) return;
-                    drag.started = true;
+        cardIndex(el) {
+            return Number(el.getAttribute('data-ps-i') ?? el.getAttribute('data-ps-item').split(':')[1]);
+        },
+
+        cardNoun(block, key) {
+            const nouns = { table: 'row', compare_rows: 'row', faq: 'question', pricing: 'plan', logos: 'logo', team: 'person', tiles: 'tile' };
+            const sections = { tabs: 'tab', screens: 'tab', steps: 'step', stats: 'number', facts: 'fact' };
+            if (block.type === 'section' && block.key === 'faq') return 'question';
+
+            return nouns[key] ?? (block.type === 'section' ? sections[key] : nouns[block.type]) ?? 'card';
+        },
+
+        cardLabel(block, item) {
+            return (block.type === 'table' ? this.rowTitle(block, item) : cardName(item)).slice(0, 40);
+        },
+
+        /** The cropped photo under the pointer, with what it can be dropped on and how to save it. */
+        findPhoto(event, block) {
+            if (block.type === 'section') {
+                const photo = this.elementUnder(event, block)?.closest('[data-ps-photo]');
+                if (!photo) return null;
+                const field = photo.getAttribute('data-ps-photo');
+                const value = (name) => block.data[name] ?? SECTIONS[block.key]?.defaults?.[name] ?? '';
+
+                return {
+                    photo,
+                    src: this.sectionImageUrl(value(field)),
+                    zoom: 1,
+                    box: () => boxOf(photo.closest('figure, .overflow-hidden') ?? photo),
+                    place: (pos) => (block.data[field] = this.placeSectionImage(value(field), pos)),
+                    targets: Array.from(photo.ownerDocument.querySelectorAll('[data-ps-photo]'))
+                        .filter((other) => other !== photo)
+                        .map((other) => ({ el: other.closest('figure, .overflow-hidden') ?? other, photo: other })),
+                    hint: 'Photos swap',
+                    drop: (target) => {
+                        const other = target.photo.getAttribute('data-ps-photo');
+                        const pairs = [
+                            [field, other],
+                            [field.replace('image', 'alt'), other.replace('image', 'alt')],
+                        ];
+                        pairs.forEach(([a, b]) => ([block.data[a], block.data[b]] = [value(b), value(a)]));
+                    },
+                };
+            }
+
+            const photo = PHOTO_BLOCKS.includes(block.type) ? event.target.closest('img') : null;
+            const card = photo && this.findCard(event, block);
+            const image = card ? card.list[card.index]?.image : block.image;
+            if (!photo || !image) return null;
+
+            const found = {
+                photo,
+                card,
+                name: card ? cardName(card.list[card.index]) : '',
+                src: image.src,
+                zoom: image.zoom ?? 1,
+                box: () => photoFrame(photo, image.zoom),
+                place: (pos) => this.placeImage(image, pos),
+                targets: [],
+            };
+            if (block.type === 'banner') {
+                found.targets = Array.from(photo.closest('.ps-banner')?.querySelectorAll('.ps-copy') ?? []).map((el) => ({ el }));
+                found.hint = 'Image goes on this side';
+                found.drop = () => (block.reverse = !block.reverse);
+            } else if (card) {
+                found.targets = card.all.filter((el) => el !== card.el).map((el) => ({ el }));
+                found.hint = block.type === 'tiles' ? 'Tile goes here' : 'Photos swap';
+                found.drop = ({ el }) => {
+                    const { list, index } = card;
+                    const to = this.cardIndex(el);
+                    if (block.type === 'tiles') this.reorderItem(list, index, to);
+                    else [list[index].image, list[to].image] = [list[to].image, list[index].image];
+
+                    return to;
+                };
+            }
+
+            return found;
+        },
+
+        /** A border drawn over the canvas around a card, photo or drop place. Blue is a card, green a photo. */
+        outlineBox(what, kind, label) {
+            const layer = this.$refs.outlineLayer.getBoundingClientRect();
+            const box = what.nodeType ? boxOf(what) : what;
+
+            return { kind, label, style: `left:${box.left - layer.left}px;top:${box.top - layer.top}px;width:${box.width}px;height:${box.height}px` };
+        },
+
+        showOutlines({ source = null, target = null, chip = null } = {}) {
+            const layer = this.$refs.outlineLayer.getBoundingClientRect();
+            const canvas = this.$refs.canvas.getBoundingClientRect();
+            this.outlines = {
+                source,
+                target,
+                chip: chip && { ...chip, style: `left:${Math.min(chip.x - layer.left + 16, layer.width - 230)}px;top:${Math.min(chip.y - layer.top + 16, layer.height - 60)}px` },
+                clip: `clip-path:inset(${canvas.top - layer.top}px ${layer.right - canvas.right}px ${layer.bottom - canvas.bottom}px ${canvas.left - layer.left}px)`,
+            };
+        },
+
+        leaveCard() {
+            if (this.cardDrag) return;
+            this.cardHover = null;
+            this.showOutlines();
+        },
+
+        /** Shows what a drag from here would move, and puts the move handle on the card under the pointer. */
+        hoverCard(event, block) {
+            if (this.cardDrag) return;
+            if (event.target.closest('[data-card-grip]')) {
+                if (this.cardHover) this.showOutlines({ source: this.outlineBox(this.cardHover.el, 'card', `Whole ${this.cardHover.noun}`) });
+
+                return;
+            }
+            const photo = this.findPhoto(event, block);
+            const card = this.findCard(event, block);
+            const movable = card && card.all.length > 1;
+
+            if (photo) this.showOutlines({ source: this.outlineBox(photo.box(), 'photo', 'Photo') });
+            else this.showOutlines(movable ? { source: this.outlineBox(card.el, 'card', '') } : {});
+
+            if (!movable) {
+                this.cardHover = null;
+
+                return;
+            }
+            const box = boxOf(card.el);
+            const block_ = event.currentTarget.getBoundingClientRect();
+            // On a thin row the handle sits at its left end; above the row it would cover the one before it.
+            const row = box.height < 120 && box.width > box.height * 3;
+            this.cardHover = {
+                ...card,
+                blockId: block.id,
+                noun: this.cardNoun(block, card.key),
+                style: row
+                    ? `left:${Math.max(box.left - block_.left, 22)}px;top:${box.top - block_.top + box.height / 2}px;translate:-50% -50%`
+                    : `left:${box.left - block_.left + box.width / 2}px;top:${box.top - block_.top + 2}px;translate:-50% -100%`,
+            };
+        },
+
+        /** Follows the pointer until it is let go. move runs once the pointer has really moved; end gets false when nothing did. */
+        trackDrag(event, block, { move, end }) {
+            let started = false;
+            this.cardDrag = { blockId: block.id };
+
+            const onMove = (e) => {
+                if (!started) {
+                    if (Math.hypot(e.clientX - event.clientX, e.clientY - event.clientY) < 5) return;
+                    started = true;
                     this.select(block.id);
-                    card.classList.add('ps-card-dragging');
                     document.body.classList.add('ps-card-drag-active');
                 }
-
-                // Nearest card by centre point, so it works for grids, rows and lists alike.
-                let best = card;
-                let bestDistance = Infinity;
-                for (const el of siblings) {
-                    const box = el.getBoundingClientRect();
-                    const distance = Math.hypot(e.clientX - (box.left + box.width / 2), e.clientY - (box.top + box.height / 2));
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = el;
-                    }
-                }
-                drag.to = Number(best.getAttribute('data-ps-i'));
-                mark(best === card ? null : best);
+                move(e);
             };
-
-            const stop = () => {
-                removeEventListener('pointermove', move);
-                removeEventListener('pointerup', stop);
-                removeEventListener('pointercancel', stop);
-                card.classList.remove('ps-card-dragging');
+            const onEnd = (e) => {
+                removeEventListener('pointermove', onMove);
+                removeEventListener('pointerup', onEnd);
+                removeEventListener('pointercancel', onEnd);
                 document.body.classList.remove('ps-card-drag-active');
-                mark(null);
                 this.cardDrag = null;
-
-                if (drag.started && drag.to !== drag.from) {
-                    this.reorderItem(block.items, drag.from, drag.to);
+                if (started) {
+                    this.cardHover = null;
+                    this.showOutlines();
+                    this.cardMoved = true;
+                    setTimeout(() => (this.cardMoved = false), 0);
                 }
+                end(started && e.type === 'pointerup');
             };
+            addEventListener('pointermove', onMove);
+            addEventListener('pointerup', onEnd);
+            addEventListener('pointercancel', onEnd);
+        },
 
-            addEventListener('pointermove', move);
-            addEventListener('pointerup', stop);
-            addEventListener('pointercancel', stop);
+        /**
+         * Drag a photo on the canvas: inside its own frame it moves into position, onto another card the two
+         * photos swap (image tiles are all photo, so the tiles themselves change places), and a banner image
+         * dropped on the text switches sides. Returns false when the press is not on such a photo.
+         */
+        photoPointerDown(event, block) {
+            const found = this.findPhoto(event, block);
+            if (!found) return false;
+
+            const { photo, card, targets } = found;
+            const shown = photo.ownerDocument.defaultView.getComputedStyle(photo).objectPosition.match(/([\d.]+)% ([\d.]+)%/);
+            const from = { x: Number(shown?.[1] ?? 50), y: Number(shown?.[2] ?? 50), zoom: found.zoom };
+            const spare = found.src
+                ? cropSpare({ w: photo.naturalWidth, h: photo.naturalHeight }, { w: photo.offsetWidth, h: photo.offsetHeight }, from.zoom)
+                : { x: 0, y: 0 };
+            if (!targets.length && !spare.x && !spare.y) return false;
+
+            const before = photo.getAttribute('style') ?? '';
+            const frame = this.outlineBox(found.box(), 'photo', '');
+            const photoName = found.name ? `${found.name}’s photo` : 'photo';
+            let target = null;
+            let position = null;
+
+            this.trackDrag(event, block, {
+                move: (e) => {
+                    target = targets.find(({ el }) => {
+                        const box = boxOf(el);
+
+                        return e.clientX >= box.left && e.clientX <= box.left + box.width && e.clientY >= box.top && e.clientY <= box.top + box.height;
+                    });
+                    position = target || (!spare.x && !spare.y) ? null : dragCrop(from, spare, e.clientX - event.clientX, e.clientY - event.clientY);
+                    photo.setAttribute('style', position ? cropStyle(position) : before);
+                    photo.style.opacity = target ? '0.45' : '';
+
+                    const other = target && card ? cardName(card.list[this.cardIndex(target.el)]) : '';
+                    const text = target
+                        ? block.type === 'banner'
+                            ? 'Switching sides'
+                            : block.type === 'tiles'
+                              ? `Moving ${found.name || 'tile'}`
+                              : `Swap with ${other || 'this photo'}`
+                        : `${position ? 'Positioning' : 'Moving'} ${photoName}`;
+                    this.showOutlines({
+                        source: { ...frame, label: target ? '' : position ? 'Positioning photo' : 'Photo' },
+                        target: target && this.outlineBox(target.el, 'photo', found.hint),
+                        chip: { kind: 'photo', text, src: found.src, x: e.clientX, y: e.clientY },
+                    });
+                },
+                end: (dropped) => {
+                    if (!dropped || (!target && !position)) {
+                        photo.setAttribute('style', before);
+
+                        return;
+                    }
+                    let open = card?.index;
+                    this.checkpoint();
+                    if (target) open = found.drop(target) ?? open;
+                    else found.place(position);
+                    if (card) this.openItemPanel(card.list, open);
+                },
+            });
+
+            return true;
+        },
+
+        /**
+         * Drag a card (team member, feature card, plan, logo, FAQ, table row, or a card in a designed section)
+         * to a new place right on the canvas.
+         * Cards carry data-ps-i or data-ps-item (their place in the list) in the editor preview only.
+         */
+        cardPointerDown(event, block) {
+            const grip = event.target.closest('[data-card-grip]');
+            if (event.button > 0 || event.target.closest('input, select, textarea')) return;
+            if (!grip && this.photoPointerDown(event, block)) return;
+
+            const card = grip ? this.cardHover : this.findCard(event, block);
+            if (!card || card.all.length < 2) return;
+
+            const { el, list, index: from, all, key } = card;
+            const noun = this.cardNoun(block, key);
+            const name = this.cardLabel(block, list[from]);
+            let drop = el;
+
+            this.trackDrag(event, block, {
+                move: (e) => {
+                    el.style.opacity = '0.45';
+
+                    // Nearest card by centre point, so it works for grids, rows and lists alike.
+                    let nearest = Infinity;
+                    all.forEach((other) => {
+                        const box = boxOf(other);
+                        const distance = Math.hypot(e.clientX - (box.left + box.width / 2), e.clientY - (box.top + box.height / 2));
+                        if (distance < nearest) {
+                            nearest = distance;
+                            drop = other;
+                        }
+                    });
+                    this.showOutlines({
+                        source: this.outlineBox(el, 'card', `Moving this ${noun}`),
+                        target: drop === el ? null : this.outlineBox(drop, 'card', `${noun[0].toUpperCase()}${noun.slice(1)} goes here`),
+                        chip: { kind: 'card', text: `Moving ${name || noun}`, x: e.clientX, y: e.clientY },
+                    });
+                },
+                end: (dropped) => {
+                    el.style.opacity = '';
+                    const to = this.cardIndex(drop);
+                    if (!dropped || to === from) return;
+
+                    // A logo dropped among another group's logos joins that group.
+                    if (block.type === 'section' && key === 'logos') list[from].group = list[to].group;
+                    this.reorderItem(list, from, to);
+
+                    // Sections are redrawn by the server a moment later; show the new order right away.
+                    if (block.type === 'section' && el.parentElement === drop.parentElement) drop[from < to ? 'after' : 'before'](el);
+                    this.openItemPanel(list, to);
+                },
+            });
         },
 
         startDrag(event, drag) {
@@ -938,12 +1288,104 @@ export default function registerContentEditor(Alpine) {
 
             try {
                 image.src = await this.upload(file);
+                this.placeImage(image, null);
             } catch (message) {
                 this.error = String(message);
             } finally {
                 this.uploading = false;
                 event.target.value = '';
             }
+        },
+    }));
+
+    Alpine.data('imageCrop', (read, write, defaultX, defaultY) => ({
+        write,
+        dragging: false,
+        natural: null,
+        frame: null,
+        observer: null,
+
+        init() {
+            this.observer = new ResizeObserver(() => this.measure());
+            this.observer.observe(this.$refs.frame);
+        },
+
+        destroy() {
+            this.observer?.disconnect();
+        },
+
+        get value() {
+            return read() ?? { src: '' };
+        },
+
+        get placed() {
+            return this.value.x !== undefined || (this.value.zoom ?? 1) > 1;
+        },
+
+        get pos() {
+            const { x, y, zoom } = this.value;
+
+            return { x: x ?? this.value.defaultX ?? defaultX, y: y ?? this.value.defaultY ?? defaultY, zoom: zoom ?? 1 };
+        },
+
+        get style() {
+            return cropStyle(this.pos);
+        },
+
+        /** How far the photo reaches past its frame on each axis, in pixels. */
+        get spare() {
+            return cropSpare(this.natural, this.frame, this.pos.zoom);
+        },
+
+        get canMove() {
+            return this.spare.x > 0 || this.spare.y > 0;
+        },
+
+        measure() {
+            const photo = this.$refs.photo;
+            const frame = this.$refs.frame;
+            if (!photo || !frame) return;
+            this.natural = { w: photo.naturalWidth, h: photo.naturalHeight };
+            this.frame = { w: frame.clientWidth, h: frame.clientHeight };
+        },
+
+        place(x, y, zoom = this.pos.zoom) {
+            const percent = (n) => Math.round(Math.min(100, Math.max(0, n)) * 10) / 10;
+            this.write({ x: percent(x), y: percent(y), zoom });
+        },
+
+        start(event) {
+            if (event.button > 0) return;
+            this.measure();
+            if (!this.canMove) return;
+            event.preventDefault();
+            this.$refs.frame.focus({ preventScroll: true });
+            this.checkpoint();
+            this.dragging = true;
+
+            const from = { ...this.pos };
+            const spare = { ...this.spare };
+            const move = (e) => this.write(dragCrop(from, spare, e.clientX - event.clientX, e.clientY - event.clientY));
+            const stop = () => {
+                removeEventListener('pointermove', move);
+                removeEventListener('pointerup', stop);
+                removeEventListener('pointercancel', stop);
+                this.dragging = false;
+            };
+            addEventListener('pointermove', move);
+            addEventListener('pointerup', stop);
+            addEventListener('pointercancel', stop);
+        },
+
+        nudge(event) {
+            const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[event.key];
+            if (!step || !this.canMove) return;
+            event.preventDefault();
+            this.place(this.pos.x + (this.spare.x ? step[0] : 0), this.pos.y + (this.spare.y ? step[1] : 0));
+        },
+
+        setZoom(value) {
+            this.place(this.pos.x, this.pos.y, Number(value));
         },
     }));
 

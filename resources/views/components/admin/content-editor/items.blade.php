@@ -19,7 +19,7 @@
             this.dragFrom = index
             this.dragTo = index
             const rows = Array.from(
-                this.$el.querySelectorAll(':scope > [data-item-row]'),
+                this.$root.querySelectorAll(':scope > [data-item-row]'),
             )
             const move = (e) => {
                 let target = rows.length - 1
@@ -62,12 +62,22 @@
             if (this.expanded === index) this.expanded = to
             else if (this.expanded === to) this.expanded = index
             this.$nextTick(() =>
-                this.$el
+                this.$root
                     .querySelectorAll(':scope > [data-item-row] [data-item-handle]')
                     [to]?.focus(),
             )
         },
+        openItem({ list, index }, own) {
+            if (list !== own) return
+            this.expanded = index
+            this.$nextTick(() =>
+                this.$root
+                    .querySelectorAll(':scope > [data-item-row]')
+                    [index]?.scrollIntoView({ block: 'nearest' }),
+            )
+        },
     }"
+    x-on:ps-open-item.window="openItem($event.detail, {{ $list }})"
 >
     <template x-for="(item, i) in {{ $list }}" :key="item._k || i">
         <div
