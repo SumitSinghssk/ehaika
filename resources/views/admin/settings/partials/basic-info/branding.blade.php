@@ -95,7 +95,7 @@
                     />
                 @endif
             </div>
-            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Shown on dark backgrounds.</p>
+            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Shown in the dark theme, on the website and in the admin. Use a white or light logo on a transparent background.</p>
             <x-admin.form.error for="logo_dark" />
         </div>
     </div>
@@ -132,5 +132,16 @@
             </div>
         </div>
         <x-admin.form.error for="favicon" />
+    </div>
+
+    <div class="mt-5 max-w-sm border-t border-slate-100 pt-5 dark:border-slate-800">
+        <x-admin.form.select
+            name="website_theme"
+            label="Website theme"
+            :options="['light' => 'Light', 'dark' => 'Dark', 'system' => 'Same as the visitor’s device']"
+            :value="\App\Helpers\Settings::websiteTheme()"
+            :disabled="! $canUpdate"
+            hint="What new visitors see first. They can switch with the sun and moon button in the header."
+        />
     </div>
 </x-admin.card>

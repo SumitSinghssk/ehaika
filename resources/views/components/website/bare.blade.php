@@ -7,9 +7,7 @@
     use App\Helpers\Settings;
 
     $appName = rescue(fn () => Settings::appName(), config('app.name', 'Ethaika'), report: false);
-    $logoSetting = rescue(fn () => Settings::logoLight(), null, report: false);
     $favicon = rescue(fn () => Settings::favicon(), null, report: false);
-    $logo = $logoSetting ?: media_url('images/site/ethaika-logo.webp', 'public');
 @endphp
 
 <!DOCTYPE html>
@@ -23,6 +21,7 @@
             <link rel="icon" href="{{ $favicon }}" />
         @endif
 
+        @include('layouts.partials.website.theme')
         @include('layouts.partials.website.fonts')
         @vite(['resources/css/website.css'])
     </head>
@@ -36,7 +35,7 @@
             ></div>
             <header class="wrap flex h-[var(--header-h)] shrink-0 items-center">
                 <a href="{{ url('/') }}" aria-label="{{ $appName }} home">
-                    <img src="{{ $logo }}" alt="{{ $appName }}" class="{{ $logoSetting ? '' : 'brightness-0' }} h-9 w-auto" />
+                    <x-website.logo :alt="$appName" class="h-9 w-auto" />
                 </a>
             </header>
             <main id="main" class="wrap flex flex-1 items-center justify-center py-8 text-center md:py-16">

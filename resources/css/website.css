@@ -1,6 +1,7 @@
 @import 'tailwindcss' source(none);
+@import './website-dark.css';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));
 
 @source '../views/website';
 @source '../views/layouts/website.blade.php';
