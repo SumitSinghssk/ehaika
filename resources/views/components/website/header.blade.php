@@ -63,9 +63,6 @@
     $panel = 'bg-paper border-line border shadow-[0_24px_48px_-24px_rgb(11_18_32/0.25)]';
 
     $name = Settings::appName();
-    $logoSetting = Settings::logoLight();
-    $logo = $logoSetting ?: media_url('images/site/ethaika-logo.webp', 'public');
-    $logoInk = $logoSetting ? '' : 'brightness-0';
 @endphp
 
 <header
@@ -79,7 +76,7 @@
 >
     <div class="wrap relative flex h-[var(--header-h)] items-center justify-between lg:gap-4">
         <a href="{{ url('/') }}" class="relative z-10 shrink-0" aria-label="{{ $name }} home">
-            <img src="{{ $logo }}" alt="{{ $name }}" width="69" height="44" class="{{ $logoInk }} h-8 w-auto md:h-9" />
+            <x-website.logo :alt="$name" width="69" height="44" class="h-8 w-auto md:h-9" />
         </a>
 
         @if ($items->isNotEmpty())
@@ -307,7 +304,8 @@
             </nav>
         @endif
 
-        <div class="relative z-10 flex items-center gap-3">
+        <div class="relative z-10 flex items-center gap-1.5 md:gap-3">
+            <x-website.theme-toggle />
             <a href="{{ url('/#contact') }}" class="btn !min-h-[44px] !px-5 max-md:!hidden">Schedule Demo</a>
             <a href="{{ route('contact') }}" class="btn !min-h-[38px] !gap-0 !rounded-full !px-4 !text-[0.875rem] md:!hidden">Schedule Demo</a>
         </div>

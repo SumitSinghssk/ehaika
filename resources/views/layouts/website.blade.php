@@ -20,6 +20,7 @@
             document.documentElement.classList.add('js');
             setTimeout(() => window.__ethaikaMotion || document.documentElement.classList.remove('js'), 3000);
         </script>
+        @include('layouts.partials.website.theme')
         @include('layouts.partials.website.fonts')
         {{-- Page-builder styles load only on pages with builder content, before the site styles (same order as before). --}}
         @stack('content-styles')

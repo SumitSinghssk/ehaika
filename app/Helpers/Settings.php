@@ -94,6 +94,14 @@ class Settings
         return media_url($path);
     }
 
+    /** Theme a visitor sees until they pick one themselves: light, dark or system (their device's setting). */
+    public static function websiteTheme(): string
+    {
+        $theme = self::get('basic_settings.website_theme');
+
+        return in_array($theme, ['light', 'dark', 'system'], true) ? $theme : 'light';
+    }
+
     public static function favicon(): ?string
     {
         $path = self::get('basic_settings.favicon');

@@ -16,6 +16,46 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const cssPx = (name, fallback = 0) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || fallback;
 const headerHeight = () => cssPx('--header-h', 72);
 
+/** The light / dark switch. The choice is remembered, and the new theme opens out from the button. */
+function setupTheme() {
+    const root = document.documentElement;
+    const buttons = $$('[data-theme-toggle]');
+    const label = () => {
+        const text = `Switch to ${root.classList.contains('theme-dark') ? 'light' : 'dark'} theme`;
+        buttons.forEach((button) => {
+            button.setAttribute('aria-label', text);
+            button.title = text;
+        });
+    };
+    label();
+    new MutationObserver(label).observe(root, { attributeFilter: ['class'] });
+
+    buttons.forEach((button) =>
+        button.addEventListener('click', () => {
+            const theme = root.classList.contains('theme-dark') ? 'light' : 'dark';
+            try {
+                localStorage.setItem('site-theme', theme);
+            } catch {}
+            const apply = () => window.siteTheme.apply(theme);
+            if (reducedMotion || !document.startViewTransition) return apply();
+
+            const box = button.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            const y = box.top + box.height / 2;
+            const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            document.startViewTransition(apply).ready.then(
+                () =>
+                    root.animate(
+                        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+                        { duration: 620, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+                    ),
+                () => {},
+            );
+        }),
+    );
+}
+setupTheme();
+
 let lenis = null;
 const reveal = (el) => {
     if (!el) return;

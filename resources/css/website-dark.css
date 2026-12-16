@@ -1,0 +1,359 @@
+/*
+ * Dark theme of the public website.
+ *
+ * Everything here is scoped to html.theme-dark, so the light theme never sees it. The palette comes from
+ * Ethaika's own product screens (midnight navy, #010922 – #07101f): the page is a shade above them, cards a
+ * shade above the page, so screenshots sit in the page like part of it. Depth is lightness, not shadow.
+ *
+ * One blue does two jobs in the light theme. Here they are split: --color-accent is the readable blue for
+ * text, links and icons, --dk-fill is the brand blue behind white text.
+ */
+html.theme-dark {
+    --dk-surface: #0e172b;
+    --dk-raised: #16223d;
+    --dk-fill: #2a63e6;
+    --dk-fill-hover: #1f52cc;
+
+    --color-paper: #080f1e;
+    --color-tone: #0b1426;
+    --color-ink: #edf1fa;
+    --color-soft: #a6b2c9;
+    --color-fade: #7d8ba6;
+    --color-line: #1f2b46;
+    --color-accent: #83a9ff;
+    --color-accent-ink: #b9cdff;
+    --color-accent-tint: #111f45;
+
+    color-scheme: dark;
+    scrollbar-color: #33425f var(--color-paper);
+}
+
+html.theme-dark .site-light ::selection {
+    background: var(--dk-fill);
+    color: #ffffff;
+}
+
+/* Logos: each theme shows its own. A logo made only for light backgrounds gets a light plate. */
+.only-dark,
+html.theme-dark .only-light {
+    display: none;
+}
+html.theme-dark .only-dark {
+    display: revert-layer;
+}
+html.theme-dark :is(.brightness-0, .invert) {
+    filter: none;
+}
+html.theme-dark .logo-plate {
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: #ffffff;
+}
+html.theme-dark .logo img[src*='anthropic'] {
+    filter: invert(1);
+}
+
+/* Surfaces */
+html.theme-dark :is(.card, .bg-white) {
+    background-color: var(--dk-surface);
+}
+html.theme-dark [class*='#e7eeff'] {
+    background-image: radial-gradient(62% 58% at 50% 0%, #16295c 0%, rgb(22 41 92 / 0) 72%);
+}
+html.theme-dark [class*='at_20%_0%,#e7eeff'] {
+    background-image: radial-gradient(62% 58% at 20% 0%, #16295c 0%, rgb(22 41 92 / 0) 72%);
+}
+html.theme-dark :is(.bg-accent, .hover\:bg-accent, .group-open\:bg-accent) {
+    --color-accent: var(--dk-fill);
+}
+html.theme-dark .bg-accent [class*='text-white/80'] {
+    color: #ffffff;
+}
+html.theme-dark .bg-ink {
+    background-color: #e8eefb;
+}
+html.theme-dark .bg-ink.text-white {
+    color: #0b1220;
+}
+html.theme-dark #siteHeader {
+    box-shadow: 0 1px 0 var(--color-line);
+}
+html.theme-dark :is(.shot, .hero-shot) {
+    border-color: #26355a;
+}
+
+/* Buttons keep the brand blue and white text */
+html.theme-dark .btn {
+    --color-accent: var(--dk-fill);
+    --color-accent-ink: var(--dk-fill-hover);
+    --color-paper: #ffffff;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.16) inset;
+}
+html.theme-dark .btn:focus-visible {
+    outline-color: #83a9ff;
+}
+html.theme-dark .btn-line {
+    background: var(--dk-surface);
+    box-shadow: inset 0 0 0 1px #2c3b5d;
+}
+html.theme-dark .btn-line::before {
+    background: var(--dk-raised);
+}
+html.theme-dark .btn-light {
+    color: #0b1220;
+}
+html.theme-dark .to-top {
+    background: var(--dk-raised);
+    color: var(--color-ink);
+    box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.7);
+}
+html.theme-dark .to-top:hover {
+    background: var(--dk-fill);
+    color: #ffffff;
+}
+
+html.theme-dark .hero-video__play {
+    --color-accent: var(--dk-fill);
+}
+
+/* Forms */
+html.theme-dark .field :is(input, select, textarea) {
+    border-color: #2a3858;
+}
+html.theme-dark .field :is(input, select, textarea)::placeholder {
+    color: #8592ab;
+}
+html.theme-dark .field select option {
+    background: var(--dk-surface);
+}
+html.theme-dark .field :is(input, select, textarea):focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px rgb(131 169 255 / 0.2);
+}
+html.theme-dark .field :is(input, select, textarea)[aria-invalid='true'] {
+    border-color: #e5636a;
+    background: #291319;
+}
+html.theme-dark .field .err {
+    color: #ffa3a0;
+}
+html.theme-dark :is(input, select, textarea):-webkit-autofill {
+    -webkit-text-fill-color: var(--color-ink);
+    box-shadow: 0 0 0 100px #14213f inset;
+}
+html.theme-dark [class*='bg-[#e7f6ec]'] {
+    background-color: #0e2a1d;
+}
+html.theme-dark [class*='text-[#15803d]'] {
+    color: #76e0a0;
+}
+html.theme-dark [class*='bg-[#fdecec]'] {
+    border-color: #5c2a31;
+    background-color: #291319;
+    color: #ffa3a0;
+}
+
+/* Reading */
+html.theme-dark .prose-eth {
+    color: #c5cede;
+}
+html.theme-dark :is(.prose-eth, .ps-rich) [style*='color']:not([style*='background']) {
+    color: inherit !important;
+}
+html.theme-dark :is(.prose-eth, .ps-rich) [style*='background'] {
+    color: #0b1220;
+}
+
+/* Page furniture */
+html.theme-dark .fm {
+    color: #1b2844;
+}
+html.theme-dark :is(.foot-mark, .err-mark) .fm-l:hover {
+    color: #3f66b8;
+}
+html.theme-dark .err-link {
+    background: var(--dk-surface);
+}
+html.theme-dark .err-link:hover {
+    border-color: #38538f;
+}
+html.theme-dark .tabbar {
+    background: rgb(9 16 32 / 0.88);
+}
+html.theme-dark iframe[src*='google'][src*='map'] {
+    filter: invert(0.9) hue-rotate(180deg) saturate(0.7) brightness(0.95);
+}
+
+/*
+ * Page-builder blocks. A block with one of the builder's own pastel colours becomes a dark surface. Any other
+ * light colour picked by hand stays, and everything inside it goes back to the light palette to stay readable.
+ */
+html.theme-dark .ps-content {
+    --ps-ink: var(--color-ink);
+    --ps-muted: var(--color-soft);
+    --ps-soft: var(--color-tone);
+    --ps-tint: var(--color-accent-tint);
+    --ps-line: var(--color-line);
+    --ps-accent: var(--color-accent);
+    --ps-accent-ink: var(--color-accent-ink);
+}
+html.theme-dark
+    .ps-content
+    :is(
+        .ps-feature,
+        .ps-plan,
+        .ps-billing-opt[aria-pressed='true'],
+        .ps-swipe-nav button,
+        .ps-table-scroll,
+        .ps-table :is(th, td),
+        .ps-table--stack tr,
+        .ps-form--card .ps-form-mount,
+        .ps-form-box,
+        .ps-contact-item,
+        .ps-btn--outline,
+        .ps-banner .ps-media
+    ):not(.ps-light *) {
+    background-color: var(--dk-surface);
+}
+html.theme-dark .ps-content :is(.ps-swipe-nav button, .ps-billing-opt[aria-pressed='true']):not(.ps-light *) {
+    background-color: var(--dk-raised);
+}
+html.theme-dark .ps-content .ps-btn:not(.ps-btn--outline, .ps-light *) {
+    background-color: var(--dk-fill);
+    color: #ffffff;
+}
+html.theme-dark .ps-content .ps-btn:not(.ps-btn--outline, .ps-light *):hover {
+    background-color: var(--dk-fill-hover);
+}
+html.theme-dark .ps-content .ps-btn--outline:not(.ps-light *):hover {
+    background-color: var(--dk-raised);
+}
+html.theme-dark .ps-content .ps-light .ps-btn:not(.ps-btn--outline) {
+    color: #1e40af;
+}
+html.theme-dark .ps-content :is(.ps-plan-badge, .ps-video-play) {
+    --ps-accent: var(--dk-fill);
+}
+html.theme-dark .ps-content .ps-table--striped tbody tr:nth-child(even) > :is(th, td) {
+    background-color: var(--color-tone);
+}
+html.theme-dark .ps-content .ps-table--bordered thead th {
+    background-color: var(--dk-raised);
+}
+html.theme-dark .ps-content .ps-table--dark thead th {
+    border-bottom-color: #2c3b5d;
+    background-color: #1a2848;
+}
+html.theme-dark .ps-content .ps-plan-features li.ps-off::before {
+    opacity: 0.4;
+}
+html.theme-dark .ps-content .ps-logo:has(img) {
+    border-radius: var(--ps-radius-sm);
+    background: #eef2fa;
+}
+html.theme-dark .ps-content .ps-logos--grey .ps-logo img {
+    opacity: 0.8;
+}
+html.theme-dark .ps-content :is(.ps-form-req) {
+    color: #ffa3a0;
+}
+html.theme-dark .ps-content .ps-form-alert {
+    border-color: #5c2a31;
+    background: #291319;
+    color: #ffa3a0;
+}
+html.theme-dark .ps-content .ps-form-done-icon {
+    background: #0e2a1d;
+}
+html.theme-dark .ps-content :is(.ps-form-done-icon, .ps-form-done-title) {
+    color: #76e0a0;
+}
+
+html.theme-dark
+    .ps-content
+    :is([style*='background-color:#ffffff' i], [style*='background-color:#f6f7fb' i], [style*='background-color:#f4f3f1' i]):not(.ps-light) {
+    background-color: var(--dk-surface) !important;
+}
+html.theme-dark .ps-content [style*='background-color:#eef3ff' i]:not(.ps-light) {
+    background-color: var(--color-accent-tint) !important;
+}
+html.theme-dark .ps-content [style*='background-color:#0b1220' i] {
+    background-color: var(--dk-raised) !important;
+}
+html.theme-dark
+    .ps-content
+    [style*='background-color:']:not(
+        .ps-light,
+        [style*=';color:#ffffff'],
+        [style*='background-color:#ffffff' i],
+        [style*='background-color:#f6f7fb' i],
+        [style*='background-color:#f4f3f1' i],
+        [style*='background-color:#eef3ff' i],
+        [style*='background-color:#0b1220' i]
+    ) {
+    --dk-surface: #ffffff;
+    --dk-raised: #ffffff;
+    --ps-ink: #0b1220;
+    --ps-muted: #465063;
+    --ps-soft: #f6f7fb;
+    --ps-tint: #eef3ff;
+    --ps-line: rgb(11 18 32 / 0.14);
+    --ps-accent: #1d4fd0;
+    --ps-accent-ink: #1e40af;
+    color: #0b1220;
+}
+
+/* The switch in the header, and the new theme opening out from it */
+.theme-toggle {
+    position: relative;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    color: var(--color-soft);
+    cursor: pointer;
+    transition:
+        color 0.2s,
+        background-color 0.2s;
+}
+.theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+}
+.theme-toggle:hover {
+    background: var(--color-tone);
+    color: var(--color-ink);
+}
+.theme-toggle svg {
+    width: 20px;
+    height: 20px;
+    grid-area: 1 / 1;
+    transition:
+        opacity 0.25s,
+        rotate 0.5s var(--ease-out-soft),
+        scale 0.5s var(--ease-out-soft);
+}
+html:not(.theme-dark) .theme-toggle__sun,
+html.theme-dark .theme-toggle__moon {
+    opacity: 0;
+    rotate: -60deg;
+    scale: 0.6;
+}
+@media (max-width: 359.98px) {
+    .theme-toggle {
+        width: 34px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle svg {
+        transition: none;
+    }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}

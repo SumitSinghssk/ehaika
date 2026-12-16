@@ -42,6 +42,7 @@ class BasicSettingController extends Controller
             'logo_light' => 'nullable|image|max:2048',
             'logo_dark' => 'nullable|image|max:2048',
             'favicon' => 'nullable|image|max:512',
+            'website_theme' => 'nullable|in:light,dark,system',
         ]);
 
         $setting = Setting::firstOrCreate(
@@ -75,6 +76,7 @@ class BasicSettingController extends Controller
         }
 
         $value['app_name'] = $data['app_name'];
+        $value['website_theme'] = $data['website_theme'] ?? $value['website_theme'] ?? 'light';
         $value['addresses'] = collect($data['addresses'] ?? [])
             ->filter(fn ($a) => ! empty($a['label']) || ! empty($a['text']))
             ->map(fn ($a) => [

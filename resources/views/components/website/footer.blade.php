@@ -50,9 +50,6 @@
     $hasContact = $emails->isNotEmpty() || $phones->isNotEmpty() || $addresses->isNotEmpty();
 
     $name = Settings::appName();
-    $logoSetting = Settings::logoLight();
-    $logo = $logoSetting ?: media_url('images/site/ethaika-logo.webp', 'public');
-    $logoInk = $logoSetting ? '' : 'brightness-0';
     $isCurrent = fn (?string $url) => filled($url) && rtrim($url, '/') === rtrim(url()->current(), '/');
 
     $icon = [
@@ -67,7 +64,7 @@
         <div class="grid gap-10 md:grid-cols-12 md:gap-8">
             <div class="foot-rise md:col-span-4 lg:col-span-3">
                 <a href="{{ url('/') }}" class="inline-block" aria-label="{{ $name }} home">
-                    <img src="{{ $logo }}" alt="{{ $name }}" width="69" height="44" loading="lazy" class="{{ $logoInk }} h-16 w-auto md:h-20" />
+                    <x-website.logo :alt="$name" width="69" height="44" lazy class="h-16 w-auto md:h-20" />
                 </a>
                 @if (filled(config('ethaika.tagline')))
                     <p class="text-soft mt-4 max-w-[32ch] text-[0.9375rem]">{{ config('ethaika.tagline') }}</p>
