@@ -210,14 +210,19 @@
             {{-- Brand wordmark + CTA always; contact emails live in the "Get in touch" column above. --}}
             <a
                 href="{{ route('contact') }}"
-                class="foot-mark group mx-auto block w-fit text-center"
+                class="foot-mark group block w-full text-center"
                 aria-label="Schedule Demo with {{ $name }}"
             >
-                <span class="line">
-                    <span class="fm leading-[0.82] font-bold tracking-[-0.06em]" style="--n: {{ max(1, mb_strlen($name)) }}" aria-hidden="true">
-                        @foreach (mb_str_split($name) as $i => $ch)
-                            <span class="fm-l" style="--d: {{ $i * 45 }}ms">{{ $ch }}</span>
-                        @endforeach
+                <span class="fm-wrap" aria-hidden="true">
+                    <span class="fm-marquee">
+                        @for ($k = 0; $k < 2; $k++)
+                            <span class="fm-seq">
+                                @for ($r = 0; $r < 6; $r++)
+                                    <span class="fm-word">{{ $name }}</span>
+                                    <span class="fm-dot">&bull;</span>
+                                @endfor
+                            </span>
+                        @endfor
                     </span>
                 </span>
                 <span class="fm-cta text-accent mt-3 inline-flex items-center gap-2 text-[1.0625rem] font-semibold">
