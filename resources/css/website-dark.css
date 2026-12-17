@@ -168,6 +168,9 @@ html.theme-dark :is(.prose-eth, .ps-rich) [style*='background'] {
 html.theme-dark .fm {
     color: #1b2844;
 }
+html.theme-dark .foot-mark {
+    --fm-color: #1b2844;
+}
 html.theme-dark :is(.foot-mark, .err-mark) .fm-l:hover {
     color: #3f66b8;
 }

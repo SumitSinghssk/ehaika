@@ -728,10 +728,62 @@ html.lenis body {
     justify-content: center;
     color: #dfe3ec;
 }
-.foot-mark .fm {
-    /* Keep the whole name on one line: shrink as the name gets longer; Ethaika is unchanged. */
-    font-size: min(clamp(4rem, 19vw, 18rem), calc(94vw / var(--n, 7) / 0.64));
-    max-width: 100%;
+/* Footer wordmark: a looping marquee, so any app name runs across the strip and never cuts or wraps. */
+.foot-mark {
+    --fm-color: #dfe3ec;
+}
+.fm-wrap {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.fm-marquee {
+    display: flex;
+    width: max-content;
+    animation: fm-scroll 32s linear infinite;
+}
+.foot-mark:is(:hover, :focus-visible) .fm-marquee {
+    animation-play-state: paused;
+}
+.fm-seq {
+    display: flex;
+    flex: none;
+    align-items: center;
+}
+.fm-word {
+    padding-inline: 0.12em;
+    font-size: clamp(3.5rem, 13vw, 13rem);
+    line-height: 0.9;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: var(--fm-color);
+}
+.fm-dot {
+    font-size: clamp(1.5rem, 5vw, 5rem);
+    line-height: 0.9;
+    color: var(--color-accent);
+    opacity: 0.5;
+}
+@keyframes fm-scroll {
+    from {
+        transform: translateX(-50%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fm-marquee {
+        width: 100%;
+        justify-content: center;
+        animation: none;
+    }
+    .fm-wrap {
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
 }
 .fm-l {
     display: inline-block;
