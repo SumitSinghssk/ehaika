@@ -728,6 +728,11 @@ html.lenis body {
     justify-content: center;
     color: #dfe3ec;
 }
+.foot-mark .fm {
+    /* Keep the whole name on one line: shrink as the name gets longer; Ethaika is unchanged. */
+    font-size: min(clamp(4rem, 19vw, 18rem), calc(94vw / var(--n, 7) / 0.64));
+    max-width: 100%;
+}
 .fm-l {
     display: inline-block;
     transition:

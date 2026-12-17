@@ -214,7 +214,7 @@
                 aria-label="Schedule Demo with {{ $name }}"
             >
                 <span class="line">
-                    <span class="fm text-[clamp(4rem,19vw,18rem)] leading-[0.82] font-bold tracking-[-0.06em]" aria-hidden="true">
+                    <span class="fm leading-[0.82] font-bold tracking-[-0.06em]" style="--n: {{ max(1, mb_strlen($name)) }}" aria-hidden="true">
                         @foreach (mb_str_split($name) as $i => $ch)
                             <span class="fm-l" style="--d: {{ $i * 45 }}ms">{{ $ch }}</span>
                         @endforeach
