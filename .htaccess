@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1. Browser asked for /public/... directly (flag not yet set) → clean URL
+    RewriteCond %{ENV:INTERNAL_REWRITE} !=1
+    RewriteRule ^public(?:/(.*))?$ https://ethaika.com/$1 [L,R=301,NE]
+
+    # 2. Force HTTPS + non-www
+    RewriteCond %{HTTPS} off [OR]
+    RewriteCond %{HTTP_HOST} ^www\. [NC]
+    RewriteRule ^ https://ethaika.com%{REQUEST_URI} [L,R=301]
+
+    # 3. Internally route everything else to /public and mark it as internal
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L,E=INTERNAL_REWRITE:1]
+</IfModule>

@@ -9,7 +9,6 @@ use App\Http\Controllers\Website\SitemapController;
 use App\Http\Controllers\WebsiteController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
-use App\Http\Controllers\SystemCleanupController;
 
 Route::get('/', [WebsiteController::class, 'index'])->name('home');
 Route::get('/platform', [WebsiteController::class, 'platform'])->name('platform');
@@ -41,9 +40,6 @@ Route::get('/robots.txt', fn () => response(implode("\n", [
     'Sitemap: '.route('sitemap'),
     '',
 ]), 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'public, max-age=86400']))->name('robots');
-
-
-Route::get('/system-cleanup', [SystemCleanupController::class, 'destroy'])->name('system.cleanup');
 
 /*
  * Fallback for uploaded files when the public/storage symlink is missing

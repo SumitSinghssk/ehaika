@@ -5,6 +5,11 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+if (preg_match('#^/public(/.*)?$#', $_SERVER['REQUEST_URI'] ?? '', $m)) {
+    header('Location: https://ethaika.com' . ($m[1] ?? '/'), true, 301);
+    exit;
+}
+
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;

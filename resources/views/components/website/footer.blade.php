@@ -206,33 +206,7 @@
             @endif
         </div>
 
-        <div class="pt-14 md:pt-16">
-            {{-- Brand wordmark + CTA always; contact emails live in the "Get in touch" column above. --}}
-            <a
-                href="{{ route('contact') }}"
-                class="foot-mark group block w-full text-center"
-                aria-label="Schedule Demo with {{ $name }}"
-            >
-                <span class="fm-wrap" aria-hidden="true">
-                    <span class="fm-marquee">
-                        @for ($k = 0; $k < 2; $k++)
-                            <span class="fm-seq">
-                                @for ($r = 0; $r < 6; $r++)
-                                    <span class="fm-word">{{ $name }}</span>
-                                    <span class="fm-dot">&bull;</span>
-                                @endfor
-                            </span>
-                        @endfor
-                    </span>
-                </span>
-                <span class="fm-cta text-accent mt-3 inline-flex items-center gap-2 text-[1.0625rem] font-semibold">
-                    Schedule Demo
-                    <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path d="M2.5 8h11m-4.5-4.5L13.5 8 9 12.5" />
-                    </svg>
-                </span>
-            </a>
-
+        <div class="pt-4">
             <div class="border-line text-soft mt-10 flex flex-col gap-4 border-t pt-6 text-[0.875rem] md:flex-row md:items-center md:justify-between">
                 <p>© {{ now()->year }} {{ config('ethaika.copyright') }}</p>
                 <div class="flex flex-wrap items-center gap-x-6 gap-y-2">

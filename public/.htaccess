@@ -5,20 +5,24 @@
 
     RewriteEngine On
 
-    # Handle Authorization Header
+    # Redirect /index.php (and /index.php/anything) to the clean URL
+    RewriteCond %{THE_REQUEST} ^[A-Z]+\s/index\.php [NC]
+    RewriteRule ^index\.php/?(.*)$ https://ethaika.com/$1 [L,R=301]
+
+    # Preserve Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Handle X-XSRF-Token Header
+    # Preserve X-XSRF-Token Header
     RewriteCond %{HTTP:x-xsrf-token} .
-    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X_XSRF_TOKEN}]
 
-    # Redirect Trailing Slashes If Not A Folder...
+    # Remove trailing slashes
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
-    # Send Requests To Front Controller...
+    # Route requests to Laravel index.php
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
@@ -30,17 +34,8 @@
     AddType font/woff2 .woff2
 </IfModule>
 
-<IfModule mod_brotli.c>
-    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml application/javascript text/javascript application/json application/xml application/rss+xml image/svg+xml
-</IfModule>
-
-<IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript text/javascript application/json application/xml application/rss+xml image/svg+xml
-</IfModule>
-
 <IfModule mod_headers.c>
     <FilesMatch "\.(css|js|woff2|avif|webp|png|jpe?g|gif|svg|ico)$">
-        Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#/(build/assets|fonts)/# || %{QUERY_STRING} =~ /(^|&)v=/"
-        Header set Cache-Control "public, max-age=2592000" "expr=!(%{REQUEST_URI} =~ m#/(build/assets|fonts)/# || %{QUERY_STRING} =~ /(^|&)v=/)"
+        Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
 </IfModule>
